@@ -28,12 +28,26 @@
 .badge-admin-page .badge-admin-page__group-item,
 .badge-admin-page .badge-admin-page__group-item-content,
 .badge-admin-page .badge-admin-page__group-item-actions,
+.badge-admin-page .search-section .search-row,
 .badge-admin-page .badge-admin-page__review,
 .badge-admin-page .badge-admin-page__stack,
 .badge-admin-page .badge-admin-page__backfill,
 .badge-admin-page .badge-admin-page__card-progress {
   display: flex;
   gap: 0.75rem;
+}
+
+.badge-admin-page .search-section {
+  width: 100%;
+}
+
+.badge-admin-page .search-section .search-row {
+  flex: 1;
+  min-width: 0;
+}
+
+.badge-admin-page .search-section .buttons-row {
+  align-items: flex-end;
 }
 
 .badge-admin-page .badge-admin-page__actions {
@@ -581,8 +595,37 @@
 }
 
 .badge-admin-page .badge-admin-page__review {
+  display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.badge-admin-page .badge-admin-page__review-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1 1 16rem;
+}
+
+.badge-admin-page .badge-admin-page__review-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.badge-admin-page .badge-admin-page__review-embed {
+  flex: 1 1 18rem;
+  min-height: 10rem;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.badge-admin-page .badge-admin-page__review-embed iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
 }
 
 .badge-admin-page input {

@@ -286,15 +286,6 @@ export const createNavigationConfig = (context = {}) => {
         label: "navigation.main.sections.tools",
         items: [
           {
-            to: "/submission/pass/calculator",
-            translationKey: "navigation.main.dropdowns.tools.scoreCalculator",
-          },
-          {
-            to: "https://github.com/coyami-ke/TUFHelper/releases",
-            translationKey: "navigation.main.dropdowns.more.tufHelper",
-            attachIcon: <ExternalLinkIcon size={16} color="var(--color-white-t80)" />,
-          },
-          {
             to: "https://github.com/KGH1113/ADOFAIModManager/releases",
             translationKey: "navigation.main.dropdowns.tools.adofaiModManager",
             attachIcon: <ExternalLinkIcon size={16} color="var(--color-white-t80)" />,
@@ -310,13 +301,24 @@ export const createNavigationConfig = (context = {}) => {
             ),
           },
           {
+            to: "https://github.com/coyami-ke/TUFHelper/releases",
+            translationKey: "navigation.main.dropdowns.more.tufHelper",
+            attachIcon: <ExternalLinkIcon size={16} color="var(--color-white-t80)" />,
+          },
+          {
             to: "https://www.tufreplay.com",
             translationKey: "navigation.main.dropdowns.tools.tufReplay",
             sideLink: {
               to: "https://github.com/KGH1113/TUFReplay/releases",
               ariaTranslationKey: "navigation.main.dropdowns.tools.tufReplayDownload",
-              icon: <DownloadIcon size={"20px"} color="currentColor" />,
+              icon: <DownloadIcon size={24} color="currentColor" />,
             },
+          },
+          { divider: true },
+          {
+            to: "https://web-adofai.impl1113.dev/levels",
+            translationKey: "navigation.main.dropdowns.tools.webAdofai",
+            attachIcon: <ExternalLinkIcon size={16} color="var(--color-white-t80)" />,
           },
           {
             to: "/levels",
@@ -326,6 +328,11 @@ export const createNavigationConfig = (context = {}) => {
             icon: <TUFHelperLiteIcon size={24} />,
           },
           tufExtension,
+          { divider: true },
+          {
+            to: "/submission/pass/calculator",
+            translationKey: "navigation.main.dropdowns.tools.scoreCalculator",
+          },
         ],
       }),
       createSection({

@@ -14,6 +14,7 @@ import { DragDropContext, Draggable, Droppable } from 'react-beautiful-dnd';
 import { useAuth } from '@/contexts/AuthContext';
 import { hasFlag, permissionFlags } from '@/utils/UserPermissions';
 import BadgeHelpPopup from '@/components/popups/Badges/BadgeHelpPopup';
+import BadgeAwardRequestBrowser from '@/components/popups/Badges/BadgeAwardRequestBrowser';
 import './badgeAdminPage.css';
 
 const REDUCERS = [
@@ -650,7 +651,6 @@ const BadgeAdminPage = () => {
   const [definitions, setDefinitions] = useState([]);
   const [groups, setGroups] = useState([]);
   const [jobs, setJobs] = useState([]);
-  const [reviews, setReviews] = useState([]);
   const [isCreatingGroup, setIsCreatingGroup] = useState(false);
   const [editingGroup, setEditingGroup] = useState(null);
   const [deletingGroup, setDeletingGroup] = useState(null);
@@ -671,7 +671,6 @@ const BadgeAdminPage = () => {
   const [reducerFilter, setReducerFilter] = useState('all');
   const [secretFilter, setSecretFilter] = useState('all');
   const [enabledFilter, setEnabledFilter] = useState('all');
-  const [videoDrafts, setVideoDrafts] = useState({});
   const [ownerFrom, setOwnerFrom] = useState('');
   const [ownerTo, setOwnerTo] = useState('');
   const [ownerKind, setOwnerKind] = useState('player');
@@ -754,17 +753,15 @@ const BadgeAdminPage = () => {
 
   const load = useCallback(async () => {
     try {
-      const [definitionRes, groupRes, jobRes, reviewRes, boundsRes] = await Promise.all([
+      const [definitionRes, groupRes, jobRes, boundsRes] = await Promise.all([
         api.get(routes.admin.badges.definitions()),
         api.get(routes.admin.badges.groups()),
         api.get(routes.admin.badges.jobs()),
-        api.get(routes.admin.badges.reviews()),
         api.get(routes.admin.badges.ownerBounds()).catch(() => ({ data: null })),
       ]);
       setDefinitions(definitionRes.data?.definitions ?? []);
       setGroups(groupRes.data?.groups ?? []);
       setJobs(jobRes.data?.jobs ?? []);
-      setReviews(reviewRes.data?.reviews ?? []);
       setOwnerBounds({
         player: boundsRes.data?.player ?? null,
         creator: boundsRes.data?.creator ?? null,
@@ -930,21 +927,6 @@ const BadgeAdminPage = () => {
       await load();
     } catch (error) {
       toast.error(error?.response?.data?.error || t('badges.admin.saveFailed'), { id: toastId });
-    }
-  };
-
-  const decide = async (review, decision) => {
-    const videoUrl = videoDrafts[review.id] ?? review.videoUrl ?? '';
-    if (decision === 'approved' && !String(videoUrl).trim()) {
-      toast.error(t('badges.admin.videoRequired'));
-      return;
-    }
-    try {
-      await api.post(routes.admin.badges.review(review.id), { decision, videoUrl });
-      toast.success(t('badges.admin.reviewSaved'));
-      await load();
-    } catch (error) {
-      toast.error(error?.response?.data?.error || t('badges.admin.reviewFailed'));
     }
   };
 
@@ -1434,21 +1416,7 @@ const BadgeAdminPage = () => {
         )}
 
         {pageTab === 'reviews' && (
-          <div className="badge-admin-page__stack">
-            {reviews.length === 0 && <p className="badge-admin-page__empty">{t('badges.admin.noReviews', { defaultValue: 'No pending reviews.' })}</p>}
-            {reviews.map((review) => (
-              <div key={review.id} className="badge-admin-page__review">
-                <span>#{review.id} pass {review.passId}</span>
-                <input
-                  value={videoDrafts[review.id] ?? review.videoUrl ?? ''}
-                  onChange={(event) => setVideoDrafts((current) => ({ ...current, [review.id]: event.target.value }))}
-                  placeholder={t('badges.admin.video')}
-                />
-                <button type="button" className="btn-fill-primary" onClick={() => decide(review, 'approved')}>{t('badges.admin.approve')}</button>
-                <button type="button" className="btn-fill-secondary" onClick={() => decide(review, 'rejected')}>{t('badges.admin.reject')}</button>
-              </div>
-            ))}
-          </div>
+          <BadgeAwardRequestBrowser definitions={definitions} />
         )}
 
         {pageTab === 'jobs' && (

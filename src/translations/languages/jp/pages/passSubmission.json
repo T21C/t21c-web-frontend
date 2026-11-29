@@ -45,6 +45,7 @@
     "early": "Early",
     "late": "Late",
     "fillRemainder": "残り{{count}}を入力",
+    "fillRemainingZero": "残りの判定を0に設定",
     "purePerfect": "Pure Perfect",
     "purePerfectTooltip": "Perfectを{{count}}にして、他の判定を0にする"
   },
@@ -55,7 +56,7 @@
   "feelingTooltip": "あなた自身が感じた難易度です。有効な入力例：G1～G5、17～18+、U1など。",
   "expectedTooltip": "このレベルに付けるべきと考えるレーティング（任意）です。体感レーティングと同じ形式で入力してください。",
   "adofaiV2Tooltip": "ADOFAI v2で記録されたクリアの場合にチェックしてください",
-  "adofaiVersionTooltip": "このクリアで使用したゲームのバージョンです。",
+  "adofaiVersionTooltip": "このクリアで使用したゲームのバージョンです。v3のクリアでは3.4.0が現在の安定版です。動画の日付から自動入力されますが、変更できます。",
   "xPerfectTooltip": "X-PerfectモードでのPerfect−とPerfect+の回数を記録します（3.4.0以降のみ）。",
   "adofaiVersion": {
     "latest": "3.4.0",
@@ -233,7 +234,7 @@
     "speedGrid": {
       "hint": "各速度でミスなしの場合のスコアです。精度が正確に100%の場合のみ緑色のPPスケールを使用し、それ以外の行はPP以外の最高スコアを基準にした青色のスケールを使用します。",
       "legendNonPp": "PP以外",
-      "legendPp": "ピュアパーフェクト"
+      "legendPp": "Pure Perfect"
     },
     "inverse": {
       "hint": "サイドパネルで目標スコアを設定してから「計算」を押してください。",

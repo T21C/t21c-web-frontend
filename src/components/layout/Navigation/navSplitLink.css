@@ -1,36 +1,86 @@
 /* tuf-search: #NavSplitLink #layout #navigation */
 
-.nav-split-link {
+.nav-dropdown-item--icon-link {
+  position: relative;
+  z-index: 0;
+}
+
+.nav-dropdown-item--icon-link:hover,
+.nav-dropdown-item--icon-link:active {
+  background: transparent;
+}
+
+.nav-mobile-dropdown-item.nav-dropdown-item--icon-link:hover,
+.nav-mobile-dropdown-item.nav-dropdown-item--icon-link:active {
+  color: var(--color-white-t70);
+  transform: none;
+}
+
+.nav-dropdown-item--icon-link:has(.nav-dropdown-item__target:hover),
+.nav-dropdown-item--icon-link:has(.nav-dropdown-item__target:focus-visible) {
+  background: var(--color-white-t10);
+  color: var(--color-white);
+}
+
+.nav-mobile-dropdown-item.nav-dropdown-item--icon-link:has(.nav-dropdown-item__target:active) {
+  background: var(--color-white-t15);
+  color: var(--color-white);
+}
+
+.nav-dropdown-item__target {
+  position: static;
   display: flex;
   align-items: center;
-}
-
-.nav-split-link--desktop {
-  padding-right: 0.8rem;
-}
-
-.nav-split-link--mobile {
-  padding-right: 0.5rem;
-}
-
-.nav-split-link > .nav-dropdown-item,
-.nav-split-link > .nav-mobile-dropdown-item {
   flex: 1;
   min-width: 0;
+  color: inherit;
+  text-decoration: none;
 }
 
-.nav-split-link--desktop > .nav-dropdown-item {
-  padding-right: 0rem;
+.nav-dropdown-item__target::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
 }
 
-.nav-split-link--mobile > .nav-mobile-dropdown-item {
-  padding-right: 0.35rem;
-}
-
-.nav-split-link__action {
-  flex-shrink: 0;
-}
-
-.nav-split-link__icon {
+.nav-dropdown-item__icon-link {
+  position: relative;
+  z-index: 1;
   display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  color: inherit;
+  text-decoration: none;
+  line-height: 0;
+}
+
+.nav-dropdown-item__icon-link::after {
+  content: "";
+  position: absolute;
+  inset: -0.3rem;
+  z-index: -1;
+  border-radius: 0.4rem;
+}
+
+.nav-dropdown-item__icon-link:hover::after,
+.nav-dropdown-item__icon-link:focus-visible::after {
+  background: var(--color-white-t10);
+}
+
+.nav-dropdown-item__icon-link:active::after {
+  background: var(--color-white-t15);
+}
+
+.nav-dropdown-item__icon-link:hover,
+.nav-dropdown-item__icon-link:focus-visible {
+  color: var(--color-white);
+}
+
+.nav-dropdown-item__icon-link:focus-visible {
+  outline: 2px solid var(--btn-primary-light-hover);
+  outline-offset: 2px;
 }

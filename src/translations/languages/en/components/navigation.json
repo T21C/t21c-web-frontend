@@ -51,7 +51,8 @@
         "scoreCalculator": "Score calculator",
         "adofaiModManager": "ADOFAI Mod Manager",
         "tufReplay": "TUFReplay",
-        "tufReplayDownload": "Download TUFReplay"
+        "tufReplayDownload": "Download TUFReplay",
+        "webAdofai": "WebADOFAI"
       },
       "more": {
         "passes": "Passes",

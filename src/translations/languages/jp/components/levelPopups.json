@@ -31,8 +31,8 @@
         "previousBaseScore": "前回のベーススコア",
         "rerateNumber": "再レート番号",
         "rerateReason": "再レートの理由",
-        "curationRerateNumber": "Curation number",
-        "curationRerateReason": "Curation reason",
+        "curationRerateNumber": "キュレーション番号",
+        "curationRerateReason": "キュレーションの理由",
         "selectSong": "クリックして曲を選択してください",
         "suffix": "オプションの接尾辞（例：「Nerfed」）"
       },
@@ -41,7 +41,7 @@
       },
       "checkboxes": {
         "toRate": "レート対象",
-        "toCuration": "To Curation"
+        "toCuration": "キュレーション対象"
       },
       "buttons": {
         "save": {
@@ -64,6 +64,7 @@
         },
         "manageTags": "タグの管理",
         "manageCurations": "キュレーションを管理",
+        "manageCurationsDisabled": "このレベルには管理できるキュレーションレーティングがありません",
         "bulk": "一括"
       }
     },
@@ -168,8 +169,6 @@
       "communityTags": "コミュニティタグ",
       "communityTagsHint": "これらのタグはコミュニティの投票によって追加されました。上記に追加しない限り、保存してもピン留めされません。",
       "automaticTagsHint": "レベルファイルから読み取られる長さ、VFX、DLCなどのタグはパーサーによって設定されるため、リクエストできません。",
-      "blockVote": "クリア投票から非表示にする",
-      "unblockVote": "クリア投票を許可する",
       "errors": {
         "fetchTags": "タグの取得に失敗しました",
         "saveTags": "タグの保存に失敗しました"
@@ -225,8 +224,8 @@
       "convertDownload": "変換してダウンロード"
     },
     "step2": {
-      "dropEvents": "ドロップイベント",
-      "keepEvents": "キープイベント",
+      "dropEvents": "ドロップするイベント",
+      "keepEvents": "キープするイベント",
       "tooltips": {
         "dropEvents": "レベルから選択したイベントとフィルターを削除する",
         "keepEvents": "選択したイベントのみを残し、フィルターを解除する"
@@ -240,7 +239,7 @@
       "color": "色：",
       "opacity": "不透明度：",
       "removeForegroundFlash": "前景のフラッシュを除去する",
-      "dropFilters": "ドロップフィルター：",
+      "dropFilters": "ドロップするフィルター：",
       "dropFiltersPlaceholder": "削除するフィルターを選択してください",
       "back": "戻る",
       "downloadConverted": "変換済みファイルをダウンロード",

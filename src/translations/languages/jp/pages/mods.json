@@ -77,7 +77,7 @@
   "releases": {
     "ux": {
       "downloads": "ダウンロード",
-      "urlSource": "ZIP URL",
+      "urlSource": "ZIPファイルのURL",
       "uploadSource": "ZIPファイルをアップロード",
       "importGithub": "GitHubからインポート",
       "optional": "任意",
@@ -89,7 +89,7 @@
       "commonHint": "プラットフォームごとに1つのZIP URLを使用してください。このモードでは、このURLのみが保存されます。",
       "platformHint": "対応しているプラットフォームを追加してください。URLが指定されていないプラットフォームには、フォールバック用のZIPファイルが使用されます。",
       "fallbackLabel": "代替ZIP",
-      "commonLabel": "ZIP URL",
+      "commonLabel": "ZIPファイルのURL",
       "invalidUrl": "末尾が .zip で終わる HTTPS URL を入力してください。",
       "invalidFile": ".zip ファイルを選択してください。",
       "needVersion": "続行するには、バージョンを入力してください。",
@@ -121,9 +121,9 @@
       "platforms": "プラットフォームごとに個別のZIPファイル"
     },
     "platforms": {
-      "windows": "Windows ZIP",
-      "macos": "macOS ZIP",
-      "linux": "Linux ZIP"
+      "windows": "Windows版ZIP",
+      "macos": "macOS版ZIP",
+      "linux": "Linux版ZIP"
     },
     "platformHint": "ZIP URLを少なくとも1つ入力してください。プラットフォームに個別のZIPがない場合は、共通のZIPが使用されます。",
     "detectAssets": "GitHubのリリースからZIPファイルを探す",

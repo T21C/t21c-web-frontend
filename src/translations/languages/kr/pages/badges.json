@@ -10,11 +10,35 @@
   "locked": "잠김",
   "earned": "획득",
   "tier": "티어 {{tier}}",
+  "maxTier": "최고 티어",
   "credit": "{{credit}} / {{next}}",
   "creditUnit": "{{credit}} {{unit}}",
   "creditNextUnit": "{{credit}} / {{next}} {{unit}}",
   "creditChart": "차트 {{credit}}",
   "reviewHint": "심사자가 이 배지를 부여합니다. 클리어 영상에 웹캠이 보여야 합니다.",
+  "request": {
+    "action": "신청하기",
+    "title": "{{name}} 신청",
+    "hint": "클리어, 별도 영상, 또는 둘 다를 고르세요. 클리어 영상에 웹캠이 보여야 합니다.",
+    "pass": "클리어",
+    "noPass": "클리어 없음",
+    "video": "영상 URL",
+    "reason": "사유",
+    "reasonRequired": "사유를 적어 주세요",
+    "evidenceRequired": "클리어, 영상, 또는 둘 다를 고르세요",
+    "confirm": "이 배지 신청을 보낼까요?",
+    "submit": "신청하기",
+    "save": "신청 저장",
+    "submitted": "신청을 보냈습니다",
+    "updated": "신청을 저장했습니다",
+    "failed": "신청을 보내지 못했습니다",
+    "edit": "신청 수정",
+    "editFailed": "신청을 열지 못했습니다",
+    "withdraw": "철회",
+    "withdrawConfirm": "이 신청을 철회할까요?",
+    "withdrawn": "신청을 철회했습니다",
+    "withdrawFailed": "신청을 철회하지 못했습니다"
+  },
   "units": {
     "day": "일",
     "days": "일",
@@ -538,13 +562,13 @@
         "fields": {
           "curve": {
             "title": "오르는 티어",
-            "desc": "<code>curve(credit, start, step)</code>는 start에서 티어를 얻고, 그다음 start에 step을 더한 값에서 이어서 얻습니다.",
-            "example": "<code>curve(30, 10, 20)</code>는 티어 2입니다. 10에서 티어 1, 30에서 티어 2입니다."
+            "desc": "<code>curve(credit, start, step, end?)</code>는 start에서 티어를 얻고, 그다음 start에 step을 더한 값에서 이어서 얻습니다. <code>end</code>는 도달할 수 있는 최고 티어입니다.",
+            "example": "<code>curve(30, 10, 20)</code>는 티어 2입니다. <code>curve(90, 10, 20, 2)</code>는 티어 2에 머뭅니다."
           },
           "curveDown": {
             "title": "내리는 티어",
-            "desc": "<code>curveDown(credit, start, step)</code>는 start에서 티어를 얻고, 그다음 start에서 step을 뺀 값입니다.",
-            "example": "<code>curveDown(2, 4, 1)</code>는 티어 3이며, 4에서 3, 2로 내려갑니다."
+            "desc": "<code>curveDown(credit, start, step, end?)</code>는 start에서 티어를 얻고, 그다음 start에서 step을 뺀 값입니다. <code>end</code>는 도달할 수 있는 최고 티어입니다.",
+            "example": "<code>curveDown(2, 4, 1)</code>는 티어 3입니다. <code>curveDown(0, 4, 1, 2)</code>는 티어 2에 머뭅니다."
           },
           "result": {
             "title": "티어와 바 지정",
@@ -717,7 +741,7 @@
           },
           "manualLock": {
             "title": "심사 필요",
-            "desc": "심사자가 영상을 승인할 때까지 꺼진 상태입니다."
+            "desc": "워커는 이 배지를 부여하지 않습니다. 식은 플레이어가 조건에 맞다는 표시만 하고, 관리자가 신청에서 부여합니다."
           },
           "chase": {
             "title": "숫자 저장",
@@ -741,8 +765,8 @@
             "desc": "기본. 공개 전에 만들어진 패스는 무시합니다. 저장은 과거 소유자 순회를 시작하지 않습니다."
           },
           "queue": {
-            "title": "심사만",
-            "desc": "심사 행만 만들고 부여하지 않습니다. 단, manualLock 배지는 승인 후 부여합니다."
+            "title": "백필 건너뛰기",
+            "desc": "소유자를 순회하지 않고 상태도 쓰지 않습니다. 수동 배지도 이 설정과 관계없이 건너뜁니다."
           }
         },
         "bullets": {
@@ -752,12 +776,12 @@
       },
       "reviews": {
         "title": "심사와 비밀",
-        "intro": "심사는 수동 배지를 막습니다. 비밀은 잠긴 배지가 무엇을 보여 줄지 정합니다.",
+        "intro": "조건에 맞는 플레이어가 신청합니다. 관리자 승인마다 한 번 부여됩니다.",
         "bullets": {
-          "video": "심사를 승인하려면 영상 URL이 필요하고 심사자가 기록됩니다.",
-          "secret": "획득하지 않은 비밀 배지는 프로필에서 빠집니다.",
+          "video": "플레이어는 클리어, 영상 URL, 또는 둘 다를 붙입니다. 스태프는 신청 영상을 재생하고, 비어 있으면 클리어 영상을 씁니다.",
+          "secret": "수동 배지는 식이 맞을 때까지 숨깁니다. 이미 저장된 부여는 그대로 보입니다.",
           "locked": "다른 미획득 배지는 이름, 아이콘, 진행 바(다음 숫자 포함)를 보여 주지만 조건 문구와 식은 보여 주지 않습니다.",
-          "earned": "획득 후에는 티어 이름과 증명 패스가 표시됩니다.",
+          "earned": "승인마다 저장된 티어가 하나 늘어납니다. 신청 거부는 이미 준 부여를 바꾸지 않습니다.",
           "confirm": "accuracyFull과 judgementsFull은 그 배지에만 서버가 그린 확인 문구를 더합니다. 공개 점수 카드는 일반 정확도 형식을 유지합니다."
         }
       }
@@ -809,6 +833,45 @@
     "reviewSaved": "심사를 저장했습니다",
     "reviewFailed": "심사를 저장하지 못했습니다",
     "videoRequired": "승인하기 전에 영상 URL을 추가하세요",
+    "reviewStatus": "상태",
+    "statusAll": "전체",
+    "statusPending": "대기",
+    "statusApproved": "승인됨",
+    "statusRejected": "거절됨",
+    "statusWithdrawn": "철회됨",
+    "sectionAward": "지급",
+    "sectionEvidence": "증거",
+    "sectionDecision": "결정",
+    "grantBadge": "배지 지급",
+    "grantTitle": "배지 지급",
+    "grantHint": "플레이어 신청 없이 수동 배지를 지급합니다. 증거는 선택입니다.",
+    "grantConfirm": "지금 이 배지를 지급할까요?",
+    "granted": "배지를 지급했습니다",
+    "grantFailed": "배지를 지급하지 못했습니다",
+    "manageTitle": "신청 #{{id}}",
+    "manageHint": "결정, 메모, 증거를 바꿀 수 있습니다. 승인하면 한 번 지급하고, 승인을 해제하면 한 번 회수합니다.",
+    "searchRequests": "검색",
+    "searchRequestsPlaceholder": "배지, 대상 또는 사유",
+    "reopen": "다시 열기",
+    "saveDecision": "저장",
+    "owner": "대상",
+    "ownerType": "대상 유형",
+    "requester": "신청자",
+    "badge": "배지",
+    "noManualBadges": "이 대상의 수동 배지가 없습니다.",
+    "creatorSearch": "제작자",
+    "creatorPlaceholder": "제작자 검색",
+    "noCreators": "제작자를 찾지 못했습니다",
+    "pickOwner": "배지를 받을 대상을 선택하세요",
+    "pickBadge": "배지를 선택하세요",
+    "undoConfirm": "이 대상에서 배지 지급을 한 번 회수합니다. 계속할까요?",
+    "loadingReviews": "신청을 불러오는 중…",
+    "reviewsError": "신청을 불러오지 못했습니다",
+    "reviewPass": "클리어 #{{id}}",
+    "publicNote": "공개 메모",
+    "internalNote": "내부 메모",
+    "watchVideo": "영상 열기",
+    "noVideo": "영상 없음",
     "loadFailed": "배지를 불러오지 못했습니다",
     "importCode": "코드 가져오기",
     "exportCode": "내보내기",
@@ -885,7 +948,7 @@
     "packName": "팩 이름",
     "description": "설명",
     "noScript": "부여 스크립트 없음",
-    "noReviews": "대기 중인 심사가 없습니다.",
+    "noReviews": "신청이 없습니다.",
     "noJobs": "아직 작업이 없습니다.",
     "pageTabs": {
       "definitions": "배지",

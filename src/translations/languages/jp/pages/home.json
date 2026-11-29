@@ -45,8 +45,8 @@
   "weeklies": {
     "title": "週間レベル",
     "description": "今週のおすすめセレクション",
-    "primary": "レジェンダリー",
-    "secondary": "人気",
+    "primary": "Legendary",
+    "secondary": "Loved",
     "error": "ウィークリーの読み込みに失敗しました",
     "empty": "今週はレベル分けの予定はありません"
   },

@@ -4,6 +4,7 @@
   "alreadyRequested": "既にリクエスト済みです",
   "alreadySent": "このリクエストは既に送信されています",
   "onRatingPage": "このレベルは既にレーティング対象です",
+  "onCurationPage": "このレベルはすでにキュレーションに登録されています",
   "referenceLevel": "参照レベルは再レートできません",
   "types": {
     "rerate": "再レート",
@@ -52,6 +53,7 @@
     "deleted": "削除済みのレベルはリクエストできません",
     "hidden": "非表示のレベルはリクエストできません",
     "unsettled": "このチャートはまだレーティングページに掲載されています",
+    "on_curation": "このレベルはすでにキュレーションページに登録されています",
     "reference": "参照レベルは再レートできません",
     "missing_level": "レベルが見つかりません",
     "reason": "理由を入力してください",
@@ -163,11 +165,11 @@
     "sending": "ZIPをCDNに送信中…",
     "chartLater": "リクエストを保存しました。承認する前にチャートを選択してください",
     "invalidArchive": "ZIP、RAR、7z、またはTAR形式のアーカイブを選択してください",
-    "submit": "送信",
-    "submitted": "リクエストを送信しました",
+    "submit": "提出",
+    "submitted": "リクエストを提出しました",
     "save": "保存",
     "cancel": "キャンセル",
-    "submitting": "保存中…"
+    "submitting": "提出中…"
   },
   "detail": {
     "levelMissing": "レベルが見つかりません",

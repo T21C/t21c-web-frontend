@@ -10,11 +10,35 @@
   "locked": "未获得",
   "earned": "已获得",
   "tier": "等级 {{tier}}",
+  "maxTier": "满级",
   "credit": "{{credit}} / {{next}}",
   "creditUnit": "{{credit}} {{unit}}",
   "creditNextUnit": "{{credit}} / {{next}} {{unit}}",
   "creditChart": "谱面 {{credit}}",
   "reviewHint": "审核员授予此徽章。通关视频需要露出摄像头。",
+  "request": {
+    "action": "提交申请",
+    "title": "申请 {{name}}",
+    "hint": "选择一个通关、单独的视频，或两者。通关视频需要露出摄像头。",
+    "pass": "通关",
+    "noPass": "不通关",
+    "video": "视频链接",
+    "reason": "理由",
+    "reasonRequired": "请填写理由",
+    "evidenceRequired": "请选择通关、视频，或两者",
+    "confirm": "提交此徽章申请？",
+    "submit": "提交申请",
+    "save": "保存申请",
+    "submitted": "已提交申请",
+    "updated": "已保存申请",
+    "failed": "无法提交申请",
+    "edit": "编辑申请",
+    "editFailed": "无法打开申请",
+    "withdraw": "撤回",
+    "withdrawConfirm": "撤回此申请？",
+    "withdrawn": "已撤回申请",
+    "withdrawFailed": "无法撤回申请"
+  },
   "units": {
     "day": "天",
     "days": "天",
@@ -538,13 +562,13 @@
         "fields": {
           "curve": {
             "title": "上升等级",
-            "desc": "<code>curve(credit, start, step)</code> 在 start 获得一级，然后在 start 加 step 再获得，以此类推。",
-            "example": "<code>curve(30, 10, 20)</code> 是等级 2：10 得到等级 1，30 得到等级 2。"
+            "desc": "<code>curve(credit, start, step, end?)</code> 在 start 获得一级，然后在 start 加 step 再获得，以此类推。<code>end</code> 是可达到的最高等级。",
+            "example": "<code>curve(30, 10, 20)</code> 是等级 2。<code>curve(90, 10, 20, 2)</code> 停在等级 2。"
           },
           "curveDown": {
             "title": "下降等级",
-            "desc": "<code>curveDown(credit, start, step)</code> 在 start 获得一级，然后是 start 减 step。",
-            "example": "<code>curveDown(2, 4, 1)</code> 是等级 3，从 4 降到 3 再到 2。"
+            "desc": "<code>curveDown(credit, start, step, end?)</code> 在 start 获得一级，然后是 start 减 step。<code>end</code> 是可达到的最高等级。",
+            "example": "<code>curveDown(2, 4, 1)</code> 是等级 3。<code>curveDown(0, 4, 1, 2)</code> 停在等级 2。"
           },
           "result": {
             "title": "直接设定等级和进度条",
@@ -717,7 +741,7 @@
           },
           "manualLock": {
             "title": "需要审核",
-            "desc": "在审核员批准视频之前保持关闭。"
+            "desc": "工作进程不会授予此徽章。表达式只表示玩家符合条件，由管理员根据申请授予。"
           },
           "chase": {
             "title": "存储数字",
@@ -741,8 +765,8 @@
             "desc": "默认。忽略发布前创建的 pass。保存绝不会启动历史拥有者遍历。"
           },
           "queue": {
-            "title": "仅审核",
-            "desc": "只创建审核行，不授予；manualLock 徽章在批准后授予。"
+            "title": "跳过回填",
+            "desc": "从不遍历拥有者，也不写入状态。手动徽章也会跳过，无论此设置如何。"
           }
         },
         "bullets": {
@@ -752,12 +776,12 @@
       },
       "reviews": {
         "title": "审核与隐藏",
-        "intro": "审核控制手动徽章。隐藏控制未获得徽章显示什么。",
+        "intro": "符合条件的玩家提交申请。每次管理员批准都会写入一次授予。",
         "bullets": {
-          "video": "批准审核需要视频 URL，并记录审核员。",
-          "secret": "未获得的隐藏徽章会从资料页省略。",
+          "video": "玩家附上通关、视频链接，或两者。工作人员播放申请视频；链接为空时播放通关视频。",
+          "secret": "手动徽章在表达式匹配前保持隐藏。已存储的授予仍会显示。",
           "locked": "其他未获得徽章会显示名称、图标和进度条（含下一个数字），但不显示条件文本或表达式。",
-          "earned": "获得后会显示等级标签和证明用 pass。",
+          "earned": "每次批准增加一级存储等级。拒绝申请不会改动已有授予。",
           "confirm": "accuracyFull 和 judgementsFull 只在该徽章上添加服务端渲染的确认文字。公开分数卡仍用普通准确率格式。"
         }
       }
@@ -809,6 +833,45 @@
     "reviewSaved": "已保存审核",
     "reviewFailed": "无法保存审核",
     "videoRequired": "批准前请添加视频 URL",
+    "reviewStatus": "状态",
+    "statusAll": "全部",
+    "statusPending": "待处理",
+    "statusApproved": "已批准",
+    "statusRejected": "已拒绝",
+    "statusWithdrawn": "已撤回",
+    "sectionAward": "徽章",
+    "sectionEvidence": "证据",
+    "sectionDecision": "决定",
+    "grantBadge": "发放徽章",
+    "grantTitle": "发放徽章",
+    "grantHint": "无需玩家申请即可发放手动徽章。证据可选。",
+    "grantConfirm": "现在发放此徽章？",
+    "granted": "徽章已发放",
+    "grantFailed": "无法发放徽章",
+    "manageTitle": "申请 #{{id}}",
+    "manageHint": "可修改决定、备注或证据。批准会写入一次奖励；取消批准会撤销一次。",
+    "searchRequests": "搜索",
+    "searchRequestsPlaceholder": "徽章、持有者或理由",
+    "reopen": "重新打开",
+    "saveDecision": "保存",
+    "owner": "持有者",
+    "ownerType": "对象",
+    "requester": "申请人",
+    "badge": "徽章",
+    "noManualBadges": "该对象没有手动徽章。",
+    "creatorSearch": "作者",
+    "creatorPlaceholder": "搜索作者",
+    "noCreators": "未找到作者",
+    "pickOwner": "选择徽章发放对象",
+    "pickBadge": "选择徽章",
+    "undoConfirm": "这会从此持有者撤销一次奖励。继续？",
+    "loadingReviews": "正在加载申请…",
+    "reviewsError": "无法加载申请",
+    "reviewPass": "通关 #{{id}}",
+    "publicNote": "公开备注",
+    "internalNote": "内部备注",
+    "watchVideo": "打开视频",
+    "noVideo": "无视频",
     "loadFailed": "无法加载徽章",
     "importCode": "导入代码",
     "exportCode": "导出",
@@ -885,7 +948,7 @@
     "packName": "曲包名称",
     "description": "描述",
     "noScript": "没有授予脚本",
-    "noReviews": "没有待审核项。",
+    "noReviews": "没有申请。",
     "noJobs": "还没有任务。",
     "pageTabs": {
       "definitions": "徽章",

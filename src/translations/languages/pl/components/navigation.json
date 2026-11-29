@@ -39,7 +39,8 @@
         "scoreCalculator": "Kalkulator wyniku",
         "adofaiModManager": "ADOFAI Mod Manager",
         "tufReplay": "TUFReplay",
-        "tufReplayDownload": "Pobierz TUFReplay"
+        "tufReplayDownload": "Pobierz TUFReplay",
+        "webAdofai": "WebADOFAI"
       },
       "more": {
         "tufHelperLite": "TUFHelperLite",
