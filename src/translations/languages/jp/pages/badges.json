@@ -15,6 +15,29 @@
   "creditNextUnit": "{{credit}} / {{next}} {{unit}}",
   "creditChart": "譜面 {{credit}}",
   "reviewHint": "審査担当者がこのバッジを付与します。クリア動画にはウェブカメラが写っている必要があります。",
+  "request": {
+    "action": "申請する",
+    "title": "{{name}} を申請",
+    "hint": "クリア、別動画、または両方を選べます。クリア動画にはウェブカメラが写っている必要があります。",
+    "pass": "クリア",
+    "noPass": "クリアなし",
+    "video": "動画URL",
+    "reason": "理由",
+    "reasonRequired": "理由を入力してください",
+    "evidenceRequired": "クリア、動画、または両方を選んでください",
+    "confirm": "このバッジ申請を送りますか？",
+    "submit": "申請する",
+    "save": "申請を保存",
+    "submitted": "申請を送りました",
+    "updated": "申請を保存しました",
+    "failed": "申請を送れませんでした",
+    "edit": "申請を編集",
+    "editFailed": "申請を開けませんでした",
+    "withdraw": "取り下げる",
+    "withdrawConfirm": "この申請を取り下げますか？",
+    "withdrawn": "申請を取り下げました",
+    "withdrawFailed": "申請を取り下げられませんでした"
+  },
   "units": {
     "day": "日",
     "days": "日",
@@ -717,7 +740,7 @@
           },
           "manualLock": {
             "title": "審査が必要",
-            "desc": "審査担当者が動画を承認するまでオフのままです。"
+            "desc": "ワーカーはこのバッジを付与しません。式はプレイヤーが条件を満たすことだけを示し、申請から管理者が付与します。"
           },
           "chase": {
             "title": "数値を保存",
@@ -741,8 +764,8 @@
             "desc": "既定。公開前に作られたパスは無視します。保存では履歴オーナー走査を始めません。"
           },
           "queue": {
-            "title": "審査のみ",
-            "desc": "審査行だけを作り、付与しません。ただし manualLock バッジは承認後に付与します。"
+            "title": "バックフィルをスキップ",
+            "desc": "オーナーを走査せず、状態も書きません。手動バッジもこの設定に関係なくスキップします。"
           }
         },
         "bullets": {
@@ -752,12 +775,12 @@
       },
       "reviews": {
         "title": "審査とシークレット",
-        "intro": "審査は手動バッジを制御します。シークレットは未獲得バッジの表示を制御します。",
+        "intro": "条件を満たしたプレイヤーが申請します。管理者の承認ごとに 1 回付与されます。",
         "bullets": {
-          "video": "審査の承認には動画 URL が必要で、審査担当者が記録されます。",
-          "secret": "未獲得のシークレットバッジはプロフィールから省かれます。",
+          "video": "プレイヤーはクリア、動画 URL、または両方を付けます。スタッフは申請の動画を再生し、空ならクリア動画を使います。",
+          "secret": "手動バッジは式が一致するまで非表示です。すでに保存された付与は表示されたままです。",
           "locked": "ほかの未獲得バッジは名前、アイコン、進捗バー（次の数値を含む）を出しますが、条件文や式は出しません。",
-          "earned": "獲得後はティア名と証明用パスが表示されます。",
+          "earned": "承認ごとに保存ティアが 1 増えます。申請の却下は既存の付与を変えません。",
           "confirm": "accuracyFull と judgementsFull は、そのバッジだけにサーバー描画の確認文を足します。公開スコアカードは通常の精度書式のままです。"
         }
       }
@@ -809,6 +832,45 @@
     "reviewSaved": "審査を保存しました",
     "reviewFailed": "審査を保存できませんでした",
     "videoRequired": "承認する前に動画 URL を追加してください",
+    "reviewStatus": "状態",
+    "statusAll": "すべて",
+    "statusPending": "保留",
+    "statusApproved": "承認済み",
+    "statusRejected": "却下済み",
+    "statusWithdrawn": "取り下げ済み",
+    "sectionAward": "付与",
+    "sectionEvidence": "証拠",
+    "sectionDecision": "判定",
+    "grantBadge": "バッジを付与",
+    "grantTitle": "バッジを付与",
+    "grantHint": "プレイヤーの申請なしで手動バッジを付与します。証拠は任意です。",
+    "grantConfirm": "このバッジを付与しますか？",
+    "granted": "バッジを付与しました",
+    "grantFailed": "バッジを付与できませんでした",
+    "manageTitle": "申請 #{{id}}",
+    "manageHint": "判定、メモ、証拠を変更できます。承認すると1回付与し、承認を外すと1回取り消します。",
+    "searchRequests": "検索",
+    "searchRequestsPlaceholder": "バッジ、対象、理由",
+    "reopen": "再開",
+    "saveDecision": "保存",
+    "owner": "対象",
+    "ownerType": "対象種別",
+    "requester": "申請者",
+    "badge": "バッジ",
+    "noManualBadges": "この対象の手動バッジはありません。",
+    "creatorSearch": "作者",
+    "creatorPlaceholder": "作者を検索",
+    "noCreators": "作者が見つかりません",
+    "pickOwner": "バッジを付与する相手を選んでください",
+    "pickBadge": "バッジを選んでください",
+    "undoConfirm": "この対象から1回分の付与を取り消します。続けますか？",
+    "loadingReviews": "申請を読み込み中…",
+    "reviewsError": "申請を読み込めませんでした",
+    "reviewPass": "クリア #{{id}}",
+    "publicNote": "公開メモ",
+    "internalNote": "内部メモ",
+    "watchVideo": "動画を開く",
+    "noVideo": "動画なし",
     "loadFailed": "バッジを読み込めませんでした",
     "importCode": "コードを取り込む",
     "exportCode": "書き出す",
@@ -885,7 +947,7 @@
     "packName": "パック名",
     "description": "説明",
     "noScript": "付与スクリプトなし",
-    "noReviews": "保留中の審査はありません。",
+    "noReviews": "申請はありません。",
     "noJobs": "まだジョブはありません。",
     "pageTabs": {
       "definitions": "バッジ",

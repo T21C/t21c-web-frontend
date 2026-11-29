@@ -291,7 +291,8 @@
 
 .level-requests .level-requests__card--completed,
 .level-requests .level-requests__card--completed_changed,
-.level-requests .level-requests__card--completed_unchanged {
+.level-requests .level-requests__card--completed_unchanged,
+.level-requests .level-requests__card--approved {
   border-left-color: var(--success-color);
   background-color: color-mix(in srgb, var(--success-color) 16%, var(--color-black-t40));
 }
@@ -714,6 +715,12 @@
   position: relative;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   gap: 16px;
+}
+
+.level-requests.level-requests__popup--award {
+  width: min(40rem, calc(100vw - 2rem));
+  height: auto;
+  max-height: min(85vh, 48rem);
 }
 
 .level-requests.level-requests__popup--menu {

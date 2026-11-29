@@ -319,3 +319,10 @@
   max-height: 18rem;
   overflow: auto;
 }
+
+.badge-section__request {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  width: 100%;
+}

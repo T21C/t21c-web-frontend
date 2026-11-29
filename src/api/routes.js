@@ -132,7 +132,9 @@ export const routes = {
       groupSortOrders: () => '/v2/admin/badges/groups/sort-orders',
       sets: () => '/v2/admin/badges/sets',
       reviews: () => '/v2/admin/badges/reviews',
-      review: (id) => `/v2/admin/badges/reviews/${enc(id)}/decision`,
+      review: (id) => `/v2/admin/badges/reviews/${enc(id)}`,
+      reviewDecision: (id) => `/v2/admin/badges/reviews/${enc(id)}/decision`,
+      reviewPasses: () => '/v2/admin/badges/reviews/passes',
       jobs: () => '/v2/admin/badges/jobs',
       cancel: (id) => `/v2/admin/badges/jobs/${enc(id)}/cancel`,
       timings: (id) => `/v2/admin/badges/jobs/${enc(id)}/timings.csv`,
@@ -574,6 +576,12 @@ export const routes = {
     equipPlayer: (playerId) => `/v3/badges/players/${enc(playerId)}/equip`,
     creator: (creatorId) => `/v3/badges/creators/${enc(creatorId)}`,
     equipCreator: (creatorId) => `/v3/badges/creators/${enc(creatorId)}/equip`,
+    playerPasses: (playerId) => `/v3/badges/players/${enc(playerId)}/passes`,
+    creatorPasses: (creatorId) => `/v3/badges/creators/${enc(creatorId)}/passes`,
+    playerRequests: (playerId) => `/v3/badges/players/${enc(playerId)}/requests`,
+    creatorRequests: (creatorId) => `/v3/badges/creators/${enc(creatorId)}/requests`,
+    request: (id) => `/v3/badges/requests/${enc(id)}`,
+    withdraw: (id) => `/v3/badges/requests/${enc(id)}/withdraw`,
   },
 
   playersV3: {

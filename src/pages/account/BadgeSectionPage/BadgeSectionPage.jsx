@@ -8,6 +8,7 @@ import { ScoreCard } from '@/components/cards';
 import { MetaTags } from '@/components/common/display';
 import { CameraIcon } from '@/components/common/icons';
 import { CustomSelect } from '@/components/common/selectors';
+import BadgeAwardRequestPopup from '@/components/popups/Badges/BadgeAwardRequestPopup';
 import { buildStaticPageMeta } from '@/utils/meta';
 import { ICON_SIZE, selectIconSize } from '@/utils/Utility';
 import './badgeSectionPage.css';
@@ -135,6 +136,8 @@ const BadgeSectionPage = ({ audience }) => {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('all');
   const [tone, setTone] = useState('all');
+  const [requestBadge, setRequestBadge] = useState(null);
+  const [editingRequest, setEditingRequest] = useState(null);
 
   const pageMeta = useMemo(
     () => buildStaticPageMeta({
@@ -209,6 +212,27 @@ const BadgeSectionPage = ({ audience }) => {
       next.splice(target, 0, item);
       return next;
     });
+  };
+
+  const openRequest = async (badge) => {
+    const pendingId = badge.pendingRequests?.[0]?.id;
+    if (!pendingId) {
+      setEditingRequest(null);
+      setRequestBadge(badge);
+      return;
+    }
+    try {
+      const res = await api.get(routes.badgesV3.request(pendingId));
+      setEditingRequest(res.data?.request ?? null);
+      setRequestBadge(badge);
+    } catch (error) {
+      toast.error(error?.response?.data?.error || t('badges.request.editFailed', { defaultValue: 'Could not open the request' }));
+    }
+  };
+
+  const closeRequestPopup = () => {
+    setRequestBadge(null);
+    setEditingRequest(null);
   };
 
   const save = async () => {
@@ -325,6 +349,19 @@ const BadgeSectionPage = ({ audience }) => {
                       <CameraIcon size={16} color="currentColor" />
                     </span>
                   )}
+                  {payload?.canEquip && badge.requestable && (
+                    <div className="badge-section__request">
+                      <button
+                        type="button"
+                        className="btn-fill-secondary"
+                        onClick={() => openRequest(badge)}
+                      >
+                        {(badge.pendingRequests || []).length > 0
+                          ? t('badges.request.edit', { defaultValue: 'Edit request' })
+                          : t('badges.request.submit', { defaultValue: 'Submit request' })}
+                      </button>
+                    </div>
+                  )}
                   <button
                     type="button"
                     className="badge-section__card-main"
@@ -367,6 +404,17 @@ const BadgeSectionPage = ({ audience }) => {
           </section>
         ))}
       </div>
+      {requestBadge && (
+        <BadgeAwardRequestPopup
+          key={editingRequest?.id || 'new'}
+          audience={audience}
+          ownerId={ownerId}
+          badge={requestBadge}
+          request={editingRequest}
+          onClose={closeRequestPopup}
+          onSaved={load}
+        />
+      )}
     </main>
   );
 };

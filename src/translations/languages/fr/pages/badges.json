@@ -15,6 +15,29 @@
   "creditNextUnit": "{{credit}} / {{next}} {{unit}}",
   "creditChart": "Niveau {{credit}}",
   "reviewHint": "Un relecteur attribue ce badge. La vidéo de la complétion doit montrer une webcam.",
+  "request": {
+    "action": "Envoyer la demande",
+    "title": "Demander {{name}}",
+    "hint": "Choisissez une complétion, une vidéo séparée, ou les deux. La vidéo de la complétion doit montrer une webcam.",
+    "pass": "Complétion",
+    "noPass": "Sans complétion",
+    "video": "URL de la vidéo",
+    "reason": "Motif",
+    "reasonRequired": "Ajoutez un motif",
+    "evidenceRequired": "Choisissez une complétion, une vidéo, ou les deux",
+    "confirm": "Envoyer cette demande de badge ?",
+    "submit": "Envoyer la demande",
+    "save": "Enregistrer la demande",
+    "submitted": "Demande envoyée",
+    "updated": "Demande enregistrée",
+    "failed": "Impossible d'envoyer la demande",
+    "edit": "Modifier la demande",
+    "editFailed": "Impossible d'ouvrir la demande",
+    "withdraw": "Retirer",
+    "withdrawConfirm": "Retirer cette demande ?",
+    "withdrawn": "Demande retirée",
+    "withdrawFailed": "Impossible de retirer la demande"
+  },
   "units": {
     "day": "jour",
     "days": "jours",
@@ -717,7 +740,7 @@
           },
           "manualLock": {
             "title": "Besoin d'une relecture",
-            "desc": "Reste éteint jusqu'à ce qu'un relecteur approuve une vidéo."
+            "desc": "Le worker n'attribue jamais ce badge. L'expression indique seulement que le joueur correspond, et un responsable l'attribue depuis une demande."
           },
           "chase": {
             "title": "Stocker un nombre",
@@ -741,8 +764,8 @@
             "desc": "Par défaut. Ignore les passes créés avant la publication. L'enregistrement ne relance jamais un parcours historique."
           },
           "queue": {
-            "title": "Relectures seulement",
-            "desc": "Crée des lignes de relecture et n'attribue pas, sauf un badge manualLock, qui s'attribue après approbation."
+            "title": "Ignorer le rattrapage",
+            "desc": "Ne parcourt jamais les propriétaires et n'écrit pas d'état. Les badges manuels sont aussi ignorés, quel que soit ce réglage."
           }
         },
         "bullets": {
@@ -752,12 +775,12 @@
       },
       "reviews": {
         "title": "Relectures et secret",
-        "intro": "Les relectures contrôlent les badges manuels. Le secret contrôle ce qu'un badge verrouillé affiche.",
+        "intro": "Un joueur qui correspond dépose une demande. Chaque approbation d'un responsable écrit une attribution.",
         "bullets": {
-          "video": "Approuver une relecture exige une URL de vidéo et enregistre le relecteur.",
-          "secret": "Les badges secrets non obtenus sont omis des profils.",
+          "video": "Le joueur joint une complétion, une URL de vidéo, ou les deux. L'équipe lit la vidéo de la demande, ou celle de la complétion si cette URL est vide.",
+          "secret": "Un badge manuel reste caché jusqu'à ce que l'expression corresponde. Une attribution déjà stockée reste visible.",
           "locked": "Les autres badges non obtenus montrent un nom, une icône et une barre de progression, y compris le prochain nombre, mais pas le texte d'exigence ni l'expression.",
-          "earned": "Après obtention, le libellé de palier et les passes de preuve sont affichés.",
+          "earned": "Chaque approbation ajoute un palier stocké. Rejeter une demande laisse les attributions déjà données.",
           "confirm": "accuracyFull et judgementsFull ajoutent un texte de confirmation rendu côté serveur sur ce badge seulement. Les cartes de score publiques gardent le formateur de précision normal."
         }
       }
@@ -809,6 +832,45 @@
     "reviewSaved": "Relecture enregistrée",
     "reviewFailed": "Impossible d'enregistrer la relecture",
     "videoRequired": "Ajoutez l'URL de la vidéo avant d'approuver",
+    "reviewStatus": "Statut",
+    "statusAll": "Tous",
+    "statusPending": "En attente",
+    "statusApproved": "Approuvé",
+    "statusRejected": "Rejeté",
+    "statusWithdrawn": "Retiré",
+    "sectionAward": "Badge",
+    "sectionEvidence": "Preuve",
+    "sectionDecision": "Décision",
+    "grantBadge": "Attribuer un badge",
+    "grantTitle": "Attribuer un badge",
+    "grantHint": "Attribuez un badge manuel sans demande du joueur. La preuve est facultative.",
+    "grantConfirm": "Attribuer ce badge maintenant ?",
+    "granted": "Badge attribué",
+    "grantFailed": "Impossible d'attribuer le badge",
+    "manageTitle": "Demande n°{{id}}",
+    "manageHint": "Modifiez la décision, les notes ou la preuve. Approuver ajoute une attribution ; quitter l'approbation en retire une.",
+    "searchRequests": "Rechercher",
+    "searchRequestsPlaceholder": "Badge, propriétaire ou motif",
+    "reopen": "Rouvrir",
+    "saveDecision": "Enregistrer",
+    "owner": "Propriétaire",
+    "ownerType": "Audience",
+    "requester": "Demandeur",
+    "badge": "Badge",
+    "noManualBadges": "Aucun badge manuel pour cette audience.",
+    "creatorSearch": "Créateur",
+    "creatorPlaceholder": "Rechercher des créateurs",
+    "noCreators": "Aucun créateur trouvé",
+    "pickOwner": "Choisissez qui reçoit le badge",
+    "pickBadge": "Choisissez un badge",
+    "undoConfirm": "Cela retirera une attribution à ce propriétaire. Continuer ?",
+    "loadingReviews": "Chargement des demandes…",
+    "reviewsError": "Impossible de charger les demandes",
+    "reviewPass": "Complétion #{{id}}",
+    "publicNote": "Note publique",
+    "internalNote": "Note interne",
+    "watchVideo": "Ouvrir la vidéo",
+    "noVideo": "Pas de vidéo",
     "loadFailed": "Impossible de charger les badges",
     "importCode": "Importer du code",
     "exportCode": "Exporter",
@@ -885,7 +947,7 @@
     "packName": "Nom du pack",
     "description": "Description",
     "noScript": "Pas de script d'attribution",
-    "noReviews": "Aucune relecture en attente.",
+    "noReviews": "Aucune demande.",
     "noJobs": "Aucun travail pour le moment.",
     "pageTabs": {
       "definitions": "Badges",

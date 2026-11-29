@@ -15,6 +15,29 @@
   "creditNextUnit": "{{credit}} / {{next}} {{unit}}",
   "creditChart": "Poziom {{credit}}",
   "reviewHint": "Recenzent przyznaje tę odznakę. Film z przejściem musi pokazywać kamerę.",
+  "request": {
+    "action": "Wyślij wniosek",
+    "title": "Wniosek: {{name}}",
+    "hint": "Wybierz przejście, osobny film albo oba. Film z przejściem musi pokazywać kamerę.",
+    "pass": "Przejście",
+    "noPass": "Bez przejścia",
+    "video": "URL filmu",
+    "reason": "Uzasadnienie",
+    "reasonRequired": "Dodaj uzasadnienie",
+    "evidenceRequired": "Wybierz przejście, film albo oba",
+    "confirm": "Wysłać ten wniosek o odznakę?",
+    "submit": "Wyślij wniosek",
+    "save": "Zapisz wniosek",
+    "submitted": "Wniosek wysłany",
+    "updated": "Wniosek zapisany",
+    "failed": "Nie udało się wysłać wniosku",
+    "edit": "Edytuj wniosek",
+    "editFailed": "Nie udało się otworzyć wniosku",
+    "withdraw": "Wycofaj",
+    "withdrawConfirm": "Wycofać ten wniosek?",
+    "withdrawn": "Wniosek wycofany",
+    "withdrawFailed": "Nie udało się wycofać wniosku"
+  },
   "units": {
     "day": "dzień",
     "days": "dni",
@@ -717,7 +740,7 @@
           },
           "manualLock": {
             "title": "Potrzebna recenzja",
-            "desc": "Zostaje wyłączone, aż recenzent zatwierdzi film."
+            "desc": "Worker nigdy nie przyznaje tej odznaki. Wyrażenie tylko pokazuje, że gracz pasuje, a menedżer przyznaje ją z wniosku."
           },
           "chase": {
             "title": "Zapisz liczbę",
@@ -741,8 +764,8 @@
             "desc": "Domyślne. Ignoruje passy utworzone przed publikacją. Zapis nigdy nie startuje historycznego obchodu właścicieli."
           },
           "queue": {
-            "title": "Tylko recenzje",
-            "desc": "Tworzy wiersze recenzji i nie przyznaje, z wyjątkiem odznaki manualLock, która przyznaje po zatwierdzeniu."
+            "title": "Pomiń uzupełnienie",
+            "desc": "Nigdy nie obchodzi właścicieli i nie zapisuje stanu. Odznaki ręczne też są pomijane, niezależnie od tego ustawienia."
           }
         },
         "bullets": {
@@ -752,12 +775,12 @@
       },
       "reviews": {
         "title": "Recenzje i tajność",
-        "intro": "Recenzje strzegą ręcznych odznak. Tajność steruje tym, co pokazuje zablokowana odznaka.",
+        "intro": "Pasujący gracz składa wniosek. Każda zgoda menedżera zapisuje jedno przyznanie.",
         "bullets": {
-          "video": "Zatwierdzenie recenzji wymaga URL filmu i zapisuje recenzenta.",
-          "secret": "Niezdobyte tajne odznaki są pomijane na profilach.",
+          "video": "Gracz dołącza przejście, URL filmu albo oba. Personel odtwarza film z wniosku, albo film przejścia, gdy ten URL jest pusty.",
+          "secret": "Ręczna odznaka zostaje ukryta, aż wyrażenie pasuje. Już zapisane przyznanie zostaje widoczne.",
           "locked": "Inne niezdobyte odznaki pokazują nazwę, ikonę i pasek postępu, w tym następną liczbę, ale nie tekst wymagania ani wyrażenie.",
-          "earned": "Po zdobyciu pokazywana jest etykieta poziomu i passy dowodzące.",
+          "earned": "Każda zgoda dodaje jeden zapisany poziom. Odrzucenie wniosku zostawia już dane przyznania.",
           "confirm": "accuracyFull i judgementsFull dodają renderowany na serwerze tekst potwierdzenia tylko na tej odznace. Publiczne karty wyników zostawiają zwykły formatter celności."
         }
       }
@@ -809,6 +832,45 @@
     "reviewSaved": "Zapisano recenzję",
     "reviewFailed": "Nie udało się zapisać recenzji",
     "videoRequired": "Dodaj URL filmu przed zatwierdzeniem",
+    "reviewStatus": "Status",
+    "statusAll": "Wszystkie",
+    "statusPending": "Oczekujące",
+    "statusApproved": "Zatwierdzone",
+    "statusRejected": "Odrzucone",
+    "statusWithdrawn": "Wycofane",
+    "sectionAward": "Odznaka",
+    "sectionEvidence": "Dowód",
+    "sectionDecision": "Decyzja",
+    "grantBadge": "Nadaj odznakę",
+    "grantTitle": "Nadaj odznakę",
+    "grantHint": "Nadaj ręczną odznakę bez wniosku gracza. Dowód jest opcjonalny.",
+    "grantConfirm": "Nadać tę odznakę teraz?",
+    "granted": "Odznaka nadana",
+    "grantFailed": "Nie udało się nadać odznaki",
+    "manageTitle": "Wniosek #{{id}}",
+    "manageHint": "Zmień decyzję, notatki albo dowód. Zatwierdzenie dodaje jedną odznakę; wyjście z zatwierdzenia usuwa jedną.",
+    "searchRequests": "Szukaj",
+    "searchRequestsPlaceholder": "Odznaka, właściciel albo uzasadnienie",
+    "reopen": "Otwórz ponownie",
+    "saveDecision": "Zapisz",
+    "owner": "Właściciel",
+    "ownerType": "Odbiorca",
+    "requester": "Wnioskodawca",
+    "badge": "Odznaka",
+    "noManualBadges": "Brak ręcznych odznak dla tego odbiorcy.",
+    "creatorSearch": "Twórca",
+    "creatorPlaceholder": "Szukaj twórców",
+    "noCreators": "Nie znaleziono twórców",
+    "pickOwner": "Wybierz, kto otrzyma odznakę",
+    "pickBadge": "Wybierz odznakę",
+    "undoConfirm": "To usunie jedną odznakę u tego właściciela. Kontynuować?",
+    "loadingReviews": "Ładowanie wniosków…",
+    "reviewsError": "Nie udało się wczytać wniosków",
+    "reviewPass": "Pass #{{id}}",
+    "publicNote": "Notatka publiczna",
+    "internalNote": "Notatka wewnętrzna",
+    "watchVideo": "Otwórz film",
+    "noVideo": "Brak filmu",
     "loadFailed": "Nie udało się wczytać odznak",
     "importCode": "Importuj kod",
     "exportCode": "Eksportuj",
@@ -885,7 +947,7 @@
     "packName": "Nazwa paczki",
     "description": "Opis",
     "noScript": "Brak skryptu przyznawania",
-    "noReviews": "Brak oczekujących recenzji.",
+    "noReviews": "Brak wniosków.",
     "noJobs": "Brak zadań.",
     "pageTabs": {
       "definitions": "Odznaki",
