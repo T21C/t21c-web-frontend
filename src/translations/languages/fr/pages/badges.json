@@ -10,6 +10,7 @@
   "locked": "Verrouillé",
   "earned": "Obtenu",
   "tier": "Palier {{tier}}",
+  "maxTier": "Palier max",
   "credit": "{{credit}} / {{next}}",
   "creditUnit": "{{credit}} {{unit}}",
   "creditNextUnit": "{{credit}} / {{next}} {{unit}}",
@@ -561,13 +562,13 @@
         "fields": {
           "curve": {
             "title": "Paliers croissants",
-            "desc": "<code>curve(credit, start, step)</code> gagne un palier à start, puis start plus step, et ainsi de suite.",
-            "example": "<code>curve(30, 10, 20)</code> est le palier 2 : 10 donne le palier 1 et 30 le palier 2."
+            "desc": "<code>curve(credit, start, step, end?)</code> gagne un palier à start, puis start plus step, et ainsi de suite. <code>end</code> est le palier maximum.",
+            "example": "<code>curve(30, 10, 20)</code> est le palier 2. <code>curve(90, 10, 20, 2)</code> reste au palier 2."
           },
           "curveDown": {
             "title": "Paliers décroissants",
-            "desc": "<code>curveDown(credit, start, step)</code> gagne un palier à start, puis start moins step.",
-            "example": "<code>curveDown(2, 4, 1)</code> est le palier 3, en descendant de 4 à 3 puis 2."
+            "desc": "<code>curveDown(credit, start, step, end?)</code> gagne un palier à start, puis start moins step. <code>end</code> est le palier maximum.",
+            "example": "<code>curveDown(2, 4, 1)</code> est le palier 3. <code>curveDown(0, 4, 1, 2)</code> reste au palier 2."
           },
           "result": {
             "title": "Fixer le palier et la barre",

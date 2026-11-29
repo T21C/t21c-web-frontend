@@ -10,6 +10,7 @@
   "locked": "Locked",
   "earned": "Earned",
   "tier": "Tier {{tier}}",
+  "maxTier": "Max tier",
   "credit": "{{credit}} / {{next}}",
   "creditUnit": "{{credit}} {{unit}}",
   "creditNextUnit": "{{credit}} / {{next}} {{unit}}",
@@ -561,13 +562,13 @@
         "fields": {
           "curve": {
             "title": "Climbing tiers",
-            "desc": "<code>curve(credit, start, step)</code> earns a tier at start, then start plus step, and so on.",
-            "example": "<code>curve(30, 10, 20)</code> is tier 2: 10 earns tier 1 and 30 earns tier 2."
+            "desc": "<code>curve(credit, start, step, end?)</code> earns a tier at start, then start plus step, and so on. <code>end</code> is the highest tier it can reach.",
+            "example": "<code>curve(30, 10, 20)</code> is tier 2. <code>curve(90, 10, 20, 2)</code> stays at tier 2."
           },
           "curveDown": {
             "title": "Descending tiers",
-            "desc": "<code>curveDown(credit, start, step)</code> earns a tier at start, then start minus step.",
-            "example": "<code>curveDown(2, 4, 1)</code> is tier 3, stepping from 4 down through 3 to 2."
+            "desc": "<code>curveDown(credit, start, step, end?)</code> earns a tier at start, then start minus step. <code>end</code> is the highest tier it can reach.",
+            "example": "<code>curveDown(2, 4, 1)</code> is tier 3. <code>curveDown(0, 4, 1, 2)</code> stays at tier 2."
           },
           "result": {
             "title": "Set the tier and the bar",

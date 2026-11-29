@@ -31,6 +31,17 @@ function openEnded(bar) {
   return Math.abs(Number(bar.to) - Number(bar.from)) >= OPEN_STEP;
 }
 
+function barCollapsed(bar) {
+  return Boolean(bar) && Number(bar.from) === Number(bar.to) && !openEnded(bar);
+}
+
+function atMaxTier(badge) {
+  if (!(Number(badge?.tier) > 0)) return false;
+  const max = Number(badge?.maxTier);
+  if (Number.isFinite(max) && max >= 1) return Number(badge.tier) >= max;
+  return barCollapsed(badge?.bar);
+}
+
 function barPercent(bar, earned) {
   if (!bar) return 0;
   const from = Number(bar.from);
@@ -106,8 +117,7 @@ function badgeCreditText(badge, t) {
     return t('badges.creditChart', { credit, defaultValue: 'Chart {{credit}}' });
   }
   const unit = unitWord(badge.unit, badge.credit, t);
-  const collapsed = badge.bar && Number(badge.bar.from) === Number(badge.bar.to);
-  const showNext = badge.nextRequirement != null && !openEnded(badge.bar) && !collapsed;
+  const showNext = badge.nextRequirement != null && !openEnded(badge.bar) && !atMaxTier(badge);
   if (!showNext) {
     return unit
       ? t('badges.creditUnit', { credit, unit, defaultValue: '{{credit}} {{unit}}' })
@@ -326,6 +336,7 @@ const BadgeSectionPage = ({ audience }) => {
                 const showBar = badge.bar && stat !== 'tier' && (barPercent(badge.bar, badge.earned) > 0 || creditText);
                 const confirms = (badge.confirm || []).filter((row) => row.clear);
                 const legendary = String(badge.tierLabel || '').toLowerCase() === 'legendary';
+                const maxed = atMaxTier(badge);
                 return (
                 <article
                   key={badge.id}
@@ -374,7 +385,13 @@ const BadgeSectionPage = ({ audience }) => {
                     <span className="badge-section__copy">
                       <span className="badge-section__headline">
                         <span className="badge-section__name">{badge.name}</span>
-                        {badge.earned && badge.tier > 0 && <span className="badge-section__tier">{t('badges.tier', { tier: badge.tier })}</span>}
+                        {badge.earned && badge.tier > 0 && (
+                          <span className={`badge-section__tier${maxed ? ' badge-section__tier--max' : ''}`}>
+                            {maxed
+                              ? t('badges.maxTier', { defaultValue: 'Max tier' })
+                              : t('badges.tier', { tier: badge.tier })}
+                          </span>
+                        )}
                         {badge.tierLabel && <span className="badge-section__label">{badge.tierLabel}</span>}
                       </span>
                       {badge.description && <span className="badge-section__desc" title={badge.description}>{badge.description}</span>}

@@ -243,6 +243,11 @@
   color: rgba(255, 255, 255, 0.78);
 }
 
+.badge-section__tier--max {
+  color: #9ee7c8;
+  background: rgba(158, 231, 200, 0.16);
+}
+
 .badge-section__label {
   color: #f5c16c;
   background: rgba(245, 193, 108, 0.14);

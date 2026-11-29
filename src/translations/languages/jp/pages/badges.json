@@ -10,6 +10,7 @@
   "locked": "未獲得",
   "earned": "獲得済み",
   "tier": "ティア {{tier}}",
+  "maxTier": "最大ティア",
   "credit": "{{credit}} / {{next}}",
   "creditUnit": "{{credit}} {{unit}}",
   "creditNextUnit": "{{credit}} / {{next}} {{unit}}",
@@ -561,13 +562,13 @@
         "fields": {
           "curve": {
             "title": "上昇ティア",
-            "desc": "<code>curve(credit, start, step)</code> は start で 1 ティア、その後 start に step を足した値で次のティアです。",
-            "example": "<code>curve(30, 10, 20)</code> はティア 2 です。10 でティア 1、30 でティア 2 です。"
+            "desc": "<code>curve(credit, start, step, end?)</code> は start で 1 ティア、その後 start に step を足した値で次のティアです。<code>end</code> は到達できる最大ティアです。",
+            "example": "<code>curve(30, 10, 20)</code> はティア 2 です。<code>curve(90, 10, 20, 2)</code> はティア 2 のままです。"
           },
           "curveDown": {
             "title": "下降ティア",
-            "desc": "<code>curveDown(credit, start, step)</code> は start で 1 ティア、その後 start から step を引いた値です。",
-            "example": "<code>curveDown(2, 4, 1)</code> はティア 3 で、4 から 3、2 と下がります。"
+            "desc": "<code>curveDown(credit, start, step, end?)</code> は start で 1 ティア、その後 start から step を引いた値です。<code>end</code> は到達できる最大ティアです。",
+            "example": "<code>curveDown(2, 4, 1)</code> はティア 3 です。<code>curveDown(0, 4, 1, 2)</code> はティア 2 のままです。"
           },
           "result": {
             "title": "ティアとバーを指定",

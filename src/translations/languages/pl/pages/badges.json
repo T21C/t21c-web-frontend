@@ -10,6 +10,7 @@
   "locked": "Zablokowana",
   "earned": "Zdobyta",
   "tier": "Poziom {{tier}}",
+  "maxTier": "Maks. poziom",
   "credit": "{{credit}} / {{next}}",
   "creditUnit": "{{credit}} {{unit}}",
   "creditNextUnit": "{{credit}} / {{next}} {{unit}}",
@@ -561,13 +562,13 @@
         "fields": {
           "curve": {
             "title": "Rosnące poziomy",
-            "desc": "<code>curve(credit, start, step)</code> daje poziom przy start, potem start plus step i tak dalej.",
-            "example": "<code>curve(30, 10, 20)</code> to poziom 2: 10 daje poziom 1, a 30 poziom 2."
+            "desc": "<code>curve(credit, start, step, end?)</code> daje poziom przy start, potem start plus step i tak dalej. <code>end</code> to najwyższy poziom.",
+            "example": "<code>curve(30, 10, 20)</code> to poziom 2. <code>curve(90, 10, 20, 2)</code> zostaje na poziomie 2."
           },
           "curveDown": {
             "title": "Malejące poziomy",
-            "desc": "<code>curveDown(credit, start, step)</code> daje poziom przy start, potem start minus step.",
-            "example": "<code>curveDown(2, 4, 1)</code> to poziom 3, schodząc z 4 przez 3 do 2."
+            "desc": "<code>curveDown(credit, start, step, end?)</code> daje poziom przy start, potem start minus step. <code>end</code> to najwyższy poziom.",
+            "example": "<code>curveDown(2, 4, 1)</code> to poziom 3. <code>curveDown(0, 4, 1, 2)</code> zostaje na poziomie 2."
           },
           "result": {
             "title": "Ustaw poziom i pasek",

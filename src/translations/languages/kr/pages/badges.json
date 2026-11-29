@@ -10,6 +10,7 @@
   "locked": "잠김",
   "earned": "획득",
   "tier": "티어 {{tier}}",
+  "maxTier": "최고 티어",
   "credit": "{{credit}} / {{next}}",
   "creditUnit": "{{credit}} {{unit}}",
   "creditNextUnit": "{{credit}} / {{next}} {{unit}}",
@@ -561,13 +562,13 @@
         "fields": {
           "curve": {
             "title": "오르는 티어",
-            "desc": "<code>curve(credit, start, step)</code>는 start에서 티어를 얻고, 그다음 start에 step을 더한 값에서 이어서 얻습니다.",
-            "example": "<code>curve(30, 10, 20)</code>는 티어 2입니다. 10에서 티어 1, 30에서 티어 2입니다."
+            "desc": "<code>curve(credit, start, step, end?)</code>는 start에서 티어를 얻고, 그다음 start에 step을 더한 값에서 이어서 얻습니다. <code>end</code>는 도달할 수 있는 최고 티어입니다.",
+            "example": "<code>curve(30, 10, 20)</code>는 티어 2입니다. <code>curve(90, 10, 20, 2)</code>는 티어 2에 머뭅니다."
           },
           "curveDown": {
             "title": "내리는 티어",
-            "desc": "<code>curveDown(credit, start, step)</code>는 start에서 티어를 얻고, 그다음 start에서 step을 뺀 값입니다.",
-            "example": "<code>curveDown(2, 4, 1)</code>는 티어 3이며, 4에서 3, 2로 내려갑니다."
+            "desc": "<code>curveDown(credit, start, step, end?)</code>는 start에서 티어를 얻고, 그다음 start에서 step을 뺀 값입니다. <code>end</code>는 도달할 수 있는 최고 티어입니다.",
+            "example": "<code>curveDown(2, 4, 1)</code>는 티어 3입니다. <code>curveDown(0, 4, 1, 2)</code>는 티어 2에 머뭅니다."
           },
           "result": {
             "title": "티어와 바 지정",

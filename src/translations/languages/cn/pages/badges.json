@@ -10,6 +10,7 @@
   "locked": "未获得",
   "earned": "已获得",
   "tier": "等级 {{tier}}",
+  "maxTier": "满级",
   "credit": "{{credit}} / {{next}}",
   "creditUnit": "{{credit}} {{unit}}",
   "creditNextUnit": "{{credit}} / {{next}} {{unit}}",
@@ -561,13 +562,13 @@
         "fields": {
           "curve": {
             "title": "上升等级",
-            "desc": "<code>curve(credit, start, step)</code> 在 start 获得一级，然后在 start 加 step 再获得，以此类推。",
-            "example": "<code>curve(30, 10, 20)</code> 是等级 2：10 得到等级 1，30 得到等级 2。"
+            "desc": "<code>curve(credit, start, step, end?)</code> 在 start 获得一级，然后在 start 加 step 再获得，以此类推。<code>end</code> 是可达到的最高等级。",
+            "example": "<code>curve(30, 10, 20)</code> 是等级 2。<code>curve(90, 10, 20, 2)</code> 停在等级 2。"
           },
           "curveDown": {
             "title": "下降等级",
-            "desc": "<code>curveDown(credit, start, step)</code> 在 start 获得一级，然后是 start 减 step。",
-            "example": "<code>curveDown(2, 4, 1)</code> 是等级 3，从 4 降到 3 再到 2。"
+            "desc": "<code>curveDown(credit, start, step, end?)</code> 在 start 获得一级，然后是 start 减 step。<code>end</code> 是可达到的最高等级。",
+            "example": "<code>curveDown(2, 4, 1)</code> 是等级 3。<code>curveDown(0, 4, 1, 2)</code> 停在等级 2。"
           },
           "result": {
             "title": "直接设定等级和进度条",
