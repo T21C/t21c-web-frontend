@@ -27,7 +27,7 @@
     "editDisabled": "このレベルには2人を超えるチャーターが設定されています. 自分が所有者であるべきだと思われる場合は、管理者に連絡してください。",
     "muteChartClears": "この譜面のクリア通知をミュート",
     "unmuteChartClears": "この譜面のクリア通知のミュートを解除",
-    "purePerfectScore": "ピュアパーフェクト：{{score}}",
+    "purePerfectScore": "Pure Perfect：{{score}}",
     "referenceLevel": "このレベルは{{diffName}}の参照レベルです"
   },
   "links": {
@@ -65,10 +65,6 @@
       "label": "トータルクリア",
       "value": "{{count}}",
       "tooltip": "合計{{total}}回のクリア、ユニークプレイヤー{{unique}}人"
-    },
-    "lowestKeyCount": {
-      "label": "最少キー数",
-      "value": "{{player}} | {{count}}K"
     },
     "waiting": "読み込み中..."
   },
@@ -177,15 +173,8 @@
     "judgementLPerfect": "LP",
     "judgementLate": "Late"
   },
-  "toCurationPending": {
-    "header": "キュレーション進行中...",
-    "number": "キュレーション番号",
-    "message": "キュレーションメッセージ",
-    "noDetails": "キュレーションの詳細は提供されていません。",
-    "open": "キュレーションを見る"
-  },
   "toRatePending": {
-    "header": "再レート進行中...",
+    "header": "レーティング中...",
     "rerateNumber": "再レート番号",
     "requesterFR": "希望のレーティング",
     "rerateMessage": "再レートメッセージ",

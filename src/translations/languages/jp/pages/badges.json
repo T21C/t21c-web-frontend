@@ -10,42 +10,18 @@
   "locked": "未獲得",
   "earned": "獲得済み",
   "tier": "ティア {{tier}}",
-  "maxTier": "最大ティア",
   "credit": "{{credit}} / {{next}}",
   "creditUnit": "{{credit}} {{unit}}",
   "creditNextUnit": "{{credit}} / {{next}} {{unit}}",
   "creditChart": "譜面 {{credit}}",
   "reviewHint": "審査担当者がこのバッジを付与します。クリア動画にはウェブカメラが写っている必要があります。",
-  "request": {
-    "action": "申請する",
-    "title": "{{name}} を申請",
-    "hint": "クリア、別動画、または両方を選べます。クリア動画にはウェブカメラが写っている必要があります。",
-    "pass": "クリア",
-    "noPass": "クリアなし",
-    "video": "動画URL",
-    "reason": "理由",
-    "reasonRequired": "理由を入力してください",
-    "evidenceRequired": "クリア、動画、または両方を選んでください",
-    "confirm": "このバッジ申請を送りますか？",
-    "submit": "申請する",
-    "save": "申請を保存",
-    "submitted": "申請を送りました",
-    "updated": "申請を保存しました",
-    "failed": "申請を送れませんでした",
-    "edit": "申請を編集",
-    "editFailed": "申請を開けませんでした",
-    "withdraw": "取り下げる",
-    "withdrawConfirm": "この申請を取り下げますか？",
-    "withdrawn": "申請を取り下げました",
-    "withdrawFailed": "申請を取り下げられませんでした"
-  },
   "units": {
     "day": "日",
     "days": "日",
     "key": "キー",
     "keys": "キー",
-    "perfect": "パーフェクト",
-    "perfects": "パーフェクト"
+    "perfect": "Perfect",
+    "perfects": "Perfect"
   },
   "saveEquip": "スロットを保存",
   "saved": "バッジスロットを保存しました",
@@ -80,34 +56,9 @@
       "requestedTitle": "求めている挙動",
       "requestedPlaceholder": "（ここにバッジの説明を書く）",
       "outputTitle": "返すもの",
-      "output": "管理者がバッジ編集画面に貼れる付与式を返してください。該当するホストがあれば「軽く保つ」の安いホストを使います。identity・grant・curve も変える必要があるときだけ短い注記を付けます。関数・フィールド・構文は発明しないでください。",
+      "output": "管理者がバッジ編集画面に貼れる付与式を返してください。identity・grant・curve も変える必要があるときだけ短い注記を付けます。関数・フィールド・構文は発明しないでください。",
       "rulesTitle": "エンジンの規則",
-      "rules": "- パーサーは WYSIWYG です。保存した式がそのまま評価されます。\n- JavaScript の形ですが、任意の JavaScript ではありません。行・ブロックコメントは可。モジュール、代入、オブジェクト内部は不可です。\n- 入れ子の `.filter` / `.map` / `.some` / `.every` よりホスト（`difficulty`、`chase`、`maxCount`、`maxGroup`、`blocks`、`nth`、`lead`、`first`、`shared`）を使ってください。\n- 同じリストへの `.filter` や `.map` の入れ子は必要なときだけにし、`maxCount` や `maxGroup` を使ってください。\n- 重複しない譜面は `clear => clear.identity` ではなくフィールド名 `\"identity\"` を渡してください。\n- `familyAt` はパス投稿時の難易度ファミリーであり、現在の譜面難易度ではありません。\n- `curve(...)`、`result(...)`、または数値を返してください。",
-      "cheapTitle": "軽く保つ",
-      "cheapIntro": "`levels` と `clears` の入れ子走査がバッジが遅くなる典型原因です。ホストか一回のヘルパーを使い、`curve` か `result` で包みます。カタログが本当に必要なときだけ `levels` に触れてください。",
-      "cheapPreferTitle": "この形を使う",
-      "cheapAvoidTitle": "避ける",
-      "cheapNotesTitle": "エンジンの注記",
-      "cheap": {
-        "prefer": {
-          "difficulty": "<b>1 つの難易度の割合:</b> <code>result(difficulty(\"U6\").total &gt;= 8 &amp;&amp; difficulty(\"U6\").ratio &gt;= 0.75 ? 1 : 0, difficulty(\"U6\").cleared, 0, difficulty(\"U6\").total)</code> — <code>levels.filter</code> と <code>clears.some</code> ではありません。",
-          "reclears": "<b>1 譜面の最多再クリア:</b> <code>maxCount(clears.filter(clear =&gt; clear.familyAt == \"G\" || clear.familyAt == \"U\"), \"identity\")</code> — 同じリストへの入れ子 <code>map</code> / <code>filter</code> ではありません。",
-          "distinct": "<b>重複しない譜面:</b> <code>count(distinct(clears.filter(...), \"identity\"))</code> — アロー <code>clear =&gt; clear.identity</code> ではなくフィールド名 <code>\"identity\"</code> を渡します。",
-          "chase": "<b>未クリアの最小譜面 id:</b> <code>chase(\"Impossible\", \"Censored\")</code> — <code>min(levels.filter(level =&gt; !clears.some(...)))</code> ではありません。",
-          "blocks": "<b>完了した id ブロック:</b> <code>blocks(10, \"Impossible\", \"Censored\")</code> — <code>levels</code> を自分で走査しないでください。",
-          "world": "<b>N 番目クリア、首位、ワールドファースト、共有精度:</b> <code>nth(100)</code>、<code>lead(level, \"accuracy\")</code>、<code>first(level)</code>、<code>shared()</code>。<code>lead</code> / <code>first</code> のために <code>levels</code> を絞るのはよく、<code>clears</code> を重ねて走査しないでください。",
-          "sets": "<b>パックと名前付きセット:</b> <code>pack()</code>、<code>complete(\"end-to-end\")</code>、<code>inSet(clear.difficultyAt, \"planetary\")</code>、<code>prefix(\"planetary\")</code>、<code>maxGroup(mine, \"artistIds\", \"songId\")</code>。"
-        },
-        "avoid": {
-          "completeScan": "<code>levels.filter(...).every(level =&gt; clears.some(clear =&gt; clear.levelId == level.levelId))</code> は書かないでください。譜面×クリアに比例します。<code>difficulty(\"G10\")</code> か別ホストを使います。",
-          "nested": "同じ identity を数えるために <code>clears</code> へ <code>.filter</code> / <code>.map</code> / <code>.some</code> を入れ子にしないでください。<code>maxCount</code> か <code>distinct(..., \"identity\")</code> を使います。",
-          "levels": "カタログが必要なとき（<code>lead</code>、<code>first</code>、または譜面ごとの判定）だけ <code>levels</code> に触れてください。<code>levels</code> は公開譜面ごとに行を作ります。"
-        },
-        "notes": {
-          "familyAt": "<code>familyAt</code> はパス投稿時の難易度ファミリーです。<code>family</code> は今の譜面です。",
-          "lower": "コンパイラは <code>difficulty</code>、<code>chase</code>、<code>maxCount</code>、<code>maxGroup</code>、<code>count(distinct(..., \"identity\"))</code> を共有の 1 パスに下げられます。入れ子のカタログスクリプトはできません。"
-        }
-      }
+      "rules": "- パーサーは WYSIWYG です。保存した式がそのままレーティングされます。\n- JavaScript の形ですが、任意の JavaScript ではありません。行・ブロックコメントは可。モジュール、代入、オブジェクト内部は不可です。\n- 同じリストへの `.filter` や `.map` の入れ子は必要なときだけにし、`maxCount` や `maxGroup` を使ってください。\n- `familyAt` はクリア提出時の難易度ファミリーであり、現在の譜面難易度ではありません。\n- `curve(...)`、`result(...)`、または数値を返してください。"
     },
     "sections": {
       "lists": {
@@ -120,15 +71,15 @@
           },
           "levels": {
             "title": "譜面",
-            "desc": "公開譜面です。構築コストが高いので、lead、first、または譜面ごとの判定が必要なときだけ使ってください。"
+            "desc": "公開譜面です。"
           },
           "mine": {
             "title": "クレジットまたはクリアした譜面",
             "desc": "このクリエイターがクレジットされている譜面、またはこのプレイヤーがクリアした譜面です。levels と同じフィールドです。"
           },
           "ratings": {
-            "title": "評価",
-            "desc": "このユーザーの評価の <code>levelId</code> と <code>week</code> の行です。"
+            "title": "レーティング",
+            "desc": "このユーザーのレーティングの <code>levelId</code> と <code>week</code> の行です。"
           }
         }
       },
@@ -138,7 +89,7 @@
         "fields": {
           "passId": {
             "title": "クリア ID",
-            "desc": "数値。パスの ID です。"
+            "desc": "数値。クリアの ID です。"
           },
           "levelId": {
             "title": "譜面 ID",
@@ -161,15 +112,15 @@
             "desc": "テキスト。譜面の現在の難易度名です。例: G10。"
           },
           "difficultyAt": {
-            "title": "投稿時の難易度",
-            "desc": "テキスト。クリア投稿時の難易度名です。"
+            "title": "提出時の難易度",
+            "desc": "テキスト。クリア提出時の難易度名です。"
           },
           "family": {
             "title": "現在の系統",
             "desc": "テキスト。現在の難易度の系統です。例: G、U、GQ、UQ、QQ。"
           },
           "familyAt": {
-            "title": "投稿時の系統",
+            "title": "提出時の系統",
             "desc": "テキスト。difficultyAt の系統です。"
           },
           "song": {
@@ -201,16 +152,16 @@
             "desc": "小数 3 桁に固定したスコアです。例: 100.000。"
           },
           "worldsFirst": {
-            "title": "1.0× ワールドファースト",
-            "desc": "速度がちょうど 1 で、現在のワールドファースト旗が立っているときだけ真です。"
+            "title": "1.0× World First",
+            "desc": "速度がちょうど 1 で、現在のWorld First旗が立っているときだけ真です。"
           },
           "isWorldsFirst": {
-            "title": "ワールドファースト旗",
+            "title": "World First旗",
             "desc": "どの速度でも使える生の旗です。速度 1 は不要です。"
           },
           "worldsFirstPP": {
-            "title": "PP ワールドファースト",
-            "desc": "このクリアが世界初のピュアパーフェクトを持っているとき真です。"
+            "title": "PP World First",
+            "desc": "このクリアが世界初のPure Perfectを持っているとき真です。"
           },
           "ancient": {
             "title": "プレースホルダー譜面",
@@ -246,23 +197,23 @@
           },
           "noPriorClear": {
             "title": "その同一性の初クリア",
-            "desc": "投稿時刻が分かっている、その同一性の最も早いクリアで真です。"
+            "desc": "提出時刻が分かっている、その同一性の最も早いクリアで真です。"
           },
           "month": {
-            "title": "投稿月",
-            "desc": "UTC の月、1 から 12。投稿時刻が不明なときは null です。"
+            "title": "提出月",
+            "desc": "UTC の月、1 から 12。提出時刻が不明なときは null です。"
           },
           "day": {
-            "title": "投稿日",
-            "desc": "UTC の日。投稿時刻が不明なときは null です。"
+            "title": "提出日",
+            "desc": "UTC の日。提出時刻が不明なときは null です。"
           },
           "uploadMs": {
-            "title": "投稿時刻",
-            "desc": "投稿時刻（ミリ秒）、不明なときは null です。"
+            "title": "提出時刻",
+            "desc": "提出時刻（ミリ秒）、不明なときは null です。"
           }
         },
         "examples": {
-          "worldsFirst": "<b><code>clear.worldsFirst == true</code></b> は 1.0× のワールドファーストです。<b><code>clear.isWorldsFirst</code></b> はどの速度でも使える旗です。",
+          "worldsFirst": "<b><code>clear.worldsFirst == true</code></b> は 1.0× のWorld Firstファーストです。<b><code>clear.isWorldsFirst</code></b> はどの速度でも使える旗です。",
           "accuracyText": "<b><code>clear.accuracyText.endsWith(\"31\")</code></b> は生の比率ではなく、表示精度に一致します。"
         }
       },
@@ -283,36 +234,36 @@
             "desc": "Late シングルの数です。"
           },
           "ePerfect": {
-            "title": "Early パーフェクト",
-            "desc": "Early パーフェクトの数です。"
+            "title": "EPerfect",
+            "desc": "EPerfectの数です。"
           },
           "lPerfect": {
-            "title": "Late パーフェクト",
-            "desc": "Late パーフェクトの数です。"
+            "title": "LPerfect",
+            "desc": "LPerfectの数です。"
           },
           "perfect": {
-            "title": "中央パーフェクト",
-            "desc": "中央枠のパーフェクトです。"
+            "title": "中央Perfect",
+            "desc": "中央枠のPerfectです。"
           },
           "perfects": {
-            "title": "パーフェクト合計",
-            "desc": "中央パーフェクトに加え、X-perfect モードでは perfect-minus と perfect-plus も含みます。"
+            "title": "Perfect合計",
+            "desc": "中央Perfectに加え、X-perfect モードでは perfect− と perfect+ も含みます。"
           },
           "perfectMinus": {
-            "title": "Perfect minus",
+            "title": "Perfect−",
             "desc": "X-perfect の枠です。そのモード以外では 0 です。"
           },
           "perfectPlus": {
-            "title": "Perfect plus",
+            "title": "Perfect+",
             "desc": "X-perfect の枠です。そのモード以外では 0 です。"
           },
           "purePerfect": {
-            "title": "ピュアパーフェクト",
+            "title": "Pure Perfect",
             "desc": "精度がちょうど 100% のとき真です。"
           },
           "ppMinusOne": {
-            "title": "パーフェクト帯から 1 つ外れ",
-            "desc": "パーフェクト帯の外の判定がちょうど 1 つで、ミスが 0 のとき真です。"
+            "title": "Perfect帯から 1 つ外れ",
+            "desc": "Perfect帯の外の判定がちょうど 1 つで、ミスが 0 のとき真です。"
           },
           "noMisses": {
             "title": "ミスなし",
@@ -320,24 +271,24 @@
           },
           "symmetry": {
             "title": "左右対称",
-            "desc": "Early シングルが Late シングルと等しく、Early パーフェクトが Late パーフェクトと等しく、ピュアパーフェクトではないとき真です。"
+            "desc": "Earlyが Lateと等しく、EPerfectが LPerfectと等しく、Pure Perfectではないとき真です。"
           },
           "technicallyPure": {
-            "title": "技術的にピュア",
-            "desc": "Early / Late パーフェクトがなく、Early シングルと Late シングルの両方があるとき真です。"
+            "title": "技術的にPure",
+            "desc": "E/ LPerfectがなく、EarlyとLateの両方があるとき真です。"
           },
           "noPerfects": {
-            "title": "パーフェクトなし",
-            "desc": "パーフェクト合計が 0 で、譜面が空でないとき真です。"
+            "title": "Perfectなし",
+            "desc": "Perfect合計が 0 で、譜面が空でないとき真です。"
           },
           "asymmetry": {
             "title": "非対称",
-            "desc": "パーフェクト以外のある枠がパーフェクト合計より大きいとき真です。"
+            "desc": "Perfect以外のある枠がPerfect合計より大きいとき真です。"
           }
         },
         "examples": {
           "symmetry": "<b><code>clear.symmetry == true && (clear.familyAt == \"G\" || clear.familyAt == \"U\")</code></b> は対称な G または U のクリアを残します。",
-          "ppMinusOne": "<b><code>clear.ppMinusOne == true</code></b> はパーフェクト帯の外の判定が 1 つで、ミスが 0 です。"
+          "ppMinusOne": "<b><code>clear.ppMinusOne == true</code></b> はPerfect帯の外の判定が 1 つで、ミスが 0 です。"
         }
       },
       "levelFields": {
@@ -503,8 +454,8 @@
           },
           "distinct": {
             "title": "キーごとに 1 件",
-            "desc": "<code>distinct(list, \"identity\")</code> は各キーの最初の行を残します。アローではなくフィールド名を渡してください。",
-            "example": "<code>distinct(clears, \"identity\")</code> は同じ譜面を 2 回クリアしても 1 行です。"
+            "desc": "<code>distinct(list, item =&gt; item.identity)</code> は各キーの最初の行を残します。",
+            "example": "<code>distinct(clears, clear =&gt; clear.identity)</code> は同じ譜面を 2 回クリアしても 1 行です。"
           },
           "sum": {
             "title": "合計",
@@ -553,7 +504,7 @@
           }
         },
         "examples": {
-          "distinct": "<b><code>count(distinct(clears.filter(clear =&gt; clear.speed &gt;= 2), \"identity\"))</code></b> は 2.0× 以上でクリアした譜面を、それぞれ 1 回ずつ数えます。"
+          "distinct": "<b><code>count(distinct(clears.filter(clear =&gt; clear.speed &gt;= 2), clear =&gt; clear.identity))</code></b> は 2.0× 以上でクリアした譜面を、それぞれ 1 回ずつ数えます。"
         }
       },
       "curves": {
@@ -562,13 +513,13 @@
         "fields": {
           "curve": {
             "title": "上昇ティア",
-            "desc": "<code>curve(credit, start, step, end?)</code> は start で 1 ティア、その後 start に step を足した値で次のティアです。<code>end</code> は到達できる最大ティアです。",
-            "example": "<code>curve(30, 10, 20)</code> はティア 2 です。<code>curve(90, 10, 20, 2)</code> はティア 2 のままです。"
+            "desc": "<code>curve(credit, start, step)</code> は start で 1 ティア、その後 start に step を足した値で次のティアです。",
+            "example": "<code>curve(30, 10, 20)</code> はティア 2 です。10 でティア 1、30 でティア 2 です。"
           },
           "curveDown": {
             "title": "下降ティア",
-            "desc": "<code>curveDown(credit, start, step, end?)</code> は start で 1 ティア、その後 start から step を引いた値です。<code>end</code> は到達できる最大ティアです。",
-            "example": "<code>curveDown(2, 4, 1)</code> はティア 3 です。<code>curveDown(0, 4, 1, 2)</code> はティア 2 のままです。"
+            "desc": "<code>curveDown(credit, start, step)</code> は start で 1 ティア、その後 start から step を引いた値です。",
+            "example": "<code>curveDown(2, 4, 1)</code> はティア 3 で、4 から 3、2 と下がります。"
           },
           "result": {
             "title": "ティアとバーを指定",
@@ -589,7 +540,7 @@
       },
       "functions": {
         "title": "ホスト関数",
-        "intro": "このプレイヤー、このクリエイター、または他のプレイヤーを読みます。levels と clears の入れ子走査よりこちらを使ってください。",
+        "intro": "このプレイヤー、このクリエイター、または他のプレイヤーを読みます。",
         "fields": {
           "difficulty": {
             "title": "1 つの難易度",
@@ -598,28 +549,23 @@
           },
           "sequence": {
             "title": "順番どおりの譜面 ID",
-            "desc": "<code>sequence([id, id])</code> は投稿順にクリアをたどり、順番どおりに一致した ID の数を返します。",
+            "desc": "<code>sequence([id, id])</code> は提出順にクリアをたどり、順番どおりに一致した ID の数を返します。",
             "example": "<code>sequence([5017, 52])</code> は譜面 52 が 5017 の後にクリアされていれば 2 です。5017 だけなら 1 です。"
           },
           "consecutive": {
             "title": "隙間のない順番",
             "desc": "<code>consecutive([id, id], item =&gt; item.ppMinusOne)</code> は同じたどり方で、各段が検査を通り、クリアが連続している必要があります。",
-            "example": "<code>consecutive([5017, 52], clear =&gt; clear.ppMinusOne)</code> は、それらの PP-1 クリアが間に何も投稿されずに続くときだけ 2 です。"
+            "example": "<code>consecutive([5017, 52], clear =&gt; clear.ppMinusOne)</code> は、それらの PP-1 クリアが間に何も提出されずに続くときだけ 2 です。"
           },
           "blocks": {
             "title": "ID ブロック",
             "desc": "<code>blocks(10, \"Impossible\", \"Censored\")</code> はその大きさの完了した ID ブロック数を返し、それらの難易度は飛ばします。",
             "example": "<code>blocks(10, \"Impossible\", \"Censored\")</code> は ID 1–10 のほかの譜面がすべてクリアされていれば 1 です。最初の未完了ブロックで止まります。"
           },
-          "chase": {
-            "title": "未クリアの最小 ID",
-            "desc": "<code>chase(\"Impossible\", \"Censored\")</code> はそれらの難易度を飛ばし、残っている最小譜面 ID をクリアすると 1 を与え、次の未クリア ID を保存します。",
-            "example": "<code>chase(\"Impossible\", \"Censored\")</code> は入れ子の levels/clears 走査の代わりです。credit は次の未クリア ID です。"
-          },
           "prefix": {
             "title": "先頭の集合",
-            "desc": "<code>prefix(\"planetary\")</code> は名前付き難易度集合が先頭からどこまでクリアされたかを、投稿時の難易度で数えます。",
-            "example": "<code>prefix(\"planetary\")</code> は投稿時の難易度が P1、P2、P3 で、P4 が未クリアなら 3 です。"
+            "desc": "<code>prefix(\"planetary\")</code> は名前付き難易度集合が先頭からどこまでクリアされたかを、提出時の難易度で数えます。",
+            "example": "<code>prefix(\"planetary\")</code> は提出時の難易度が P1、P2、P3 で、P4 が未クリアなら 3 です。"
           },
           "gap": {
             "title": "最長の間隔",
@@ -647,9 +593,9 @@
             "example": "<code>lead(level, \"score\")</code> はその譜面でこのプレイヤーのスコアが最高なら真です。"
           },
           "first": {
-            "title": "どの速度でもワールドファースト",
-            "desc": "<code>first(level)</code> はこのプレイヤーがその譜面の生のワールドファースト旗を持っていれば真です。",
-            "example": "<code>first(level)</code> は 1.0× 以外でも、その譜面のワールドファースト旗を持っていれば真です。"
+            "title": "どの速度でもWorld First",
+            "desc": "<code>first(level)</code> はこのプレイヤーがその譜面の生のWorld First旗を持っていれば真です。",
+            "example": "<code>first(level)</code> は 1.0× 以外でも、その譜面のWorld First旗を持っていれば真です。"
           },
           "shared": {
             "title": "共有された精度",
@@ -668,19 +614,19 @@
           }
         },
         "examples": {
-          "sequence": "<b><code>sequence([5017, 52]) == 2</code></b> は、その 2 譜面がその投稿順でクリアされたことを意味します。",
+          "sequence": "<b><code>sequence([5017, 52]) == 2</code></b> は、その 2 譜面がその提出順でクリアされたことを意味します。",
           "lead": "<b><code>count(levels.filter(level =&gt; level.family == \"G\" &amp;&amp; lead(level, \"accuracy\")))</code></b> はこのプレイヤーが精度で首位の galactic 譜面を数えます。"
         }
       },
       "clears": {
         "title": "公開クリア",
-        "intro": "エンジンは公開されているパスと譜面だけを見ます。",
+        "intro": "エンジンは公開されているクリアと譜面だけを見ます。",
         "bullets": {
-          "visible": "非表示と削除済みのパスと譜面は飛ばされます。誤判定のパスは残ります。",
+          "visible": "非表示と削除済みのクリアと譜面は飛ばされます。誤判定のクリアは残ります。",
           "buckets": "欠けた判定枠は 0 です。",
-          "worldsFirst": "ワールドファーストの確認は速度がちょうど 1 であることも求め、その後は現在の旗に従います。より早い 1.0x 投稿が受理されると旗は移ります。",
+          "worldsFirst": "World Firstの確認は速度がちょうど 1 であることも求め、その後は現在の旗に従います。より早い 1.0x 提出が受理されると旗は移ります。",
           "placeholder": "5/40/5 のプレースホルダー譜面は、判定・精度・スコアを読む処理では飛ばされます。全ゼロの譜面も同じです。",
-          "unknownTime": "投稿時刻 2023-01-01 07:27:27 と 2023-07-27 07:27:27 は不明です。gap、sequence、nth、獲得時刻の並びはそれらを飛ばします。"
+          "unknownTime": "提出時刻 2023-01-01 07:27:27 と 2023-07-27 07:27:27 は不明です。gap、sequence、nth、獲得時刻の並びはそれらを飛ばします。"
         }
       },
       "identity": {
@@ -711,12 +657,12 @@
       },
       "history": {
         "title": "当時の難易度",
-        "intro": "difficultyAt はパス投稿時の譜面難易度を使います。",
+        "intro": "difficultyAt はクリア提出時の譜面難易度を使います。",
         "bullets": {
-          "walk": "エンジンは投稿時刻に対して再レート履歴をたどります。最初の記録された変更より前は、その行の以前の難易度です。",
+          "walk": "エンジンは提出時刻に対して再レート履歴をたどります。最初の記録された変更より前は、その行の以前の難易度です。",
           "fallback": "履歴がなければクリア時のスナップショット、次に譜面の現在の難易度です。",
-          "snapshot": "パスが受理されたとき、またはワールドファースト旗が更新されたときにスナップショットが書かれます。難易度、基礎スコア、PP 基礎スコア、キュレーション種別 ID、譜師と VFXer の ID を保存します。",
-          "older": "古いパスは、何かが書き換えるまで現在の難易度のままです。"
+          "snapshot": "クリアが受理されたとき、またはWorld First旗が更新されたときにスナップショットが書かれます。難易度、基礎スコア、PP 基礎スコア、キュレーション種別 ID、譜師と VFXer の ID を保存します。",
+          "older": "古いクリアは、何かが書き換えるまで現在の難易度のままです。"
         }
       },
       "grants": {
@@ -741,7 +687,7 @@
           },
           "manualLock": {
             "title": "審査が必要",
-            "desc": "ワーカーはこのバッジを付与しません。式はプレイヤーが条件を満たすことだけを示し、申請から管理者が付与します。"
+            "desc": "審査担当者が動画を承認するまでオフのままです。"
           },
           "chase": {
             "title": "数値を保存",
@@ -754,34 +700,34 @@
       },
       "backfill": {
         "title": "バックフィル",
-        "intro": "バックフィルは、バッジ公開時に既存のどのクリアが対象かを決めます。既定は新しいクリアのみなので、保存しても全オーナーを走査しません。",
+        "intro": "バックフィルは、バッジ公開時に既存のどのクリアが対象かを決めます。後からバッジを追加しても同じジョブです。",
         "fields": {
           "now": {
             "title": "現在のすべてのクリア",
-            "desc": "現在のすべての公開クリアを評価します。保存時のジョブは値スクリプトが変わったときだけです。"
+            "desc": "現在のすべての公開クリアをレーティングします。"
           },
           "forward": {
             "title": "新しいクリアのみ",
-            "desc": "既定。公開前に作られたパスは無視します。保存では履歴オーナー走査を始めません。"
+            "desc": "公開前に作られたクリアは無視します。"
           },
           "queue": {
-            "title": "バックフィルをスキップ",
-            "desc": "オーナーを走査せず、状態も書きません。手動バッジもこの設定に関係なくスキップします。"
+            "title": "審査のみ",
+            "desc": "審査行だけを作り、付与しません。ただし manualLock バッジは承認後に付与します。"
           }
         },
         "bullets": {
-          "skips": "ジョブは、プレースホルダー譜面、不明な投稿時刻、欠けた難易度履歴のために飛ばしたパス数を記録します。",
+          "skips": "ジョブは、プレースホルダー譜面、不明な提出時刻、欠けた難易度履歴のために飛ばしたクリア数を記録します。",
           "unreconstructed": "古いクリア時点のキュレーションなど、保存されなかった事実は復元できません。"
         }
       },
       "reviews": {
         "title": "審査とシークレット",
-        "intro": "条件を満たしたプレイヤーが申請します。管理者の承認ごとに 1 回付与されます。",
+        "intro": "審査は手動バッジを制御します。シークレットは未獲得バッジの表示を制御します。",
         "bullets": {
-          "video": "プレイヤーはクリア、動画 URL、または両方を付けます。スタッフは申請の動画を再生し、空ならクリア動画を使います。",
-          "secret": "手動バッジは式が一致するまで非表示です。すでに保存された付与は表示されたままです。",
+          "video": "審査の承認には動画 URL が必要で、審査担当者が記録されます。",
+          "secret": "未獲得のシークレットバッジはプロフィールから省かれます。",
           "locked": "ほかの未獲得バッジは名前、アイコン、進捗バー（次の数値を含む）を出しますが、条件文や式は出しません。",
-          "earned": "承認ごとに保存ティアが 1 増えます。申請の却下は既存の付与を変えません。",
+          "earned": "獲得後はティア名と証明用クリアが表示されます。",
           "confirm": "accuracyFull と judgementsFull は、そのバッジだけにサーバー描画の確認文を足します。公開スコアカードは通常の精度書式のままです。"
         }
       }
@@ -833,52 +779,10 @@
     "reviewSaved": "審査を保存しました",
     "reviewFailed": "審査を保存できませんでした",
     "videoRequired": "承認する前に動画 URL を追加してください",
-    "reviewStatus": "状態",
-    "statusAll": "すべて",
-    "statusPending": "保留",
-    "statusApproved": "承認済み",
-    "statusRejected": "却下済み",
-    "statusWithdrawn": "取り下げ済み",
-    "sectionAward": "付与",
-    "sectionEvidence": "証拠",
-    "sectionDecision": "判定",
-    "grantBadge": "バッジを付与",
-    "grantTitle": "バッジを付与",
-    "grantHint": "プレイヤーの申請なしで手動バッジを付与します。証拠は任意です。",
-    "grantConfirm": "このバッジを付与しますか？",
-    "granted": "バッジを付与しました",
-    "grantFailed": "バッジを付与できませんでした",
-    "manageTitle": "申請 #{{id}}",
-    "manageHint": "判定、メモ、証拠を変更できます。承認すると1回付与し、承認を外すと1回取り消します。",
-    "searchRequests": "検索",
-    "searchRequestsPlaceholder": "バッジ、対象、理由",
-    "reopen": "再開",
-    "saveDecision": "保存",
-    "owner": "対象",
-    "ownerType": "対象種別",
-    "requester": "申請者",
-    "badge": "バッジ",
-    "noManualBadges": "この対象の手動バッジはありません。",
-    "creatorSearch": "作者",
-    "creatorPlaceholder": "作者を検索",
-    "noCreators": "作者が見つかりません",
-    "pickOwner": "バッジを付与する相手を選んでください",
-    "pickBadge": "バッジを選んでください",
-    "undoConfirm": "この対象から1回分の付与を取り消します。続けますか？",
-    "loadingReviews": "申請を読み込み中…",
-    "reviewsError": "申請を読み込めませんでした",
-    "reviewPass": "クリア #{{id}}",
-    "publicNote": "公開メモ",
-    "internalNote": "内部メモ",
-    "watchVideo": "動画を開く",
-    "noVideo": "動画なし",
     "loadFailed": "バッジを読み込めませんでした",
     "importCode": "コードを取り込む",
-    "exportCode": "書き出す",
-    "exported": "すべてのバッジをコピーしました",
-    "exportFailed": "バッジをコピーできませんでした",
     "importTitle": "バッジを取り込む",
-    "importHint": "全バッジの書き出しを貼り付けます。グループとセットは名前、バッジはスラッグで一致します。パックは既に存在する必要があります。",
+    "importHint": "設定を貼り付けます。セットは名前、バッジはスラッグで一致します。パックは既に存在する必要があります。",
     "loadRequested": "指定セットを読み込む",
     "requestedLoaded": "指定セットを読み込みました",
     "importAction": "取り込む",
@@ -907,17 +811,7 @@
     "backfillOwners": "所有者 {{done}} / {{total}}",
     "backfillBadgesPlayer": "{{name}} のバッジ {{done}} / {{total}}",
     "backfillBadgesCreator": "{{name}} のバッジ {{done}} / {{total}}",
-    "startFrom": "プレイヤーID から:",
-    "ownerFrom": "プレイヤーID から:",
-    "ownerTo": "プレイヤーID まで:",
-    "playerFrom": "プレイヤーID から:",
-    "playerTo": "プレイヤーID まで:",
-    "creatorFrom": "クリエイターID から:",
-    "creatorTo": "クリエイターID まで:",
-    "backfillScan": "対象",
-    "backfillOwnerRange": "ID {{from}}–{{to}}",
-    "backfillPlayerRange": "プレイヤー {{from}}–{{to}}",
-    "backfillCreatorRange": "クリエイター {{from}}–{{to}}",
+    "startFrom": "開始番号:",
     "backfillReport": "遅いバッジ",
     "backfillReportDownload": "CSV をダウンロード",
     "backfillReportFailed": "所要時間レポートをダウンロードできませんでした",
@@ -934,7 +828,7 @@
     "backfillProgress": "{{processed}} / {{total}} · プレイヤー {{players}} / {{playerTotal}} · クリエイター {{creators}} / {{creatorTotal}}",
     "backfillPlayers": "プレイヤー {{processed}} / {{total}}",
     "backfillCreators": "クリエイター {{processed}} / {{total}}",
-    "backfillNow": "{{kind}} {{owner}} の {{badge}} を評価中。所有者 {{current}} / {{total}}、この所有者のバッジ {{badgeIndex}} / {{badgeTotal}}。プレイヤー {{players}} / {{playerTotal}}、クリエイター {{creators}} / {{creatorTotal}} が完了しています。",
+    "backfillNow": "{{kind}} {{owner}} の {{badge}} をレーティング中。所有者 {{current}} / {{total}}、この所有者のバッジ {{badgeIndex}} / {{badgeTotal}}。プレイヤー {{players}} / {{playerTotal}}、クリエイター {{creators}} / {{creatorTotal}} が完了しています。",
     "backfillUnknownBadge": "次のバッジ",
     "backfillCancelling": "バックフィルをキャンセルしています",
     "backfillBadges": "この所有者のバッジ {{done}} / {{total}}",
@@ -948,7 +842,7 @@
     "packName": "パック名",
     "description": "説明",
     "noScript": "付与スクリプトなし",
-    "noReviews": "申請はありません。",
+    "noReviews": "保留中の審査はありません。",
     "noJobs": "まだジョブはありません。",
     "pageTabs": {
       "definitions": "バッジ",

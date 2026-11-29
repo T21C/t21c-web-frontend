@@ -6,12 +6,10 @@ import "./navSplitLink.css";
 
 const VARIANT_CLASS = {
   desktop: {
-    root: "nav-split-link--desktop",
     item: "nav-dropdown-item",
     label: "nav-dropdown-item-label",
   },
   mobile: {
-    root: "nav-split-link--mobile",
     item: "nav-mobile-dropdown-item",
     label: "nav-mobile-dropdown-item-label",
   },
@@ -39,11 +37,14 @@ export function NavSplitLink({ item, label, variant = "desktop", onActivate }) {
   };
 
   return (
-    <div className={`nav-split-link ${variantClass.root}`} role="presentation">
+    <div
+      className={`${variantClass.item} nav-dropdown-item--icon-link`}
+      role="presentation"
+    >
       <a
         href={item.to}
         role="menuitem"
-        className={[variantClass.item, item.className].filter(Boolean).join(" ")}
+        className="nav-dropdown-item__target"
         onClick={() => activate(item.onClick)}
       >
         <span className={variantClass.label}>
@@ -54,7 +55,7 @@ export function NavSplitLink({ item, label, variant = "desktop", onActivate }) {
       </a>
       <a
         href={side.to}
-        className="nav-split-link__action btn-fill-neutral btn-icon"
+        className="nav-dropdown-item__icon-link"
         aria-label={sideLabel}
         title={sideLabel}
         onClick={(event) => {
@@ -62,9 +63,7 @@ export function NavSplitLink({ item, label, variant = "desktop", onActivate }) {
           activate(side.onClick);
         }}
       >
-        <span className="nav-split-link__icon" aria-hidden="true">
-          {side.icon}
-        </span>
+        {side.icon}
       </a>
     </div>
   );

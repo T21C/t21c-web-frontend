@@ -24,7 +24,7 @@
     "superadmin": "スーパー管理者",
     "curator": "キュレーター",
     "headCurator": "主任キュレーター",
-    "submissionManager": "投稿マネージャー"
+    "submissionManager": "提出マネージャー"
   },
   "errors": {
     "passwordRequired": "パスワードが必要です",

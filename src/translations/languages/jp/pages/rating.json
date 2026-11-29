@@ -196,8 +196,8 @@
       "reportFailed": "報告の送信に失敗しました",
       "reportNoteRequired": "報告を送るにはメモが必要です",
       "ratingRequired": "レーティングを入力してください",
-      "picksRequired": "少なくとも1つのキュレーションタイプを選んでください",
       "commentRequired": "コメントは必須です",
+      "picksRequired": "少なくとも1つのキュレーションタイプを選んでください",
       "submitFailed": "提出に失敗しました",
       "alreadyRated": "このレベルはZenモードですでにレーティング済みです",
       "normalRatingLocked": "レーティングキューを使用する前に、Zenモードを完了するか破棄してください"

@@ -50,6 +50,7 @@
       "tools": {
         "scoreCalculator": "スコア計算機",
         "adofaiModManager": "ADOFAI Mod Manager",
+        "webAdofai": "WebADOFAI",
         "tufReplay": "TUFReplay",
         "tufReplayDownload": "TUFReplayをダウンロード"
       },
