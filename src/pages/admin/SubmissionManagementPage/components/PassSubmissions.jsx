@@ -15,7 +15,7 @@ import { toast } from 'react-hot-toast';
 import { ProfileCreationModal } from './ProfileCreationModal';
 import PassSubmissionEditableMeta from './PassSubmissionEditableMeta';
 import { AdminPlayerPopup } from '@/components/popups/Users';
-import { AdminReasonPrompt } from '@/components/common/AdminReasonPrompt';
+import PassRuleDeclinePrompt from './PassRuleDeclinePrompt';
 import { formatDate } from '@/utils/Utility';
 import i18next from 'i18next';
 import { useDifficultyContext } from '@/contexts/DifficultyContext';
@@ -41,49 +41,6 @@ import { resolveYoutubeVideoMatch } from '@/utils/youtubeChannel';
 import { usePendingSubmissionPages } from './usePendingSubmissionPages';
 import SubmissionQueueBar from './SubmissionQueueBar';
 import { CommentFormatter } from '@/components/misc';
-
-const PASS_DECLINE_REASON_PRESETS = [
-  {
-    id: 'incorrectJudgementsVideo',
-    label: 'Incorrect Judgements Video',
-    text: 'Incorrect Judgement Count on Video. The submitted judgements do not match with the attached video.',
-  },
-  {
-    id: 'incorrectJudgementsLevel',
-    label: 'Incorrect Judgements Level',
-    text: 'Incorrect Judgement Count for Level. The submitted judgements do not add up to the tilecount of the level.',
-  },
-  {
-    id: 'wrongLevel',
-    label: 'Wrong Level',
-    text: 'Wrong Level. The attached video is a pass of a level different than the one picked for this submission.',
-  },
-  {
-    id: 'normalLenient',
-    label: 'Normal/Lenient',
-    text: 'Not on Strict. This pass was done on a judgement mode other than Strict (Cleared on Normal/Lenient).',
-  },
-  {
-    id: 'mobile',
-    label: 'Mobile',
-    text: "Mobile Clear. Mobile clears are not accepted as they're much more lenient than on PC version.",
-  },
-  {
-    id: 'keyviewer',
-    label: 'No keyviewer/mic',
-    text: 'No keyviewer / microphone. The submission does not have a visible keyviewer/handcam or audible keyboard sounds to verify the clear.',
-  },
-  {
-    id: 'privateVideo',
-    label: 'Private/Deleted Video',
-    text: 'Missing video. The attached video is inaccessible or deleted.',
-  },
-  {
-    id: 'invalidVideo',
-    label: 'Invalid Video',
-    text: 'Invalid video. The attached video contains no gameplay footage.',
-  }
-];
 
 const PassSubmissions = ({ setIsAutoAllowing, searchQuery = '', hiddenSubtypes = [], sort = 'submitted', dir = 'desc' }) => {
   const { t } = useTranslation(['components', 'pages']);
@@ -209,7 +166,7 @@ const PassSubmissions = ({ setIsAutoAllowing, searchQuery = '', hiddenSubtypes =
   };
 
 
-  const handleSubmission = async (submissionId, action, reason = '') => {
+  const handleSubmission = async (submissionId, action, extra = {}) => {
     try {
       const submission = submissions.find(s => s.id === submissionId);
       if (!submission) {
@@ -247,7 +204,13 @@ const PassSubmissions = ({ setIsAutoAllowing, searchQuery = '', hiddenSubtypes =
 
       const response = await api.put(
         `${routes.admin.submissions.root()}/passes/${submissionId}/${action}`,
-        action === 'decline' && reason ? { reason } : {},
+        action === 'decline'
+          ? {
+            ruleIds: extra.ruleIds || [],
+            playerId: submission.assignedPlayerId ?? null,
+            note: extra.note || '',
+          }
+          : {},
       );
 
       if (response.status === 202) {
@@ -745,18 +708,15 @@ const PassSubmissions = ({ setIsAutoAllowing, searchQuery = '', hiddenSubtypes =
         />
       )}
 
-      <AdminReasonPrompt
+      <PassRuleDeclinePrompt
         isOpen={declinePromptId != null}
-        title={t('passSubmissions.declinePrompt.title')}
-        message={t('passSubmissions.declinePrompt.message')}
-        confirmLabel={t('passSubmissions.buttons.decline')}
-        presets={PASS_DECLINE_REASON_PRESETS}
+        playerId={submissions.find((row) => row.id === declinePromptId)?.assignedPlayerId ?? null}
         onCancel={() => setDeclinePromptId(null)}
-        onConfirm={(reason) => {
+        onConfirm={(choice) => {
           const id = declinePromptId;
           setDeclinePromptId(null);
           if (id != null) {
-            void handleSubmission(id, 'decline', reason);
+            void handleSubmission(id, 'decline', choice);
           }
         }}
       />

@@ -58,6 +58,7 @@ const KeyboardCatalogPage = lazy(() => import('./admin/KeyboardCatalogPage/Keybo
 
 // Admin pages
 const AdminPage = lazy(() => import('./admin/AdminPage/AdminPage'));
+const RulesAdminPage = lazy(() => import('./admin/RulesAdminPage/RulesAdminPage'));
 const BadgeAdminPage = lazy(() => import('./admin/BadgeAdminPage/BadgeAdminPage'));
 const BadgeSectionPage = lazy(() => import('./account/BadgeSectionPage/BadgeSectionPage'));
 const AnnouncementPage = lazy(() => import('./admin/AnnouncementPage/AnnouncementPage'));
@@ -87,6 +88,7 @@ const TermsOfServicePage = lazy(() => import('./misc/TermsOfServicePage/TermsOfS
 const HealthCheckPage = lazy(() => import('./misc/HealthCheckPage/HealthCheckPage'));
 const AssetsCatalogPage = lazy(() => import('./misc/AssetsPage/AssetsPage'));
 const ResourcesPage = lazy(() => import('./misc/ResourcesPage/ResourcesPage'));
+const CensorRulesPage = lazy(() => import('./misc/CensorRulesPage/CensorRulesPage'));
 const ResourcesEditPage = lazy(() => import('./misc/ResourcesPage/ResourcesEditPage'));
 const ModsPage = lazy(() => import('./misc/ModsPage/ModsPage'));
 const ModsEditPage = lazy(() => import('./misc/ModsPage/ModsEditPage'));
@@ -152,6 +154,7 @@ export {
     
     // Admin pages
     AdminPage,
+    RulesAdminPage,
     BadgeAdminPage,
     BadgeSectionPage,
     AnnouncementPage,
@@ -177,6 +180,7 @@ export {
     HealthCheckPage,
     AssetsCatalogPage,
     ResourcesPage,
+    CensorRulesPage,
     ResourcesEditPage,
     ModsPage,
     ModsEditPage,

@@ -12,7 +12,7 @@ import api from "@/utils/api";
 import { hasFlag, permissionFlags } from "@/utils/UserPermissions";
 import { ExternalLink } from "@/components/common/LinkConfirm";
 
-const CURRENT_VERSION = 'v2.4';
+const CURRENT_VERSION = '';
 
 const AboutUsPage = () => {
   const { t } = useTranslation('pages');

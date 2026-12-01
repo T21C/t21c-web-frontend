@@ -16,6 +16,7 @@ import { userAvatarDisplayUrl } from '@/utils/playerAvatarDisplay';
 import { LargeTextarea } from '@/components/common/LargeTextarea';
 import { LARGE_TEXT_MAX } from '@/utils/textLimits';
 import AliasListEditor from './AliasListEditor';
+import PassRuleModeration from './PassRuleModeration';
 import '@/components/popups/Creators/CreatorAssignmentPopup/creatorAssignmentPopup.css';
 
 const PLAYER_TABS = [
@@ -716,6 +717,8 @@ const PlayerManagementPanel = ({
                     </div>
                   )}
                 </div>
+
+                {player?.id && <PassRuleModeration playerId={player.id} />}
 
                 <div className="moderation-option">
                   <label className="moderation-option__label">

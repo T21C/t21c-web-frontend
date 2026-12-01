@@ -47,6 +47,7 @@ import {
   userCanOpenAdminLevelEditor,
   userOwnsPendingRequest,
   canManageRequestType,
+  isReportRequestType,
   writeAdminRequestFilters,
   writeRequestListPanels,
 } from './levelRequestShared';
@@ -216,7 +217,7 @@ const LevelRequestBrowser = ({ mode = 'mine', type = null, highlightId = null, o
     if (action === 'add_to_rating' && !window.confirm(t('levelRequests.detail.addToRatingConfirm', {
       rating: selected.payload?.requestedRating || '',
     }))) return;
-    if (action === 'complete' && !window.confirm(t('levelRequests.detail.completeConfirm'))) return;
+    if (action === 'complete' && extra.publicNote === undefined && !window.confirm(t('levelRequests.detail.completeConfirm'))) return;
     if (action === 'delete_discord' && selected.type !== 'rerate' && !window.confirm(t('levelRequests.detail.deleteDiscordConfirm'))) return;
     setBusy(true);
     try {
@@ -229,7 +230,9 @@ const LevelRequestBrowser = ({ mode = 'mine', type = null, highlightId = null, o
           ? 'levelRequests.pipeline.acceptDownloadDone'
           : action === 'reject' && fileBacked
             ? 'levelRequests.pipeline.rejectDownloadDone'
-            : `levelRequests.pipeline.${action}Done`;
+            : action === 'complete' && isReportRequestType(selected.type)
+              ? 'levelRequests.pipeline.confirmDone'
+              : `levelRequests.pipeline.${action}Done`;
       toast.success(t(doneKey));
       load();
     } catch (err) {
@@ -599,6 +602,12 @@ const LevelRequestBrowser = ({ mode = 'mine', type = null, highlightId = null, o
                   {request.type === 'curation' && (
                     <LevelRequestCurationTypes ids={request.payload?.curationTypeIds} variant="icons" />
                   )}
+                  {isReportRequestType(request.type) && request.payload?.ruleTitle && (
+                    <span>{request.payload.ruleTitle}</span>
+                  )}
+                  {request.type === 'pass_report' && Number(request.payload?.passId) > 0 && (
+                    <span>#{request.payload.passId}</span>
+                  )}
                   {payloadIssue && (
                     <span className="level-requests__hint level-requests__hint--issue">
                       {t(`levelRequests.errors.${payloadIssue}`)}
@@ -655,6 +664,7 @@ const LevelRequestBrowser = ({ mode = 'mine', type = null, highlightId = null, o
           type={selected.type}
           request={selected}
           level={selected.level}
+          passId={selected.payload?.passId}
           levelTagIds={selected.level?.tagIds}
           canEditChart={userCanEditLevel(user, selected.level)}
           onClose={() => {

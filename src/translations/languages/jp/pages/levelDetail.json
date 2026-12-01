@@ -20,7 +20,8 @@
     "unlike": "いいね解除",
     "update": "レベルを更新",
     "saveRating": "レーティングを保存",
-    "addToPack": "パックに追加"
+    "addToPack": "パックに追加",
+    "report": "レベルを報告"
   },
   "tooltips": {
     "loginRequired": "このレベルに「いいね」するにはログインしてください",

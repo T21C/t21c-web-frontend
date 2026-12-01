@@ -1,0 +1,33 @@
+.censor-rules-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: min(52rem, 100%);
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+.censor-rules-page::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--color-black-t80);
+}
+
+.censor-rules-page .censor-rules-page__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.censor-rules-page h1,
+.censor-rules-page p {
+  margin: 0;
+}
+
+.censor-rules-page .censor-rules-page__header p {
+  max-width: 40rem;
+  color: var(--color-white-t75, rgba(255, 255, 255, 0.75));
+}

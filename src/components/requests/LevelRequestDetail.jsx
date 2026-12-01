@@ -12,7 +12,7 @@ import { formatAccuracyRatio } from '@/utils/statFormatters';
 import { formatCreatorDisplay, ICON_SIZE, selectIconSize } from '@/utils/Utility';
 import { hasFlag, permissionFlags } from '@/utils/UserPermissions';
 import { LargeTextarea } from '@/components/common/LargeTextarea';
-import { PIPELINE_ACTIONS, actionButtonClass, canManageRequestType, curationRequestDiff, requestErrorMessage, songRequestLabel, storedRequestIssue, tagRequestDiff, tagRequestTargetIds, userCanOpenAdminLevelEditor, userOwnsPendingRequest } from './levelRequestShared';
+import { PIPELINE_ACTIONS, actionButtonClass, canManageRequestType, curationRequestDiff, isReportRequestType, requestErrorMessage, songRequestLabel, storedRequestIssue, tagRequestDiff, tagRequestTargetIds, userCanOpenAdminLevelEditor, userOwnsPendingRequest } from './levelRequestShared';
 import LevelRequestCurationTypes, { LevelRequestCurationDiff } from './LevelRequestCurationTypes';
 import LevelRequestScoreTargets from './LevelRequestScoreTargets';
 import { LevelRequestCreditDiff } from './LevelRequestInfoFields';
@@ -97,9 +97,10 @@ const LevelRequestDetail = ({
 }) => {
   const { t } = useTranslation('pages');
   const { difficulties, tags: catalogTags } = useDifficultyContext();
-  const [rejecting, setRejecting] = useState(false);
+  const [decisionAction, setDecisionAction] = useState(null);
   const [choosingChart, setChoosingChart] = useState(false);
   const [rejectNote, setRejectNote] = useState(request.publicNote || '');
+  const isReport = isReportRequestType(request.type);
   const [threadPrompt, setThreadPrompt] = useState(null);
   const payload = request.payload || {};
   const downloadAttached = payload.kind === 'download' && Boolean(payload.fileId);
@@ -127,7 +128,7 @@ const LevelRequestDetail = ({
     : PIPELINE_ACTIONS.filter((action) => (request.availableActions || []).includes(action));
 
   useEffect(() => {
-    setRejecting(false);
+    setDecisionAction(null);
     setRejectNote(request.publicNote || '');
     setThreadPrompt(null);
   }, [request.id, request.publicNote]);
@@ -335,6 +336,21 @@ const LevelRequestDetail = ({
           <LevelRequestCurationTypes ids={payload.curationTypeIds} variant="display" />
         </section>
       )}
+      {isReport && (
+        <section className="level-requests__section">
+          <strong>{t('levelRequests.detail.rule')}</strong>
+          <div>{payload.ruleTitle || payload.ruleSlug || t('levelRequests.form.ruleOther')}</div>
+          {request.type === 'pass_report' && Number(payload.passId) > 0 && (
+            <div className="level-requests__tag-diff-row">
+              <span className="level-requests__tag-diff-label">{t('levelRequests.detail.reportedPass')}</span>
+              <Link to={`/passes/${payload.passId}`} target="_blank" rel="noopener noreferrer">
+                #{payload.passId}
+                {request.reportedPass?.player?.name ? ` — ${request.reportedPass.player.name}` : ''}
+              </Link>
+            </div>
+          )}
+        </section>
+      )}
       {payloadIssue && (
         <span className="level-requests__hint level-requests__hint--issue">{t(`levelRequests.errors.${payloadIssue}`)}</span>
       )}
@@ -438,14 +454,14 @@ const LevelRequestDetail = ({
             {t(request.discordThreadClosed ? 'levelRequests.detail.threadClosed' : 'levelRequests.detail.thread')}
           </a>
         )}
-        {!rejecting && availableActions.map((action) => (
+        {!decisionAction && availableActions.map((action) => (
           <button
             key={action}
             type="button"
             className={`level-requests__button ${actionButtonClass(action)}`.trim()}
             onClick={() => {
-              if (action === 'reject') {
-                setRejecting(true);
+              if (action === 'reject' || (action === 'complete' && isReport)) {
+                setDecisionAction(action);
                 return;
               }
               const opensThreadPrompt = action === 'discord_vote'
@@ -478,11 +494,13 @@ const LevelRequestDetail = ({
                 ? 'levelRequests.pipeline.acceptDownload'
                 : action === 'reject' && downloadAttached
                   ? 'levelRequests.pipeline.rejectDownload'
-                  : `levelRequests.pipeline.${action}`)}
+                  : action === 'complete' && isReport
+                    ? 'levelRequests.pipeline.confirm'
+                    : `levelRequests.pipeline.${action}`)}
           </button>
         ))}
       </div>
-      {rejecting && (
+      {decisionAction && (
         <div className="level-requests__reject">
           <label className="level-requests__field">
             <span>{t('levelRequests.pipeline.rejectNote')}</span>
@@ -494,14 +512,20 @@ const LevelRequestDetail = ({
           <div className="level-requests__actions">
             <button
               type="button"
-              className="level-requests__button level-requests__button--danger"
-              onClick={() => onAction?.('reject', { publicNote: rejectNote })}
+              className={`level-requests__button ${actionButtonClass(decisionAction)}`.trim()}
+              onClick={() => onAction?.(decisionAction, { publicNote: rejectNote })}
               disabled={busy}
             >
-              <CrossIcon size={16} color="currentColor" />
-              {t(downloadAttached ? 'levelRequests.pipeline.rejectDownloadConfirm' : 'levelRequests.pipeline.rejectConfirm')}
+              {decisionAction === 'reject' ? (
+                <CrossIcon size={16} color="currentColor" />
+              ) : (
+                <CheckmarkIcon size={16} color="currentColor" />
+              )}
+              {t(decisionAction === 'complete'
+                ? 'levelRequests.pipeline.confirmConfirm'
+                : (downloadAttached ? 'levelRequests.pipeline.rejectDownloadConfirm' : 'levelRequests.pipeline.rejectConfirm'))}
             </button>
-            <button type="button" className="level-requests__button" onClick={() => setRejecting(false)} disabled={busy}>
+            <button type="button" className="level-requests__button" onClick={() => setDecisionAction(null)} disabled={busy}>
               {t('levelRequests.form.cancel')}
             </button>
           </div>

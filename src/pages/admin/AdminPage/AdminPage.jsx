@@ -126,6 +126,13 @@ const AdminPage = () => {
       icon: "🏅"
     },
     {
+      id: 'rules',
+      path: '/admin/rules',
+      title: t("admin.links.rules"),
+      description: t("admin.links.rulesDesc"),
+      icon: "📋"
+    },
+    {
       id: 'resources',
       path: '/resources',
       title: t("admin.links.resources"),

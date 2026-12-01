@@ -6,7 +6,9 @@
     "info_change": "信息更改",
     "tag": "标签",
     "curation": "精选",
-    "curation_rerate": "精选重评"
+    "curation_rerate": "精选重评",
+    "level_report": "关卡举报",
+    "pass_report": "通关举报"
   },
   "statuses": {
     "pending": "待办",
@@ -45,12 +47,18 @@
     "rerate_ban": "本账户已被限制重评级请求",
     "cooldown": "此关卡当前在重评级缓冲期中",
     "open": "此关卡已有相同类型的请求",
+    "open_report": "此{{item}}已有进行中的举报。",
+    "reportItems": {
+      "level": "关卡",
+      "pass": "通关"
+    },
     "deleted": "已删除关卡无法进行请求",
     "hidden": "已隐藏关卡无法进行请求",
     "unsettled": "此关卡正在评级中",
     "reference": "无法对参考关卡进行重评级",
     "missing_level": "未找到关卡",
     "reason": "需要原因",
+    "reason_min": "原因至少需要 {{min}} 个字符",
     "reason_length": "原因最多 {{max}} 个字符",
     "note_length": "备注最多 {{max}} 个字符",
     "requested_rating": "请输入有效的 PGU 等级",
@@ -79,13 +87,24 @@
     "action": "该操作对该请求不可用",
     "status": "使用请求操作而不是设置状态",
     "notes": "无可保存备注",
-    "discord": "Discord 子区仅为重评级请求创建"
+    "discord": "Discord 子区仅为重评级请求创建",
+    "rule": "请选择一条规则",
+    "pass": "请选择要举报的通关",
+    "pass_level": "该通关不属于此关卡",
+    "missing_pass": "未找到通关记录"
   },
   "form": {
     "title": "{{type}} 请求",
     "editTitle": "编辑请求类型 {{type}}",
     "reason": "原因",
+    "reasonOptional": "原因（可选）",
     "reasonPlaceholder": "说明请求，使用诸如 #123 来提及关卡。",
+    "reasonPlaceholderOptional": "说明请求（可选）。",
+    "reasonPlaceholderReport": "说明举报原因（至少 {{min}} 个字符）。",
+    "rule": "规则",
+    "rulePlaceholder": "选择规则",
+    "ruleOther": "其他",
+    "ruleOtherGroup": "其他",
     "requestedRating": "请求评级",
     "requestedRatingPlaceholder": "例如 G15 或 G18~U2",
     "baseScore": "基础分数（可选）",
@@ -186,6 +205,8 @@
     "discordPosted": "已发帖至 Discord",
     "addToRatingConfirm": "将该谱面与请求等级 {{rating}} 和原因添加至评级页面？",
     "completeConfirm": "将此请求标记为已完成？",
+    "rule": "举报的规则",
+    "reportedPass": "举报的通关",
     "ban": "限制重评请求",
     "banMissingPlayer": "请求者无玩家个人资料",
     "downloadFile": "下载文件",
@@ -208,6 +229,9 @@
     "rejectDone": "请求已拒绝",
     "complete": "标记为完成",
     "completeDone": "请求已完成",
+    "confirm": "确认",
+    "confirmConfirm": "确认举报",
+    "confirmDone": "已确认举报",
     "add_to_rating": "添加至评级页面",
     "add_to_ratingDone": "已添加至评级页面",
     "discord_vote": "开启 Discord 投票",
@@ -286,7 +310,9 @@
     "info": "信息",
     "tag": "标签",
     "curation": "精选",
-    "curationRerate": "精选重评"
+    "curationRerate": "精选重评",
+    "levelReport": "关卡举报",
+    "passReport": "通关举报"
   },
   "admin": {
     "title": "关卡请求",

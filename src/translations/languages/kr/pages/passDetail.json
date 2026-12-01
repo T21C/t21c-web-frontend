@@ -189,7 +189,8 @@
   },
   "actions": {
     "hide": "리더보드에서 숨기기",
-    "unhide": "리더보드에 표시하기"
+    "unhide": "리더보드에 표시하기",
+    "report": "클리어 신고"
   },
   "confirm": {
     "hide": {

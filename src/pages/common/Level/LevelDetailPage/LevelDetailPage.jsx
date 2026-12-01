@@ -38,6 +38,7 @@ import { useDifficultyContext } from "@/contexts/DifficultyContext";
 import { MetaTags, ScoreV2GraphDropdown, PpBasescoreEditTooltip } from "@/components/common/display";
 import { buildLevelMeta } from "@/utils/meta";
 import { StatusBanner } from "@/components/common/display/StatusBanner/StatusBanner";
+import LevelCensorReasons from "@/components/levels/LevelCensorReasons";
 import { LinkIcon } from "@/components/common/icons/LinkIcon";
 import { 
   DownloadIcon, 
@@ -82,6 +83,7 @@ import { CloseButton, LikeButton } from '@/components/common/buttons';
 import { CommentFormatter } from '@/components/misc';
 import CommunityTagVotePopup from './CommunityTagVotePopup';
 import LevelRequestMenu from '@/components/requests/LevelRequestMenu';
+import HeaderReportButton from '@/components/requests/HeaderReportButton';
 import { userCanEditLevel } from '@/components/requests/levelRequestShared';
 import { toast } from 'react-hot-toast';
 import { ABILITIES, hasBit } from '@/utils/Abilities';
@@ -2943,6 +2945,10 @@ const LevelDetailPageContent = ({ mockData = null }) => {
             {t('levelDetail.banners.hidden')}
           </StatusBanner>
         ) : null}
+        <LevelCensorReasons
+          levelId={res.level.id}
+          censored={/^censored$/i.test(difficulty?.name || '')}
+        />
       
           <div className="header" ref={levelHeaderRef}>
             <div className={`left${showHeaderCornerCluster ? ' has-level-links' : ''}`}>
@@ -3555,16 +3561,11 @@ const LevelDetailPageContent = ({ mockData = null }) => {
               </div>
               {showHeaderCornerCluster && (
                 <div className="level-detail-header-link-slot">
-                  {showReferenceIcon && (
-                    <div
-                      className="header-corner-icon level-detail-header-reference-icon"
-                      data-tooltip-id="level-reference-tooltip"
-                      data-tooltip-content={referenceLevelLabel}
-                      aria-label={referenceLevelLabel}
-                    >
-                      <ReferenceIcon size={20} color="#fff" />
-                    </div>
-                  )}
+                  <HeaderReportButton
+                    levelId={res.level.id}
+                    level={res.level}
+                    type="level_report"
+                  />
                   {showLevelLinksIcon && (
                     <div
                       className="header-corner-icon"
@@ -3585,6 +3586,17 @@ const LevelDetailPageContent = ({ mockData = null }) => {
                       }}
                     >
                       <LinkIcon size={20} color="#fff" />
+                    </div>
+                  )}
+                  
+                  {showReferenceIcon && (
+                    <div
+                      className="header-corner-icon level-detail-header-reference-icon"
+                      data-tooltip-id="level-reference-tooltip"
+                      data-tooltip-content={referenceLevelLabel}
+                      aria-label={referenceLevelLabel}
+                    >
+                      <ReferenceIcon size={20} color="#fff" />
                     </div>
                   )}
                   {showReferenceIcon && (

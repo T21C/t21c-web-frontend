@@ -1,0 +1,63 @@
+.pass-rule-decline .pass-rule-decline__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: min(40rem, calc(100vw - 2rem));
+  max-height: min(84vh, 46rem);
+  overflow: auto;
+  padding: 1.35rem 1.25rem 1.15rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  background: #120818;
+  color: var(--color-white);
+}
+
+.pass-rule-decline textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--color-white);
+  font: inherit;
+}
+
+.pass-rule-decline .pass-rule-decline__groups,
+.pass-rule-decline .pass-rule-decline__rules,
+.pass-rule-decline .pass-rule-decline__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.pass-rule-decline .pass-rule-decline__rules {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.pass-rule-decline .pass-rule-decline__rule {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: inherit;
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+}
+
+.pass-rule-decline .pass-rule-decline__rule[aria-pressed="true"] {
+  background: rgba(255, 80, 80, 0.25);
+  border-color: rgba(255, 120, 120, 0.8);
+}
+
+.pass-rule-decline .pass-rule-decline__actions {
+  flex-direction: row;
+  justify-content: flex-end;
+}
+
+.pass-rule-decline h2,
+.pass-rule-decline h3,
+.pass-rule-decline p {
+  margin: 0;
+}

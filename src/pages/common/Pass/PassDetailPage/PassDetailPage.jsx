@@ -12,6 +12,7 @@ import PassMedia from "./PassMedia";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "react-i18next";
 import api from "@/utils/api";
+import HeaderReportButton from '@/components/requests/HeaderReportButton';
 import { EditPassPopup, OwnPassEditPopup } from "@/components/popups/Passes";
 import { PopupShell } from "@/components/common/PopupShell";
 import { MetaTags } from "@/components/common/display";
@@ -523,11 +524,19 @@ const PassDetailPage = () => {
                   </div>
                 </div>
               </div>
+              <HeaderReportButton
+              style={{ position: 'absolute', bottom: '0.5rem', right: '0.5rem' }}
+              levelId={pass.level?.id}
+              level={pass.level}
+              passId={pass.id}
+              type="pass_report"
+            />
             </div>
 
             <PassMedia key={pass.id} pass={pass} />
           </div>
 
+          {(isOwnPass || hasFlag(user, permissionFlags.SUPER_ADMIN)) && (
           <div className="pass-actions">
             {isOwnPass && (
               <button 
@@ -563,6 +572,7 @@ const PassDetailPage = () => {
             )
             }
           </div>
+          )}
         </div>
 
         {showHideConfirm && (

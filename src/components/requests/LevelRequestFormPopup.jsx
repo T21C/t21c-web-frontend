@@ -39,6 +39,9 @@ import {
   tagRequestIssue,
   tagRequestTargetIds,
   withoutUnrequestableTagIds,
+  isReportRequestType,
+  REPORT_OTHER_SLUG,
+  REPORT_REASON_MIN_LENGTH,
 } from './levelRequestShared';
 import { useUnsavedClose } from '@/hooks/useUnsavedClose';
 import { useArchiveFilePaste } from '@/hooks/useArchiveFilePaste';
@@ -48,6 +51,18 @@ import LevelRequestCurationTypes, { LevelRequestCurationDiff } from './LevelRequ
 import LevelRequestInfoFields from './LevelRequestInfoFields';
 import LevelRequestTags, { LevelRequestTagDiff } from './LevelRequestTags';
 
+function findSelectOption(options, value) {
+  for (const item of options || []) {
+    if (item?.options) {
+      const found = findSelectOption(item.options, value);
+      if (found) return found;
+    } else if (item?.value === value) {
+      return item;
+    }
+  }
+  return null;
+}
+
 const LevelRequestFormPopup = ({
   levelId,
   type,
@@ -56,10 +71,11 @@ const LevelRequestFormPopup = ({
   levelTags = null,
   levelTagIds = null,
   canEditChart = false,
+  passId = null,
   onClose,
   onSaved,
 }) => {
-  const { t } = useTranslation(['pages', 'common']);
+  const { t, i18n } = useTranslation(['pages', 'common']);
   const { difficulties, tags: catalogTags, tagsLoading, curationTypes } = useDifficultyContext();
   const payload = request?.payload || {};
   const seededApplied = Array.isArray(levelTagIds)
@@ -92,7 +108,10 @@ const LevelRequestFormPopup = ({
         : payload.curationTypeIds)
       : (seededCurationIds || []))
     : normalizeTagIds(payload.curationTypeIds);
+  const isReport = isReportRequestType(type);
   const [reason, setReason] = useState(request?.reason || '');
+  const [reportRuleSlug, setReportRuleSlug] = useState(payload.ruleSlug || '');
+  const [reportGroups, setReportGroups] = useState(null);
   const [requestedRating, setRequestedRating] = useState(payload.requestedRating || '');
   const [requestedBaseScore, setRequestedBaseScore] = useState(optionalScoreDraft(payload.baseScore));
   const [requestedPpBaseScore, setRequestedPpBaseScore] = useState(optionalScoreDraft(payload.ppBaseScore));
@@ -137,6 +156,7 @@ const LevelRequestFormPopup = ({
     value: initialInfoValue,
     keptDownload: Boolean(initialKeptDownload),
     creditSignature: creditSignature(initialInfo.credits, initialInfo.team),
+    reportRuleSlug: payload.ruleSlug || '',
   }));
   const [tagsReady, setTagsReady] = useState(type !== 'tag' || hasStoredTarget || seededApplied != null);
   const [appliedCurationIds, setAppliedCurationIds] = useState(seededCurationIds);
@@ -230,9 +250,11 @@ const LevelRequestFormPopup = ({
     || (kind === 'download' && !downloadFile && !keptDownload && !String(infoValue || '').trim())
     || ((kind === 'video' || kind === 'description' || kind === 'multiple') && !String(infoValue || '').trim())
   );
-  const reasonRequired = type === 'rerate' || type === 'curation_rerate';
+  const reasonRequired = type === 'rerate' || type === 'curation_rerate' || isReport;
   const ratingMissing = type === 'rerate' && !String(requestedRating).trim();
-  const reasonMissing = reasonRequired && !reason.trim();
+  const trimmedReason = reason.trim();
+  const reasonMissing = reasonRequired && !trimmedReason;
+  const reasonTooShort = isReport && trimmedReason.length > 0 && trimmedReason.length < REPORT_REASON_MIN_LENGTH;
   const comparisonIds = useMemo(
     () => (type === 'rerate' ? collectLevelReferenceIds(reason) : []),
     [reason, type],
@@ -254,9 +276,13 @@ const LevelRequestFormPopup = ({
     : null;
   const stillLoading = (type === 'tag' && (tagsLoading || !tagsReady || targetIds == null || appliedIds == null))
     || (type === 'info_change' && !infoReady)
-    || (type === 'curation_rerate' && (!curationReady || appliedCurationIds == null));
+    || (type === 'curation_rerate' && (!curationReady || appliedCurationIds == null))
+    || (isReport && reportGroups == null);
+  const reportMissing = isReport && !reportRuleSlug;
   const formBlocked = stillLoading
     || ratingMissing
+    || reportMissing
+    || (isReport && (reasonMissing || reasonTooShort))
     || Boolean(tagIssue || infoIssue || curationSlotIssue || curationIssue || reratingComparison);
   const isDirty = useMemo(() => {
     if (reason !== baseline.reason) return true;
@@ -279,9 +305,48 @@ const LevelRequestFormPopup = ({
       if (requestableTargetIds == null || baseline.targetIds == null) return false;
       if (!sameIdSet(requestableTargetIds, withoutUnrequestableTagIds(baseline.targetIds, communityTagSources))) return true;
     }
+    if (isReport && reportRuleSlug !== baseline.reportRuleSlug) return true;
     return false;
-  }, [artistId, artistName, baseline, communityTagSources, creditList, creditTeam, curationTypeIds, downloadFile, infoValue, keptDownload, kind, reason, requestableTargetIds, requestedBaseScore, requestedCurveMeta, requestedPpBaseScore, requestedRating, songId, songName, suffix, type]);
+  }, [artistId, artistName, baseline, communityTagSources, creditList, creditTeam, curationTypeIds, downloadFile, infoValue, isReport, keptDownload, kind, reason, reportRuleSlug, requestableTargetIds, requestedBaseScore, requestedCurveMeta, requestedPpBaseScore, requestedRating, songId, songName, suffix, type]);
   const { requestClose } = useUnsavedClose({ isDirty, onClose });
+
+  useEffect(() => {
+    if (!isReport) return undefined;
+    let cancelled = false;
+    const scope = type === 'pass_report' ? 'pass' : 'level';
+    api.get(routes.rules.catalog(scope, i18n.language))
+      .then((response) => {
+        if (cancelled) return;
+        const groups = response.data?.groups || [];
+        setReportGroups(type === 'pass_report'
+          ? groups.filter((group) => group.role === 'offense')
+          : groups);
+      })
+      .catch(() => {
+        if (!cancelled) setReportGroups([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [i18n.language, isReport, type]);
+
+  const reportOptions = useMemo(() => {
+    const groups = reportGroups || [];
+    const grouped = groups
+      .filter((group) => (group.rules || []).length > 0)
+      .map((group) => ({
+        label: group.title || group.slug,
+        options: (group.rules || []).map((rule) => ({
+          value: rule.slug,
+          label: rule.title || rule.slug,
+        })),
+      }));
+    grouped.push({
+      label: t('levelRequests.form.ruleOtherGroup'),
+      options: [{ value: REPORT_OTHER_SLUG, label: t('levelRequests.form.ruleOther') }],
+    });
+    return grouped;
+  }, [reportGroups, t]);
 
   useEffect(() => {
     if (type !== 'tag' || !levelId) return undefined;
@@ -535,13 +600,15 @@ const LevelRequestFormPopup = ({
     const issue = [
       ratingMissing && 'rating',
       reasonMissing && 'reason',
+      reasonTooShort && 'reason_min',
+      reportMissing && 'rule',
       tagIssue,
       infoIssue,
       curationSlotIssue,
       curationIssue,
     ].find(Boolean);
     if (issue) {
-      toast.error(t(`levelRequests.errors.${issue}`));
+      toast.error(t(`levelRequests.errors.${issue}`, { min: REPORT_REASON_MIN_LENGTH }));
       return;
     }
     const trimmedReason = reason.trim();
@@ -576,6 +643,10 @@ const LevelRequestFormPopup = ({
       } else if (kind !== 'download' || !downloadFile) {
         body.value = infoValue;
       }
+    }
+    if (isReport) {
+      body.ruleSlug = reportRuleSlug;
+      if (type === 'pass_report') body.passId = passId || payload.passId;
     }
     if (type === 'tag') body.targetTagIds = withoutUnrequestableTagIds(targetIds, communityTagSources);
     if (type === 'curation') {
@@ -622,7 +693,7 @@ const LevelRequestFormPopup = ({
       panelClassName={[
         'level-requests',
         'level-requests__popup',
-        (type === 'info_change' || type === 'tag' || type === 'curation' || type === 'curation_rerate') && 'level-requests__popup--types',
+        (type === 'info_change' || type === 'tag' || type === 'curation' || type === 'curation_rerate' || isReport) && 'level-requests__popup--types',
       ].filter(Boolean).join(' ')}
     >
       <CloseButton variant="floating" onClick={requestClose} />
@@ -867,6 +938,27 @@ const LevelRequestFormPopup = ({
             )}
           </div>
         )}
+        {isReport && (
+          <div className="level-requests__field">
+            <span>
+              {t('levelRequests.form.rule')}
+              <span className="level-requests__required" aria-hidden="true">*</span>
+            </span>
+            {reportGroups == null ? (
+              <span className="level-requests__hint">{t('loading.generic', { ns: 'common' })}</span>
+            ) : (
+              <CustomSelect
+                options={reportOptions}
+                value={findSelectOption(reportOptions, reportRuleSlug) || null}
+                onChange={(option) => setReportRuleSlug(option?.value || '')}
+                placeholder={t('levelRequests.form.rulePlaceholder')}
+                isSearchable
+                wrapOptions
+                width="100%"
+              />
+            )}
+          </div>
+        )}
         <label className="level-requests__field">
           <span>
             {reasonRequired ? t('levelRequests.form.reason') : t('levelRequests.form.reasonOptional')}
@@ -879,8 +971,15 @@ const LevelRequestFormPopup = ({
             value={reason}
             required={reasonRequired}
             onChange={(event) => setReason(event.target.value)}
-            placeholder={reasonRequired ? t('levelRequests.form.reasonPlaceholder') : t('levelRequests.form.reasonPlaceholderOptional')}
+            placeholder={isReport
+              ? t('levelRequests.form.reasonPlaceholderReport', { min: REPORT_REASON_MIN_LENGTH })
+              : (reasonRequired ? t('levelRequests.form.reasonPlaceholder') : t('levelRequests.form.reasonPlaceholderOptional'))}
           />
+          {reasonTooShort && (
+            <span className="level-requests__hint level-requests__hint--issue">
+              {t('levelRequests.errors.reason_min', { min: REPORT_REASON_MIN_LENGTH })}
+            </span>
+          )}
           {reratingComparison && (
             <span className="level-requests__hint level-requests__hint--issue">
               {t('levelRequests.errors.comparison_rerating', { label: reratingComparison.label })}

@@ -160,6 +160,43 @@
           "title": "リクエストが完了しました",
           "body": "{{artist}}の「{{song}}」に関する{{requestTypeLabel}}リクエストが完了しました。"
         },
+        "reportItem": {
+          "pass": "クリア",
+          "level": "レベル",
+          "other": "その他"
+        },
+        "reportCompleted": {
+          "title": "報告が確認されました",
+          "body": "手動確認の結果、この{{item}}はルール（{{rule}}）に違反していると判断されました。"
+        },
+        "reportCompletedWithNote": {
+          "title": "報告が確認されました",
+          "body": "{{artist}}の「{{song}}」に関する{{requestTypeLabel}}リクエストが完了しました：「{{publicNote}}」"
+        },
+        "reportCompletedWithActor": {
+          "title": "報告が確認されました",
+          "body": "手動確認の結果、この{{item}}はルール（{{rule}}）に違反していると判断されました — {{actorName}}"
+        },
+        "reportCompletedWithNoteAndActor": {
+          "title": "報告が確認されました",
+          "body": "{{artist}}の「{{song}}」に関する{{requestTypeLabel}}リクエストが完了しました：「{{publicNote}}」 — {{actorName}}"
+        },
+        "reportRejected": {
+          "title": "報告が却下されました",
+          "body": "手動確認の結果、この{{item}}はルール（{{rule}}）に違反していないと判断されました。"
+        },
+        "reportRejectedWithNote": {
+          "title": "報告が却下されました",
+          "body": "{{artist}}の「{{song}}」に関する{{requestTypeLabel}}リクエストが拒否されました：「{{publicNote}}」"
+        },
+        "reportRejectedWithActor": {
+          "title": "報告が却下されました",
+          "body": "手動確認の結果、この{{item}}はルール（{{rule}}）に違反していないと判断されました — {{actorName}}"
+        },
+        "reportRejectedWithNoteAndActor": {
+          "title": "報告が却下されました",
+          "body": "{{artist}}の「{{song}}」に関する{{requestTypeLabel}}リクエストが拒否されました：「{{publicNote}}」 — {{actorName}}"
+        },
         "completed_changed": {
           "title": "リクエストが完了しました",
           "body": "{{artist}}の「{{song}}」に関する{{requestTypeLabel}}リクエストが完了しました — 難易度は{{previousDifficulty}}から{{settledDifficulty}}に変更されました。"

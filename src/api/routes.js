@@ -345,6 +345,23 @@ export const routes = {
     },
     translationContributors: (lang) =>
       `/v2/admin/translation-contributors/${enc(lang)}`,
+    rules: {
+      catalog: (scope) => `/v2/admin/rules?scope=${enc(scope)}`,
+      policy: () => '/v2/admin/rules/policy',
+      groups: () => '/v2/admin/rules/groups',
+      reorderGroups: () => '/v2/admin/rules/groups/reorder',
+      group: (id) => `/v2/admin/rules/groups/${enc(id)}`,
+      groupLocale: (id, languageCode) => `/v2/admin/rules/groups/${enc(id)}/locales/${enc(languageCode)}`,
+      rules: () => '/v2/admin/rules/rules',
+      reorderRules: () => '/v2/admin/rules/rules/reorder',
+      rule: (id) => `/v2/admin/rules/rules/${enc(id)}`,
+      ruleLocale: (id, languageCode) => `/v2/admin/rules/rules/${enc(id)}/locales/${enc(languageCode)}`,
+      player: (id) => `/v2/admin/rules/players/${enc(id)}`,
+      playerActions: (id) => `/v2/admin/rules/players/${enc(id)}/actions`,
+      appeal: (id) => `/v2/admin/rules/players/${enc(id)}/appeal`,
+      withdraw: (id) => `/v2/admin/rules/incidents/${enc(id)}/withdraw`,
+      level: (id) => `/v2/admin/rules/levels/${enc(id)}`,
+    },
     usefulLinks: {
       root: () => '/v2/admin/useful-links',
       byId: (id) => `/v2/admin/useful-links/${enc(id)}`,
@@ -501,7 +518,11 @@ export const routes = {
       openCounts: () => '/v2/database/level-requests/open-counts',
       byId: (id) => `/v2/database/level-requests/${enc(id)}`,
       forRating: (ratingId) => `/v2/database/level-requests/for-rating/${enc(ratingId)}`,
-      eligibility: (levelId) => `/v2/database/level-requests/eligibility/${enc(levelId)}`,
+      eligibility: (levelId, passId) => {
+        const path = `/v2/database/level-requests/eligibility/${enc(levelId)}`;
+        if (passId == null || passId === '') return path;
+        return `${path}?passId=${enc(passId)}`;
+      },
       create: (levelId) => `/v2/database/level-requests/level/${enc(levelId)}`,
       withdraw: (id) => `/v2/database/level-requests/${enc(id)}/withdraw`,
       staff: (id) => `/v2/database/level-requests/${enc(id)}/staff`,
@@ -777,6 +798,11 @@ export const routes = {
   },
   usefulLinks: {
     list: () => '/v2/useful-links',
+  },
+  rules: {
+    catalog: (scope, lang) => `/v2/rules?scope=${enc(scope)}&lang=${enc(lang || 'en')}`,
+    mine: () => '/v2/rules/mine',
+    level: (id) => `/v2/rules/levels/${enc(id)}`,
   },
   mods: {
     list: () => '/v2/mods',
