@@ -1,0 +1,37 @@
+.header-report-button {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: none;
+  border-radius: 0.25rem;
+  appearance: none;
+  background: transparent;
+  color: var(--color-white);
+  opacity: 0.4;
+  cursor: pointer;
+  pointer-events: auto;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.header-report-button:hover,
+.header-report-button:focus-visible {
+  opacity: 1;
+  background: var(--color-white-t5);
+  color: var(--color-white);
+}
+
+.header-report-button:focus-visible {
+  outline: 1px solid var(--color-white-t5);
+  outline-offset: 2px;
+}
+
+.header-report-button svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}

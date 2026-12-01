@@ -189,7 +189,8 @@
   },
   "actions": {
     "hide": "隐藏",
-    "unhide": "取消隐藏"
+    "unhide": "取消隐藏",
+    "report": "举报通关"
   },
   "confirm": {
     "hide": {

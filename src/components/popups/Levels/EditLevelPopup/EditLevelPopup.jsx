@@ -26,7 +26,6 @@ import { ChartIcon, GraphIcon } from '@/components/common/icons';
 import { AdminLevelChartStatsPopup } from './AdminLevelChartStatsPopup';
 import { AdminLevelXaccCurvePopup } from './AdminLevelXaccCurvePopup';
 import { AdminReasonPrompt } from '@/components/common/AdminReasonPrompt';
-import LevelCensorEditor from '@/components/levels/LevelCensorEditor';
 import { LevelMentionField } from '@/components/misc';
 import { ToQueueField } from './ToQueueField';
 
@@ -857,10 +856,6 @@ export const EditLevelPopup = ({ level, onClose, onUpdate, isFromAnnouncementPag
                   </div>
                 )}
               </div>
-
-              {isSuperAdmin && level?.id && (
-                <LevelCensorEditor levelId={level.id} />
-              )}
 
               {isFromAnnouncementPage ? (
                 <div className={`form-group ${isSuperAdmin ? 'field-enabled' : ''}`}>

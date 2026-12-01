@@ -1,39 +1,17 @@
-.level-censor-reasons,
-.level-censor-editor {
+.level-censor-reasons {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
 
-.level-censor-reasons .level-censor-reasons__item,
-.level-censor-editor .level-censor-editor__choices {
+.level-censor-reasons .level-censor-reasons__item {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
 }
 
-.level-censor-editor .level-censor-editor__choices {
-  flex-direction: row;
-  flex-wrap: wrap;
-}
-
-.level-censor-editor .level-censor-editor__choice {
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 999px;
-  background: transparent;
-  color: inherit;
-  padding: 0.3rem 0.7rem;
-  cursor: pointer;
-}
-
-.level-censor-editor .level-censor-editor__choice[aria-pressed="true"] {
-  background: rgba(255, 180, 60, 0.25);
-}
-
 .level-censor-reasons h2,
 .level-censor-reasons h3,
-.level-censor-reasons p,
-.level-censor-editor h3,
-.level-censor-editor p {
+.level-censor-reasons p {
   margin: 0;
 }

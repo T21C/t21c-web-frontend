@@ -160,6 +160,43 @@
           "title": "请求已完成",
           "body": "你发送的 {{artist}} - {{song}} 的{{requestTypeLabel}}请求已完成。"
         },
+        "reportItem": {
+          "pass": "通关",
+          "level": "关卡",
+          "other": "其他"
+        },
+        "reportCompleted": {
+          "title": "举报已确认",
+          "body": "经人工审核，管理组认定此{{item}}违反了我们的规则，具体为 {{rule}}。"
+        },
+        "reportCompletedWithNote": {
+          "title": "举报已确认",
+          "body": "你发送的 {{artist}} - {{song}} 的{{requestTypeLabel}}请求已完成：\"{{publicNote}}\"。"
+        },
+        "reportCompletedWithActor": {
+          "title": "举报已确认",
+          "body": "经人工审核，管理组认定此{{item}}违反了我们的规则，具体为 {{rule}} — {{actorName}}。"
+        },
+        "reportCompletedWithNoteAndActor": {
+          "title": "举报已确认",
+          "body": "你发送的 {{artist}} - {{song}} 的{{requestTypeLabel}}请求已完成：\"{{publicNote}}\" — {{actorName}}。"
+        },
+        "reportRejected": {
+          "title": "举报已驳回",
+          "body": "经人工审核，管理组认定此{{item}}未违反我们的规则，具体为 {{rule}}。"
+        },
+        "reportRejectedWithNote": {
+          "title": "举报已驳回",
+          "body": "你发送的 {{artist}} - {{song}} 的{{requestTypeLabel}}请求已被拒绝：\"{{publicNote}}\"。"
+        },
+        "reportRejectedWithActor": {
+          "title": "举报已驳回",
+          "body": "经人工审核，管理组认定此{{item}}未违反我们的规则，具体为 {{rule}} — {{actorName}}。"
+        },
+        "reportRejectedWithNoteAndActor": {
+          "title": "举报已驳回",
+          "body": "你发送的 {{artist}} - {{song}} 的{{requestTypeLabel}}请求已被拒绝：\"{{publicNote}}\" — {{actorName}}。"
+        },
         "completed_changed": {
           "title": "请求已完成",
           "body": "你发送的 {{artist}} - {{song}} 的{{requestTypeLabel}}请求已完成 —— 难度已从 {{previousDifficulty}} 更改为 {{settledDifficulty}}。"

@@ -11,7 +11,9 @@
     "info_change": "情報変更",
     "tag": "タグ",
     "curation": "キュレーション",
-    "curation_rerate": "キュレーションの再レート"
+    "curation_rerate": "キュレーションの再レート",
+    "level_report": "レベル報告",
+    "pass_report": "クリア報告"
   },
   "statuses": {
     "pending": "保留中",
@@ -50,6 +52,11 @@
     "rerate_ban": "このアカウントでは再レートリクエストが制限されています",
     "cooldown": "このレベルは再レートのクールダウン中です",
     "open": "このタイプのリクエストは既に進行中です",
+    "open_report": "この{{item}}には既に進行中の報告があります。",
+    "reportItems": {
+      "level": "レベル",
+      "pass": "クリア"
+    },
     "deleted": "削除済みのレベルはリクエストできません",
     "hidden": "非表示のレベルはリクエストできません",
     "unsettled": "このチャートはまだレーティングページに掲載されています",
@@ -57,6 +64,7 @@
     "reference": "参照レベルは再レートできません",
     "missing_level": "レベルが見つかりません",
     "reason": "理由を入力してください",
+    "reason_min": "理由は{{min}}文字以上で入力してください",
     "reason_length": "理由は{{max}}文字以内で入力してください",
     "note_length": "メモは{{max}}文字以内で入力してください",
     "requested_rating": "P、G、Uのいずれかのレーティング、または特殊な難易度名を入力してください",
@@ -99,7 +107,11 @@
     "discord_close": "Discordスレッドを閉じられませんでした",
     "discord_reopen": "Discordスレッドを再開できませんでした",
     "missing": "リクエストが見つかりません",
-    "level": "レベルIDが無効です"
+    "level": "レベルIDが無効です",
+    "rule": "ルールを選択してください",
+    "pass": "報告するクリアを選択してください",
+    "pass_level": "そのクリアはこのレベルのものではありません",
+    "missing_pass": "クリアが見つかりません"
   },
   "form": {
     "title": "変更をリクエスト",
@@ -108,6 +120,11 @@
     "reasonOptional": "理由（任意）",
     "reasonPlaceholder": "リクエストの理由を説明してください。レベルは #123 の形式で指定してください。",
     "reasonPlaceholderOptional": "リクエストの理由を説明してください（任意）。",
+    "reasonPlaceholderReport": "報告の理由を説明してください（{{min}}文字以上）。",
+    "rule": "ルール",
+    "rulePlaceholder": "ルールを選択",
+    "ruleOther": "その他",
+    "ruleOtherGroup": "その他",
     "noReferencesConfirm": "参照先を指定せずにリクエストしますか？参照レベルを追加すると、リクエストの処理が早くなり、こちらの作業も少し楽になります。",
     "requestedRating": "希望するレーティング",
     "requestedRatingPlaceholder": "G15 or G18~U2",
@@ -211,6 +228,8 @@
     "discordPosted": "Discordに投稿しました",
     "addToRatingConfirm": "このチャートをレーティング{{rating}}とリクエスト理由とともにレーティングページに追加しますか？",
     "completeConfirm": "このリクエストを完了にしますか？",
+    "rule": "報告されたルール",
+    "reportedPass": "報告されたクリア",
     "deleteDiscordConfirm": "このリクエストのDiscord投稿を削除しますか？",
     "closeDiscordConfirm": "このリクエストのDiscordスレッドを閉じますか？議論はDiscord上に残ります。",
     "ban": "再レートリクエストを制限",
@@ -235,6 +254,9 @@
     "rejectDone": "リクエストを拒否しました",
     "complete": "完了にする",
     "completeDone": "リクエストを完了しました",
+    "confirm": "確認",
+    "confirmConfirm": "報告を確認",
+    "confirmDone": "報告を確認しました",
     "add_to_rating": "レーティングページに追加",
     "add_to_ratingDone": "レーティングページに追加しました",
     "discord_vote": "Discord投票を開始",
@@ -416,7 +438,9 @@
     "info": "情報",
     "tag": "タグ",
     "curation": "キュレーション",
-    "curationRerate": "キュレーションの再レート"
+    "curationRerate": "キュレーションの再レート",
+    "levelReport": "レベル報告",
+    "passReport": "クリア報告"
   },
   "admin": {
     "title": "レベルリクエスト",

@@ -518,7 +518,11 @@ export const routes = {
       openCounts: () => '/v2/database/level-requests/open-counts',
       byId: (id) => `/v2/database/level-requests/${enc(id)}`,
       forRating: (ratingId) => `/v2/database/level-requests/for-rating/${enc(ratingId)}`,
-      eligibility: (levelId) => `/v2/database/level-requests/eligibility/${enc(levelId)}`,
+      eligibility: (levelId, passId) => {
+        const path = `/v2/database/level-requests/eligibility/${enc(levelId)}`;
+        if (passId == null || passId === '') return path;
+        return `${path}?passId=${enc(passId)}`;
+      },
       create: (levelId) => `/v2/database/level-requests/level/${enc(levelId)}`,
       withdraw: (id) => `/v2/database/level-requests/${enc(id)}/withdraw`,
       staff: (id) => `/v2/database/level-requests/${enc(id)}/staff`,

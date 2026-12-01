@@ -102,7 +102,15 @@ function requestCopyKey(payload) {
   const hasPrevious = typeof payload.previousDifficulty === 'string' && payload.previousDifficulty.trim().length > 0;
   const hasSettled = typeof payload.settledDifficulty === 'string' && payload.settledDifficulty.trim().length > 0;
 
+  const isReport = payload.requestType === 'level_report' || payload.requestType === 'pass_report';
   if (event === 'note') return hasActor ? 'noteWithActor' : 'note';
+  if (isReport && (status === 'rejected' || status === 'completed')) {
+    const prefix = status === 'completed' ? 'reportCompleted' : 'reportRejected';
+    if (hasNote && hasActor) return `${prefix}WithNoteAndActor`;
+    if (hasNote) return `${prefix}WithNote`;
+    if (hasActor) return `${prefix}WithActor`;
+    return prefix;
+  }
   if (status === 'rejected') {
     if (hasNote && hasActor) return 'rejectedWithNoteAndActor';
     if (hasNote) return 'rejectedWithNote';
@@ -149,6 +157,12 @@ function requestUpdatedCopy(t, payload, vars) {
     requestedRating: typeof payload.requestedRating === 'string' ? payload.requestedRating.trim() : '',
     previousDifficulty: typeof payload.previousDifficulty === 'string' ? payload.previousDifficulty.trim() : '',
     settledDifficulty: typeof payload.settledDifficulty === 'string' ? payload.settledDifficulty.trim() : '',
+    item: t(`notifications.types.request.updated.reportItem.${payload.reportItem}`, {
+      defaultValue: payload.reportItem === 'pass' ? 'pass' : 'level',
+    }),
+    rule: typeof payload.ruleTitle === 'string' && payload.ruleTitle.trim()
+      ? payload.ruleTitle.trim()
+      : t('notifications.types.request.updated.reportItem.other'),
   };
   const copyKey = requestCopyKey(payload);
   const title = copyKey

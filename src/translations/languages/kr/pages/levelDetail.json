@@ -20,7 +20,8 @@
     "unlike": "좋아요 취소",
     "update": "레벨 업데이트",
     "saveRating": "책정 저장",
-    "addToPack": "팩에 추가"
+    "addToPack": "팩에 추가",
+    "report": "레벨 신고"
   },
   "tooltips": {
     "loginRequired": "좋아요를 누르려면 로그인 하세요",

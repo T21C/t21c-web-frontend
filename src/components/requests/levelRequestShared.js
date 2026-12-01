@@ -1,6 +1,13 @@
 import { hasFlag, permissionFlags } from '@/utils/UserPermissions';
 
-export const REQUEST_TYPES = ['rerate', 'info_change', 'tag', 'curation', 'curation_rerate'];
+export const REQUEST_TYPES = ['rerate', 'info_change', 'tag', 'curation', 'curation_rerate', 'level_report', 'pass_report'];
+export const REPORT_REQUEST_TYPES = ['level_report', 'pass_report'];
+export const REPORT_OTHER_SLUG = 'other';
+export const REPORT_REASON_MIN_LENGTH = 10;
+
+export function isReportRequestType(type) {
+  return type === 'level_report' || type === 'pass_report';
+}
 
 export const ALL_STATUSES = [
   'pending',
@@ -340,6 +347,8 @@ export const HASH_BY_TYPE = {
   tag: 'tag',
   curation: 'curation',
   curation_rerate: 'curation-rerate',
+  level_report: 'level-report',
+  pass_report: 'pass-report',
 };
 
 export const TYPE_BY_HASH = {
@@ -348,6 +357,10 @@ export const TYPE_BY_HASH = {
   tag: 'tag',
   curation: 'curation',
   'curation-rerate': 'curation_rerate',
+  'level-report': 'level_report',
+  level_report: 'level_report',
+  'pass-report': 'pass_report',
+  pass_report: 'pass_report',
 };
 
 export const REQUEST_LIST_SORTS = ['created_desc', 'created_asc', 'updated_desc', 'updated_asc'];
@@ -497,9 +510,13 @@ export function requestErrorMessage(t, err) {
   const code = err?.response?.data?.code;
   const details = err?.response?.data?.details;
   if (code) {
+    const extra = details && typeof details === 'object' ? {...details} : {};
+    if (code === 'open_report') {
+      extra.item = t(`levelRequests.errors.reportItems.${extra.item === 'pass' ? 'pass' : 'level'}`);
+    }
     return t(`levelRequests.errors.${code}`, {
       defaultValue: err.response?.data?.error || t('levelRequests.errors.generic'),
-      ...(details && typeof details === 'object' ? details : {}),
+      ...extra,
     });
   }
   return err?.response?.data?.error || t('levelRequests.errors.generic');

@@ -18,9 +18,11 @@ const STORAGE_KEYS = {
 
 function loadFollowingFilter() {
   const saved = localStorage.getItem(STORAGE_KEYS.FOLLOWING_FILTER);
-  if (saved === 'only' || localStorage.getItem(STORAGE_KEYS.ONLY_FOLLOWING) === 'true') {
-    return 'only';
-  }
+  // The current key wins. `creator_only_following` is a leftover boolean from
+  // before this was 'no' | 'only', and must not turn the filter back on
+  // after it has been saved as 'no'.
+  if (saved === 'no' || saved === 'only') return saved;
+  if (localStorage.getItem(STORAGE_KEYS.ONLY_FOLLOWING) === 'true') return 'only';
   return 'no';
 }
 
@@ -107,6 +109,7 @@ export const CreatorListContextProvider = ({ children }) => {
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.FOLLOWING_FILTER, followingFilter);
+    localStorage.removeItem(STORAGE_KEYS.ONLY_FOLLOWING);
   }, [followingFilter]);
 
   return (
