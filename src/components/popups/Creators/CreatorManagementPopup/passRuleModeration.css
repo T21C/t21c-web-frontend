@@ -1,0 +1,42 @@
+.pass-rule-moderation {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.pass-rule-moderation .pass-rule-moderation__rules,
+.pass-rule-moderation .pass-rule-moderation__actions,
+.pass-rule-moderation .pass-rule-moderation__history {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.pass-rule-moderation .pass-rule-moderation__rules {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.pass-rule-moderation .pass-rule-moderation__rule,
+.pass-rule-moderation .pass-rule-moderation__incident {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  padding: 0.35rem 0.6rem;
+  background: transparent;
+  color: inherit;
+}
+
+.pass-rule-moderation .pass-rule-moderation__rule[aria-pressed="true"] {
+  background: rgba(255, 80, 80, 0.22);
+}
+
+.pass-rule-moderation .pass-rule-moderation__actions {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.pass-rule-moderation h3,
+.pass-rule-moderation p {
+  margin: 0;
+}

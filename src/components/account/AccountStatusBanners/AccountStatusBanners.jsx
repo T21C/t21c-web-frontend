@@ -1,8 +1,11 @@
 // tuf-search: #AccountStatusBanners #accountStatusBanners #account
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { hasFlag, isUserBanned, permissionFlags } from '@/utils/UserPermissions';
 import { hasAccountEmail } from '@/utils/accountEmail';
 import { StatusBanner } from '@/components/common/display/StatusBanner/StatusBanner';
+import api from '@/utils/api';
+import { routes } from '@/api/routes';
 
 const formatDeletionInstant = (value) => {
   if (!value) return '';
@@ -16,6 +19,24 @@ const formatDeletionInstant = (value) => {
  */
 export function AccountStatusBanners({ variant = 'edit', user, navigate }) {
   const { t } = useTranslation('pages');
+  const [standing, setStanding] = useState(null);
+  const playerId = user?.playerId || user?.player?.id;
+
+  useEffect(() => {
+    if (!playerId) return undefined;
+    let cancelled = false;
+    api.get(routes.rules.mine())
+      .then((response) => {
+        if (!cancelled) setStanding(response.data);
+      })
+      .catch(() => {
+        if (!cancelled) setStanding(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [playerId]);
+
   if (!user) return null;
 
   const hasPendingDeletion = Boolean(user.deletionExecuteAt && user.deletionScheduledAt);
@@ -42,6 +63,18 @@ export function AccountStatusBanners({ variant = 'edit', user, navigate }) {
         {until
           ? t('profile.bannedUntil', { date: formatDeletionInstant(until) })
           : t('profile.banned')}
+      </StatusBanner>
+    );
+  }
+
+  if ((standing?.activePoints || 0) > 0 || (standing?.pendingPoints || 0) > 0) {
+    return (
+      <StatusBanner dismissible tone="warning" placement="dock" role="status">
+        {t('profile.passWarnings', {
+          active: standing.activePoints,
+          pending: standing.pendingPoints,
+          cap: standing.warningCap,
+        })}
       </StatusBanner>
     );
   }

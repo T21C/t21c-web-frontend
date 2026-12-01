@@ -8,7 +8,7 @@
   background-color: var(--color-black);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 8px;
-  max-width: 600px;
+  max-width: 44rem;
   max-height: 80vh;
   width: 100%;
   overflow: hidden;
@@ -78,10 +78,6 @@
 
 .pass-rules-popup .rules-section {
   margin-bottom: 1.5rem;
-  padding: 1rem;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background-color: rgba(255, 255, 255, 0.02);
 }
 
 .pass-rules-popup .rules-section:last-child {

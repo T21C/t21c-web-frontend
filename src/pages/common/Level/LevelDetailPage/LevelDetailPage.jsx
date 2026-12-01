@@ -38,6 +38,7 @@ import { useDifficultyContext } from "@/contexts/DifficultyContext";
 import { MetaTags, ScoreV2GraphDropdown, PpBasescoreEditTooltip } from "@/components/common/display";
 import { buildLevelMeta } from "@/utils/meta";
 import { StatusBanner } from "@/components/common/display/StatusBanner/StatusBanner";
+import LevelCensorReasons from "@/components/levels/LevelCensorReasons";
 import { LinkIcon } from "@/components/common/icons/LinkIcon";
 import { 
   DownloadIcon, 
@@ -2943,6 +2944,10 @@ const LevelDetailPageContent = ({ mockData = null }) => {
             {t('levelDetail.banners.hidden')}
           </StatusBanner>
         ) : null}
+        <LevelCensorReasons
+          levelId={res.level.id}
+          censored={/^censored$/i.test(difficulty?.name || '')}
+        />
       
           <div className="header" ref={levelHeaderRef}>
             <div className={`left${showHeaderCornerCluster ? ' has-level-links' : ''}`}>
