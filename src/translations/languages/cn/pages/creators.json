@@ -125,6 +125,7 @@
     "sections": {
       "difficultyBreakdown": {
         "title": "关卡统计列表",
+        "display": "显示",
         "expand": "展开",
         "collapse": "收起"
       }

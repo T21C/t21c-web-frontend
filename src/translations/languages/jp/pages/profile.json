@@ -141,6 +141,7 @@
     "difficultyBreakdown": {
       "title": "難易度別クリア数",
       "includeDupes": "重複を含める",
+      "display": "表示",
       "expand": "難易度別内訳を展開",
       "collapse": "難易度別内訳を折りたたむ"
     },

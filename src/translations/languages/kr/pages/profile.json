@@ -142,6 +142,7 @@
     "difficultyBreakdown": {
       "title": "난이도별 클리어",
       "includeDupes": "중복 포함",
+      "display": "표시",
       "expand": "Expand difficulty breakdown",
       "collapse": "Collapse difficulty breakdown"
     },

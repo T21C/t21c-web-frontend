@@ -218,6 +218,8 @@
   margin-bottom: 12px;
   padding: 16px;
   gap: 15px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .top-raters-overlay .rater-rank {
@@ -233,6 +235,8 @@
   align-items: center;
   gap: 15px;
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .top-raters-overlay .avatar-container {
@@ -240,6 +244,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .top-raters-overlay .avatar-container .avatar-image {
@@ -279,6 +284,9 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .top-raters-overlay .rater-name {
@@ -297,6 +305,7 @@
   flex-direction: row;
   flex-wrap: wrap;
   gap: 8px;
+  flex-shrink: 0;
   min-width: 330px;
 }
 

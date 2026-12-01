@@ -19,7 +19,9 @@
     "single": "Point unique",
     "split": "Séparé",
     "requestExportDefault": "Par défaut",
-    "requestExportFilters": "Utiliser les filtres"
+    "requestExportFilters": "Utiliser les filtres",
+    "bars": "Barres",
+    "pie": "Camembert"
   },
   "accessDenied": {
     "title": "Accès refusé",

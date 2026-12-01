@@ -1,6 +1,8 @@
 import { Collapsible, CollapsibleContent } from "@/components/common/Collapsible";
 import { ChevronIcon } from "@/components/common/icons";
 import { DifficultyGraph } from "@/components/common/display";
+import { StateDisplay } from "@/components/common/selectors";
+import { useDifficultyGraphDisplay } from "@/hooks/useDifficultyGraphDisplay";
 import { useTranslation } from "react-i18next";
 
 export default function CreatorDifficultyModule({
@@ -9,6 +11,7 @@ export default function CreatorDifficultyModule({
   onCollapsedChange,
 }) {
   const { t } = useTranslation("pages");
+  const [chartMode, setChartMode] = useDifficultyGraphDisplay();
   const expanded = !collapsed;
   return (
     <section className="creator-profile-page__section creator-profile-page__section--difficulty">
@@ -38,8 +41,19 @@ export default function CreatorDifficultyModule({
         easing="ease-in-out"
       >
         <CollapsibleContent>
-          <div className="account-profile-page__collapsible">
-            <DifficultyGraph data={graphData} mode="levels" />
+          <div className="account-profile-page__collapsible account-profile-page__difficulty-body">
+            <div className="account-profile-page__difficulty-controls">
+              <StateDisplay
+                currentState={chartMode}
+                states={["bars", "pie"]}
+                onChange={setChartMode}
+                label={t("creators.profile.sections.difficultyBreakdown.display")}
+                width={64}
+                height={22}
+                className="difficulty-graph-display"
+              />
+            </div>
+            <DifficultyGraph data={graphData} mode="levels" chartMode={chartMode} />
           </div>
         </CollapsibleContent>
       </Collapsible>

@@ -13,10 +13,12 @@ import { CloseButton } from '@/components/common/buttons';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/common/Collapsible';
 import { CustomSelect } from '@/components/common/selectors';
 import { Tooltip } from '@/components/common/display/Tooltip';
+import MarqueeText from '@/components/common/display/MarqueeText/MarqueeText';
 import {
   formatAccuracyScore,
   RATING_ACCURACY_PROVISIONAL_N,
 } from '@/utils/ratingAccuracy';
+import { activityOrnaments } from '@/utils/activityOrnaments';
 
 const accuracyTooltipId = (userId) => `top-rater-accuracy-${userId}`;
 
@@ -31,11 +33,11 @@ const formatAverage = (avg) => {
   return avg.toFixed(1);
 };
 
-const TopRaterEntry = ({ rater, rank, averagePerDay }) => {
+const TopRaterEntry = ({ rater, rank, averagePerDay, copyKey, showAccuracy }) => {
   const { t } = useTranslation('components');
+  const label = (key, options) => t(`${copyKey}.${key}`, options);
 
-  const hasCircleOrnament = averagePerDay >= 5;
-  const hasCrown = averagePerDay >= 15;
+  const { hasCircleOrnament, hasCrown } = activityOrnaments(averagePerDay);
   const pguN = Number(rater.pguN) || 0;
   const specialN = Number(rater.specialN) || 0;
   const isProvisional = pguN < RATING_ACCURACY_PROVISIONAL_N;
@@ -61,39 +63,43 @@ const TopRaterEntry = ({ rater, rank, averagePerDay }) => {
           )}
         </div>
         <div className="rater-text">
-          <span className="rater-name">
-            {rater.nickname || t('topRaters.raterEntry.unknown')}
-          </span>
-          <span className="internal-username">@{rater.username}</span>
+          <MarqueeText className="rater-name" as="span">
+            {rater.nickname || label('raterEntry.unknown')}
+          </MarqueeText>
+          <MarqueeText className="internal-username" as="span">
+            @{rater.username}
+          </MarqueeText>
         </div>
       </div>
       <div className="rater-stats">
-        <div
-          className={`rater-accuracy${pguN > 0 ? ' has-value' : ''}${isProvisional && pguN > 0 ? ' is-provisional' : ''}`}
-          data-tooltip-id={accuracyTooltipId(rater.userId)}
-        >
-          <span className="stat-label">{t('topRaters.raterEntry.stats.accuracy')}</span>
-          <span className="stat-value">{accuracyValue}</span>
-          {isProvisional && pguN > 0 && (
-            <span className="rater-accuracy-provisional">
-              {t('rating.detailPopup.accuracy.provisional', { defaultValue: 'provisional' })}
-            </span>
-          )}
-          {specialN > 0 && (
-            <span className="rater-accuracy-special">
-              {t('topRaters.raterEntry.stats.special', {
-                score: formatAccuracyScore(rater.specialRawMean),
-                defaultValue: 'special {{score}}',
-              })}
-            </span>
-          )}
-        </div>
+        {showAccuracy && (
+          <div
+            className={`rater-accuracy${pguN > 0 ? ' has-value' : ''}${isProvisional && pguN > 0 ? ' is-provisional' : ''}`}
+            data-tooltip-id={accuracyTooltipId(rater.userId)}
+          >
+            <span className="stat-label">{label('raterEntry.stats.accuracy')}</span>
+            <span className="stat-value">{accuracyValue}</span>
+            {isProvisional && pguN > 0 && (
+              <span className="rater-accuracy-provisional">
+                {t('rating.detailPopup.accuracy.provisional', { defaultValue: 'provisional' })}
+              </span>
+            )}
+            {specialN > 0 && (
+              <span className="rater-accuracy-special">
+                {label('raterEntry.stats.special', {
+                  score: formatAccuracyScore(rater.specialRawMean),
+                  defaultValue: 'special {{score}}',
+                })}
+              </span>
+            )}
+          </div>
+        )}
         <div className={`total-ratings ${hasCircleOrnament ? 'high-value' : ''}`}>
-          <span className="stat-label">{t('topRaters.stats.totalRatings')}</span>
+          <span className="stat-label">{label('stats.totalRatings')}</span>
           <span className="stat-value">{formatNumber(rater.ratingCount)}</span>
         </div>
         <div className={`average-per-day ${hasCircleOrnament ? 'high-value' : ''}`}>
-          <span className="stat-label">{t('topRaters.raterEntry.stats.averagePerDay')}</span>
+          <span className="stat-label">{label('raterEntry.stats.averagePerDay')}</span>
           <span className="stat-value">{formatAverage(averagePerDay)}</span>
         </div>
       </div>
@@ -162,8 +168,14 @@ const TopRaterAccuracyTooltip = ({ rater }) => {
   );
 };
 
-const TopRatersPopup = ({ onClose }) => {
+const TopRatersPopup = ({ onClose, mode = 'rating' }) => {
   const { t } = useTranslation(['components', 'common']);
+  const showAccuracy = mode !== 'curation';
+  const copyKey = showAccuracy ? 'topRaters' : 'topCurators';
+  const endpoint = showAccuracy
+    ? routes.admin.statisticsRatingsPerUser()
+    : routes.admin.statisticsCurationRatingsPerUser();
+  const label = (key, options) => t(`${copyKey}.${key}`, options);
 
   const [topRaters, setTopRaters] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -189,10 +201,14 @@ const TopRatersPopup = ({ onClose }) => {
     hasPrevPage: false
   });
 
-  const sortOptions = useMemo(() => [
-    { value: 'accuracy', label: t('topRaters.sort.accuracy') },
-    { value: 'count', label: t('topRaters.sort.count') },
-  ], [t]);
+  const sortOptions = useMemo(() => (
+    showAccuracy
+      ? [
+          { value: 'accuracy', label: t('topRaters.sort.accuracy') },
+          { value: 'count', label: t('topRaters.sort.count') },
+        ]
+      : []
+  ), [t, showAccuracy]);
 
   const selectedSortOption = useMemo(
     () => sortOptions.find((option) => option.value === sortType),
@@ -202,15 +218,14 @@ const TopRatersPopup = ({ onClose }) => {
   const fetchTopRaters = useCallback(async (page = 1) => {
     try {
       setIsLoading(true);
-      const response = await api.get(routes.admin.statisticsRatingsPerUser(), {
-        params: {
-          startDate: selectedStartDate,
-          endDate: selectedEndDate,
-          page,
-          limit: 20,
-          sort: sortType,
-        },
-      });
+      const params = {
+        startDate: selectedStartDate,
+        endDate: selectedEndDate,
+        page,
+        limit: 20,
+      };
+      if (showAccuracy) params.sort = sortType;
+      const response = await api.get(endpoint, { params });
       
       const { 
         ratingsPerUser, 
@@ -239,12 +254,14 @@ const TopRatersPopup = ({ onClose }) => {
       });
 
     } catch (error) {
-      console.error('Error fetching top raters:', error);
-      setErrorMessage(error.response?.data?.error || 'Failed to fetch top raters');
+      console.error('Error fetching activity leaderboard:', error);
+      setErrorMessage(error.response?.data?.error || t(`${copyKey}.loadError`, {
+        defaultValue: 'Failed to fetch top raters',
+      }));
     } finally {
       setIsLoading(false);
     }
-  }, [selectedStartDate, selectedEndDate, sortType]);
+  }, [selectedStartDate, selectedEndDate, sortType, showAccuracy, endpoint, copyKey, t]);
 
   useEffect(() => {
     fetchTopRaters(1);
@@ -270,7 +287,7 @@ const TopRatersPopup = ({ onClose }) => {
         panelClassName="top-raters-popup"
       >
         <div className="popup-header">
-          <h2>{t('topRaters.title')}</h2>
+          <h2>{label('title')}</h2>
           <CloseButton
             variant="inline"
             onClick={onClose}
@@ -287,7 +304,7 @@ const TopRatersPopup = ({ onClose }) => {
             <CollapsibleTrigger
               preset="chevron"
               className="filters-collapsible-trigger"
-              aria-label={t('topRaters.filters.title')}
+              aria-label={label('filters.title')}
             />
           </div>
           <CollapsibleContent>
@@ -295,7 +312,7 @@ const TopRatersPopup = ({ onClose }) => {
               <div className="date-selection">
                 <div className="date-inputs">
                   <div className="date-input-group">
-                    <label htmlFor="start-date-selector">{t('topRaters.dateSelector.startDate')}</label>
+                    <label htmlFor="start-date-selector">{label('dateSelector.startDate')}</label>
                     <input
                       id="start-date-selector"
                       type="date"
@@ -305,7 +322,7 @@ const TopRatersPopup = ({ onClose }) => {
                     />
                   </div>
                   <div className="date-input-group">
-                    <label htmlFor="end-date-selector">{t('topRaters.dateSelector.endDate')}</label>
+                    <label htmlFor="end-date-selector">{label('dateSelector.endDate')}</label>
                     <input
                       id="end-date-selector"
                       type="date"
@@ -314,34 +331,36 @@ const TopRatersPopup = ({ onClose }) => {
                       className="date-input"
                     />
                   </div>
-                  <div className="date-input-group sort-input-group">
-                    <label htmlFor="top-raters-sort">{t('topRaters.sort.label')}</label>
-                    <CustomSelect
-                      inputId="top-raters-sort"
-                      options={sortOptions}
-                      value={selectedSortOption}
-                      onChange={(option) => {
-                        if (option?.value) setSortType(option.value);
-                      }}
-                      width="12rem"
-                      menuPlacement="bottom"
-                      isSearchable={false}
-                    />
-                  </div>
+                  {showAccuracy && (
+                    <div className="date-input-group sort-input-group">
+                      <label htmlFor="top-raters-sort">{t('topRaters.sort.label')}</label>
+                      <CustomSelect
+                        inputId="top-raters-sort"
+                        options={sortOptions}
+                        value={selectedSortOption}
+                        onChange={(option) => {
+                          if (option?.value) setSortType(option.value);
+                        }}
+                        width="12rem"
+                        menuPlacement="bottom"
+                        isSearchable={false}
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
 
               <div className="overall-stats">
                 <div className="stat-item">
-                  <span className="stat-label">{t('topRaters.stats.totalUsers')}</span>
+                  <span className="stat-label">{label('stats.totalUsers')}</span>
                   <span className="stat-value">{formatNumber(overallStats.totalUsers)}</span>
                 </div>
                 <div className="stat-item">
-                  <span className="stat-label">{t('topRaters.stats.averageRatingsPerDay')}</span>
+                  <span className="stat-label">{label('stats.averageRatingsPerDay')}</span>
                   <span className="stat-value">{formatAverage(overallStats.averageRatingsPerDay)}</span>
                 </div>
                 <div className="stat-item">
-                  <span className="stat-label">{t('topRaters.stats.totalRatings')}</span>
+                  <span className="stat-label">{label('stats.totalRatings')}</span>
                   <span className="stat-value">{formatNumber(overallStats.totalRatings)}</span>
                 </div>
               </div>
@@ -351,9 +370,9 @@ const TopRatersPopup = ({ onClose }) => {
 
         <div className="raters-list">
           {isLoading ? (
-            <div className="loading">{t('topRaters.loading')}</div>
+            <div className="loading">{label('loading')}</div>
           ) : topRaters.length === 0 ? (
-            <div className="no-raters">{t('topRaters.noRaters')}</div>
+            <div className="no-raters">{label('noRaters')}</div>
           ) : (
             topRaters.map((rater, index) => (
               <TopRaterEntry
@@ -361,6 +380,8 @@ const TopRatersPopup = ({ onClose }) => {
                 rater={rater}
                 rank={(pagination.currentPage - 1) * 20 + index + 1}
                 averagePerDay={rater.averagePerDay}
+                copyKey={copyKey}
+                showAccuracy={showAccuracy}
               />
             ))
           )}
@@ -373,10 +394,10 @@ const TopRatersPopup = ({ onClose }) => {
               onClick={() => handlePageChange(pagination.currentPage - 1)}
               disabled={!pagination.hasPrevPage}
             >
-              {t('topRaters.pagination.previous')}
+              {label('pagination.previous')}
             </button>
             <span className="pagination-info">
-              {t('topRaters.pagination.pageInfo', { 
+              {label('pagination.pageInfo', { 
                 current: pagination.currentPage, 
                 total: pagination.totalPages 
               })}
@@ -386,7 +407,7 @@ const TopRatersPopup = ({ onClose }) => {
               onClick={() => handlePageChange(pagination.currentPage + 1)}
               disabled={!pagination.hasNextPage}
             >
-              {t('topRaters.pagination.next')}
+              {label('pagination.next')}
             </button>
           </div>
         )}
@@ -394,11 +415,11 @@ const TopRatersPopup = ({ onClose }) => {
         <div className="legend">
           <div className="legend-item" style={{ paddingLeft: '24px'}}>
             <div className="legend-icon circle-ornament"></div>
-            <span>{t('topRaters.legend.circleOrnament')}</span>
+            <span>{label('legend.circleOrnament')}</span>
           </div>
           <div className="legend-item">
             <CrownIcon className="crown-ornament" size="20px" />
-            <span>{t('topRaters.legend.crownOrnament')}</span>
+            <span>{label('legend.crownOrnament')}</span>
           </div>
         </div>
 
@@ -408,7 +429,7 @@ const TopRatersPopup = ({ onClose }) => {
           <button className="close-error" onClick={() => setErrorMessage('')}>×</button>
         </div>
       )}
-        {topRaters.map((rater) => (
+        {showAccuracy && topRaters.map((rater) => (
           <TopRaterAccuracyTooltip key={rater.userId} rater={rater} />
         ))}
       </PopupShell>
@@ -433,6 +454,8 @@ TopRaterEntry.propTypes = {
   rater: PropTypes.shape(raterAccuracyShape).isRequired,
   rank: PropTypes.number.isRequired,
   averagePerDay: PropTypes.number.isRequired,
+  copyKey: PropTypes.string.isRequired,
+  showAccuracy: PropTypes.bool.isRequired,
 };
 
 TopRaterAccuracyTooltip.propTypes = {
@@ -440,7 +463,8 @@ TopRaterAccuracyTooltip.propTypes = {
 };
 
 TopRatersPopup.propTypes = {
-  onClose: PropTypes.func.isRequired
+  onClose: PropTypes.func.isRequired,
+  mode: PropTypes.oneOf(['rating', 'curation']),
 };
 
 export default TopRatersPopup;

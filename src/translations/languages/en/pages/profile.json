@@ -143,6 +143,7 @@
     "difficultyBreakdown": {
       "title": "Clears by difficulty",
       "includeDupes": "Include duplicates",
+      "display": "Display",
       "expand": "Expand difficulty breakdown",
       "collapse": "Collapse difficulty breakdown"
     },

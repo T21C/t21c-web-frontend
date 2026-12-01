@@ -204,10 +204,13 @@ const RatingPage = ({ mode = 'difficulty' }) => {
     try {
       const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
       const listUrl = isCurationMode ? routes.admin.curationRating() : routes.admin.rating();
+      const activityUrl = isCurationMode
+        ? routes.admin.statisticsCurationRatingsPerUser()
+        : routes.admin.statisticsRatingsPerUser();
       const listPromise = api.get(listUrl, { params: buildListParams(nextOffset) });
-      const weeklyPromise = append || isCurationMode
+      const weeklyPromise = append
         ? Promise.resolve(null)
-        : api.get(`${routes.admin.statisticsRatingsPerUser()}?date=${weekAgo}&limit=1000`);
+        : api.get(`${activityUrl}?date=${weekAgo}&limit=1000`);
       const accuracyPromise = append || isCurationMode
         ? Promise.resolve(null)
         : api.get(routes.admin.statisticsRatingAccuracy()).catch((error) => {
@@ -635,6 +638,12 @@ const RatingPage = ({ mode = 'difficulty' }) => {
                 : t('rating.buttons.zenMode', { defaultValue: 'Zen Mode' })}
             </Link>
             )}
+            <button
+              className="admin-button top-rater-button"
+              onClick={() => setShowTopRaters(true)}
+            >
+              {t(isCurationMode ? 'rating.buttons.topCurators' : 'rating.buttons.topRaters')} <LeaderboardIcon />
+            </button>
             {!isCurationMode && (
               <>
             {hasFlag(user, permissionFlags.SUPER_ADMIN) && (
@@ -645,12 +654,6 @@ const RatingPage = ({ mode = 'difficulty' }) => {
                   {t('rating.buttons.manageRaters')}
                 </button>
             )}
-            <button 
-              className="admin-button top-rater-button"
-              onClick={() => setShowTopRaters(true)}
-            >
-              {t('rating.buttons.topRaters')} <LeaderboardIcon />
-            </button>
             {canReviewRerates && (
               <Link
                 className="admin-button requests-button"
@@ -1010,7 +1013,10 @@ const RatingPage = ({ mode = 'difficulty' }) => {
         )}
 
         {showTopRaters && (
-          <TopRatersPopup onClose={() => setShowTopRaters(false)} />
+          <TopRatersPopup
+            mode={isCurationMode ? 'curation' : 'rating'}
+            onClose={() => setShowTopRaters(false)}
+          />
         )}
       </div>
     </div>

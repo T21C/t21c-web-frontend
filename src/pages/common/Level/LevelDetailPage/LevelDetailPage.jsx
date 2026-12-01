@@ -3521,8 +3521,7 @@ const LevelDetailPageContent = ({ mockData = null }) => {
               
               {chartClearMute.credited && (
                   <div className="level-detail-header-notify-slot">
-                    <button
-                      type="button"
+                    <div
                       className={`level-detail-header-notify-button${chartClearMute.muted ? ' muted' : ''}`}
                       data-tooltip-id="chart-clear-mute-tooltip"
                       data-tooltip-content={
@@ -3544,7 +3543,7 @@ const LevelDetailPageContent = ({ mockData = null }) => {
                       ) : (
                         <BellIcon size={20} color="currentColor" />
                       )}
-                    </button>
+                    </div>
                     <LevelDetailTooltip id="chart-clear-mute-tooltip" place="bottom" noArrow />
                   </div>
                 )}

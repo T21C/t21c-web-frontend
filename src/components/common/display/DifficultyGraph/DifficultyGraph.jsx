@@ -12,6 +12,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+import { DifficultyPie } from "./DifficultyPie";
 import "./DifficultyGraph.css";
 
 const CustomTooltip = ({ active, payload, label, labelMode }) => {
@@ -64,7 +65,7 @@ CustomTooltip.propTypes = {
   labelMode: PropTypes.oneOf(["passes", "levels", "all"]),
 };
 
-export const DifficultyGraph = ({ data, mode, labelMode }) => {
+export const DifficultyGraph = ({ data, mode, labelMode, chartMode = "bars" }) => {
   const { difficultyDict } = useDifficultyContext();
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   /** Which counts appear in the tooltip; defaults to `mode` (one line). Use `"all"` for both. */
@@ -80,7 +81,8 @@ export const DifficultyGraph = ({ data, mode, labelMode }) => {
   }, []);
 
   // Combine difficulties with "J" variants
-  const combinedData = data.reduce((acc, diff) => {
+  const source = Array.isArray(data) ? data : [];
+  const combinedData = source.reduce((acc, diff) => {
     // Skip if it's a J variant
     if (diff.name.endsWith("J")) {
       // Find the parent difficulty
@@ -101,6 +103,8 @@ export const DifficultyGraph = ({ data, mode, labelMode }) => {
       passCount: diff.passCount,
       levelCount: diff.levelCount,
       id: diff.id,
+      type: diff.type,
+      sortOrder: diff.sortOrder,
     });
 
     return acc;
@@ -108,16 +112,21 @@ export const DifficultyGraph = ({ data, mode, labelMode }) => {
 
   const chartData = combinedData.map((diff) => {
     const difficultyInfo = difficultyDict[diff.id] || {};
+    const color = difficultyInfo.color || "#ff2ad1";
     return {
       name: diff.name,
       value: mode === "passes" ? diff.passCount : diff.levelCount,
       passCount: diff.passCount,
       levelCount: diff.levelCount,
-      fill: difficultyInfo.color || "#ff2ad1",
-      originalColor: difficultyInfo.color || "#ff2ad1",
+      fill: color,
+      originalColor: color,
       icon: difficultyInfo.icon || null,
+      id: diff.id,
+      type: diff.type || difficultyInfo.type,
+      sortOrder: diff.sortOrder ?? difficultyInfo.sortOrder ?? 0,
     };
   });
+  const barData = chartData.filter((row) => String(row.type || "").toUpperCase() !== "SPECIAL");
 
   const containerProps = isMobile
     ? {
@@ -129,11 +138,19 @@ export const DifficultyGraph = ({ data, mode, labelMode }) => {
         height: 300,
       };
 
+  if (chartMode === "pie") {
+    return (
+      <div className="difficulty-graph difficulty-graph--pie">
+        <DifficultyPie rows={chartData} labelMode={effectiveLabelMode} />
+      </div>
+    );
+  }
+
   return (
     <div className="difficulty-graph">
       <ResponsiveContainer {...containerProps}>
         <BarChart
-          data={chartData}
+          data={barData}
           margin={{ top: 20, right: isMobile ? 0 : 30, left: 0, bottom: 0 }}
           barGap={0}
           barCategoryGap={-0.5}
@@ -174,11 +191,11 @@ export const DifficultyGraph = ({ data, mode, labelMode }) => {
           <Bar
             dataKey="value"
             name={mode === "passes" ? "Passes" : "Levels"}
-            onMouseEnter={(barData, index, e) => {
-              e.target.style.fill = barData.payload.originalColor;
+            onMouseEnter={(item, index, e) => {
+              e.target.style.fill = item.payload.originalColor;
             }}
-            onMouseLeave={(barData, index, e) => {
-              e.target.style.fill = barData.payload.fill;
+            onMouseLeave={(item, index, e) => {
+              e.target.style.fill = item.payload.fill;
             }}
           />
         </BarChart>
@@ -194,9 +211,12 @@ DifficultyGraph.propTypes = {
       name: PropTypes.string.isRequired,
       passCount: PropTypes.number,
       levelCount: PropTypes.number,
+      type: PropTypes.string,
+      sortOrder: PropTypes.number,
     }),
   ).isRequired,
   mode: PropTypes.oneOf(["passes", "levels"]).isRequired,
   labelMode: PropTypes.oneOf(["passes", "levels", "all"]),
+  chartMode: PropTypes.oneOf(["bars", "pie"]),
 };
 

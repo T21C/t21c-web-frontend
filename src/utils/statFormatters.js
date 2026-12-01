@@ -112,11 +112,29 @@ export function difficultyBreakdownEntries(map, difficultyDict) {
 }
 
 /**
+ * Special tiers drawn on the profile pie (Q, P0, Impossible, Unranked).
+ * The bar chart drops these; the pie groups them as Spec.
+ *
+ * @param {{ type?: string; name?: string } | null | undefined} info
+ */
+function isProfileGraphSpecial(info) {
+  if (info?.type !== "SPECIAL") return false;
+  const name = info.name || "";
+  return (
+    name.includes("Q")
+    || name.includes("P0")
+    || name.includes("Impossible")
+    || name.includes("Unranked")
+  );
+}
+
+/**
  * Convert a fun-facts difficulty breakdown map into `DifficultyGraph` input data.
  *
  * Iterates over every PGU difficulty in `difficultyDict` (not just keys present
  * in `breakdownMap`) so the resulting series includes 0-count buckets and the
- * chart shows the complete PGU ladder without gaps.
+ * bar chart shows the complete PGU ladder without gaps. The same special tiers
+ * are included for passes and levels so the pie can show a Spec. wedge.
  *
  * @param {Record<string, number>} breakdownMap diffId string -> count
  * @param {Record<string, { id?: number | string; name?: string; sortOrder?: number; type?: string }>} difficultyDict
@@ -126,29 +144,23 @@ export function toDifficultyGraphData(breakdownMap, difficultyDict, mode) {
   const isPasses = mode === "passes";
   const map = breakdownMap || {};
   return Object.entries(difficultyDict || {})
-    .filter(([, info]) => 
-      info?.type === "PGU" 
-    || (info?.type === "SPECIAL" && (
-         info?.name.includes("Q") 
-      || info?.name.includes("P0")
-      || info?.name.includes("Impossible")
-      || info?.name.includes("Unranked")
-      ) && mode === "levels")
-    )
+    .filter(([, info]) => info?.type === "PGU" || isProfileGraphSpecial(info))
     .map(([id, info]) => {
       const value = Number(map[id]) || 0;
-      let name = info?.name.includes("Q") ? info?.name.split(" ")[0] : info?.name ?? `#${id}`;
-      if (info?.name.includes("Impossible")) {
+      const rawName = info?.name || "";
+      let name = rawName.includes("Q") ? rawName.split(" ")[0] : (info?.name ?? `#${id}`);
+      if (rawName.includes("Impossible")) {
         name = "∞";
       }
-      let sortOrder = info?.name.includes("P0") ? -1 : info?.sortOrder;
-      if (info?.name.includes("Unranked")) {
+      let sortOrder = rawName.includes("P0") ? -1 : info?.sortOrder;
+      if (rawName.includes("Unranked")) {
         sortOrder = -2;
         name = "0";
       }
       return {
         id: Number(info?.id ?? id),
         name,
+        type: info?.type,
         passCount: isPasses ? value : 0,
         levelCount: isPasses ? 0 : value,
         sortOrder,

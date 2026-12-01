@@ -1,0 +1,34 @@
+{
+  "title": "上位キュレーター",
+  "loading": "上位キュレーターを読み込んでいます...",
+  "noRaters": "選択された期間に該当するキュレーターは見つかりませんでした",
+  "loadError": "上位キュレーターの取得に失敗しました",
+  "filters": {
+    "title": "フィルターと統計"
+  },
+  "dateSelector": {
+    "startDate": "開始日",
+    "endDate": "終了日"
+  },
+  "stats": {
+    "totalUsers": "ユーザー総数",
+    "averageRatingsPerDay": "1日あたりの平均キュレーション",
+    "totalRatings": "合計"
+  },
+  "legend": {
+    "circleOrnament": "1日あたり5件以上のキュレーション",
+    "crownOrnament": "1日あたり15件以上のキュレーション"
+  },
+  "raterEntry": {
+    "unknown": "不明なユーザー",
+    "stats": {
+      "totalRatings": "合計",
+      "averagePerDay": "1日あたりの平均"
+    }
+  },
+  "pagination": {
+    "previous": "前へ",
+    "next": "次へ",
+    "pageInfo": "{{total}}ページ中{{current}}ページ"
+  }
+}

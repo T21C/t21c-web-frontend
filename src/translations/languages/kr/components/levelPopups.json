@@ -144,5 +144,16 @@
       "remove": "레벨 연결 해제에 실패했습니다",
       "saveShare": "공유 설정 업데이트에 실패했습니다"
     }
+  },
+  "curationDisplay": {
+    "openButton": "Curations",
+    "openButtonTitle": "Choose which curations show on this level",
+    "title": "Curation display",
+    "close": "Close",
+    "empty": "No curations assigned",
+    "blockLabel": "Block from curation page",
+    "toastSaved": "Curation display saved",
+    "toastError": "Failed to save curation display",
+    "blockedTooltip": "Curation blocked by creator"
   }
 }

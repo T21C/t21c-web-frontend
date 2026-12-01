@@ -315,7 +315,6 @@
 .player-page .player-page__difficulty-collapsible {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
 }
 
 .player-page .player-page__difficulty-dupes-toggle {
