@@ -1,6 +1,8 @@
 import { Collapsible, CollapsibleContent } from "@/components/common/Collapsible";
 import { ChevronIcon } from "@/components/common/icons";
 import { DifficultyGraph } from "@/components/common/display";
+import { StateDisplay } from "@/components/common/selectors";
+import { useDifficultyGraphDisplay } from "@/hooks/useDifficultyGraphDisplay";
 import { useTranslation } from "react-i18next";
 
 export default function PlayerDifficultyModule({
@@ -11,6 +13,7 @@ export default function PlayerDifficultyModule({
   onCollapsedChange,
 }) {
   const { t } = useTranslation("pages");
+  const [chartMode, setChartMode] = useDifficultyGraphDisplay();
   const expanded = !collapsed;
   return (
     <section className="player-page__difficulty-section">
@@ -41,15 +44,26 @@ export default function PlayerDifficultyModule({
       >
         <CollapsibleContent>
           <div className="account-profile-page__collapsible player-page__difficulty-collapsible">
-            <label className="player-page__difficulty-dupes-toggle">
-              <input
-                type="checkbox"
-                checked={includeDupes}
-                onChange={(e) => onIncludeDupesChange(e.target.checked)}
+            <div className="account-profile-page__difficulty-controls">
+              <StateDisplay
+                currentState={chartMode}
+                states={["bars", "pie"]}
+                onChange={setChartMode}
+                label={t("profile.sections.difficultyBreakdown.display")}
+                width={64}
+                height={22}
+                className="difficulty-graph-display"
               />
-              <span>{t("profile.sections.difficultyBreakdown.includeDupes")}</span>
-            </label>
-            <DifficultyGraph data={graphData} mode="passes" />
+              <label className="player-page__difficulty-dupes-toggle">
+                <input
+                  type="checkbox"
+                  checked={includeDupes}
+                  onChange={(e) => onIncludeDupesChange(e.target.checked)}
+                />
+                <span>{t("profile.sections.difficultyBreakdown.includeDupes")}</span>
+              </label>
+            </div>
+            <DifficultyGraph data={graphData} mode="passes" chartMode={chartMode} />
           </div>
         </CollapsibleContent>
       </Collapsible>

@@ -26,7 +26,9 @@
     "single": "単一地点",
     "split": "分割",
     "requestExportDefault": "デフォルト",
-    "requestExportFilters": "フィルターを使用"
+    "requestExportFilters": "フィルターを使用",
+    "bars": "棒",
+    "pie": "円"
   },
   "accessDenied": {
     "title": "アクセス拒否",

@@ -19,6 +19,8 @@ import { useUnsavedClose } from '@/hooks/useUnsavedClose';
 import { useAuth } from '@/contexts/AuthContext';
 import { hasAnyFlag, hasFlag, permissionFlags } from '@/utils/UserPermissions';
 import { CurationSettlePopup } from './CurationSettlePopup';
+import { CurationDisplayPopup } from './CurationDisplayPopup';
+import { Tooltip } from '@/components/common/display/Tooltip';
 import { SongSelectorPopup } from '@/components/popups/Songs';
 import { CloseButton } from '@/components/common/buttons';
 import { VideoLinkResolver } from '@/components/common/cores/VideoLinkResolver';
@@ -139,6 +141,7 @@ export const EditLevelPopup = ({ level, onClose, onUpdate, isFromAnnouncementPag
   }, [level, formData.baseScore, formData.ppBaseScore, formData.ppDiffId, formData.diffId, difficulties]);
   const [showAliasManagement, setShowAliasManagement] = useState(false);
   const [showPayloadSwap, setShowPayloadSwap] = useState(false);
+  const [showCurationDisplay, setShowCurationDisplay] = useState(false);
   const [showUploadManagement, setShowUploadManagement] = useState(false);
   const [showTagManagement, setShowTagManagement] = useState(false);
   const [showCurationSettle, setShowCurationSettle] = useState(false);
@@ -157,15 +160,27 @@ export const EditLevelPopup = ({ level, onClose, onUpdate, isFromAnnouncementPag
   const [editorLevel, setEditorLevel] = useState(level);
   const [isHydratingLevel, setIsHydratingLevel] = useState(() => needsEditorHydration(level));
   const [showCreditsEdit, setShowCreditsEdit] = useState(false);
-  const isLevelOwner = Boolean(
+  const levelCredits = Array.isArray(editorLevel?.levelCredits) ? editorLevel.levelCredits : [];
+  const sameLevelCreator = (credit) =>
+    Number(credit.creatorId ?? credit.creator?.id) === Number(user?.creatorId);
+  const isExplicitLevelOwner = Boolean(
     user?.creatorId &&
-    Array.isArray(editorLevel?.levelCredits) &&
-    editorLevel.levelCredits.some(
-      (credit) =>
-        Number(credit.creatorId ?? credit.creator?.id) === Number(user.creatorId) && credit.isOwner
-    )
+    levelCredits.some((credit) => sameLevelCreator(credit) && credit.isOwner)
   );
-  const canManageCredits = isSuperAdmin || isLevelOwner;
+  const charterCredits = levelCredits.filter(
+    (credit) => String(credit.role || '').toLowerCase() === 'charter'
+  );
+  const isImplicitLevelOwner = Boolean(
+    user?.creatorId &&
+    charterCredits.length <= 2 &&
+    charterCredits.some(sameLevelCreator)
+  );
+  const isLevelOwner = isExplicitLevelOwner || isImplicitLevelOwner;
+  const canManageCredits = isSuperAdmin || isExplicitLevelOwner;
+  const curationBlockedByCreator = (value) =>
+    value?.curationBlockedByCreator === true || value?.curationBlockedByCreator === 1;
+  const curationQueueBlocked = curationBlockedByCreator(editorLevel) || curationBlockedByCreator(level);
+  const curationBlockedTooltipId = `curation-blocked-by-creator-${level?.id ?? 'level'}`;
   const canSettleCuration = hasAnyFlag(user, [
     permissionFlags.CURATOR,
     permissionFlags.HEAD_CURATOR,
@@ -247,7 +262,7 @@ export const EditLevelPopup = ({ level, onClose, onUpdate, isFromAnnouncementPag
         toRate: Boolean(src.toRate),
         rerateReason: src.rerateReason ?? '',
         curationRerateNum: src.curationRerateNum ?? '',
-        toCuration: Boolean(src.toCuration),
+        toCuration: Boolean(src.toCuration) && src.curationBlockedByCreator !== true && src.curationBlockedByCreator !== 1,
         curationBulk: src.curationFlow === 'bulk',
         curationRerateReason: src.curationRerateReason ?? '',
         isDeleted: Boolean(src.isDeleted),
@@ -287,6 +302,7 @@ export const EditLevelPopup = ({ level, onClose, onUpdate, isFromAnnouncementPag
 
   const hasNestedPopupOpen =
     showPayloadSwap ||
+    showCurationDisplay ||
     showSongSelector ||
     showUploadManagement ||
     showTagManagement ||
@@ -456,6 +472,10 @@ export const EditLevelPopup = ({ level, onClose, onUpdate, isFromAnnouncementPag
         songId: submitData.songId || null,
         isExternallyAvailable,
       };
+      if (curationQueueBlocked) {
+        levelData.toCuration = false;
+        levelData.curationBulk = false;
+      }
 
       const response = await api.put(
         isSuperAdmin ? `${routes.database.levels.root()}/${level.id}` : `${routes.database.levels.root()}/own/${level.id}`,
@@ -469,7 +489,7 @@ export const EditLevelPopup = ({ level, onClose, onUpdate, isFromAnnouncementPag
       }
     } catch (err) {
       console.error(err);
-      setError(err.response?.data?.message || t('levelPopups.edit.errors.update'));
+      setError(err.response?.data?.error || err.response?.data?.message || t('levelPopups.edit.errors.update'));
     } finally {
       setIsSaving(false);
     }
@@ -718,6 +738,19 @@ export const EditLevelPopup = ({ level, onClose, onUpdate, isFromAnnouncementPag
         <div className="popup-header">
           <h2>{t('levelPopups.edit.title')}</h2>
           <div className="popup-actions">
+            {isLevelOwner && (
+              <button
+                type="button"
+                className="swap-payload-btn"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowCurationDisplay(true);
+                }}
+                title={t('levelPopups.curationDisplay.openButtonTitle')}
+              >
+                {t('levelPopups.curationDisplay.openButton')}
+              </button>
+            )}
             {isSuperAdmin && (
               <button
                 type="button"
@@ -928,7 +961,7 @@ export const EditLevelPopup = ({ level, onClose, onUpdate, isFromAnnouncementPag
               </div>
               <div className="edit-level-popup__curation-queue-row">
                 <ToQueueField
-                  enabled={isSuperAdmin}
+                  enabled={isSuperAdmin && !curationQueueBlocked}
                   checked={formData.toCuration}
                   checkboxName="toCuration"
                   checkboxLabel={t('levelPopups.edit.form.checkboxes.toCuration')}
@@ -940,6 +973,12 @@ export const EditLevelPopup = ({ level, onClose, onUpdate, isFromAnnouncementPag
                     setHasUnsavedChanges(true);
                   }}
                   onChange={handleInputChange}
+                  tooltipId={isSuperAdmin && curationQueueBlocked ? curationBlockedTooltipId : undefined}
+                  tooltipContent={
+                    isSuperAdmin && curationQueueBlocked
+                      ? t('levelPopups.curationDisplay.blockedTooltip')
+                      : undefined
+                  }
                   trailing={
                     canSettleCuration && hasOpenCurationRating && (
                       <button
@@ -955,6 +994,9 @@ export const EditLevelPopup = ({ level, onClose, onUpdate, isFromAnnouncementPag
                   }
                 />
               </div>
+              {isSuperAdmin && curationQueueBlocked && (
+                <Tooltip id={curationBlockedTooltipId} place="bottom" />
+              )}
             </div>
 
             <div className={`form-group ${canManageCharterTags ? 'field-enabled' : ''}`}>
@@ -1250,6 +1292,26 @@ export const EditLevelPopup = ({ level, onClose, onUpdate, isFromAnnouncementPag
           onAliasesUpdate={(updatedLevel) => {
             if (onUpdate) {
               onUpdate(updatedLevel);
+            }
+          }}
+        />
+      )}
+
+      {showCurationDisplay && (
+        <CurationDisplayPopup
+          levelId={level.id}
+          onClose={() => setShowCurationDisplay(false)}
+          onSaved={(payload) => {
+            const next = payload?.level;
+            if (!next) return;
+            setEditorLevel((prev) => ({ ...(prev || level), ...next }));
+            setFormData((prev) => ({
+              ...prev,
+              toCuration: Boolean(next.toCuration) && !curationBlockedByCreator(next),
+              curationBulk: Boolean(next.toCuration) && !curationBlockedByCreator(next) && prev.curationBulk,
+            }));
+            if (onUpdate) {
+              onUpdate({ keepEditOpen: true, level: next });
             }
           }}
         />

@@ -52,6 +52,37 @@
   margin-top: 1rem;
 }
 
+.account-profile-page .account-profile-page__difficulty-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.account-profile-page .account-profile-page__difficulty-controls {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.account-profile-page .difficulty-graph-display.state-display-toggle {
+  gap: 0.5rem;
+  padding: 0.25rem 0.55rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+}
+
+.account-profile-page .difficulty-graph-display .toggle-label,
+.account-profile-page .difficulty-graph-display .state-value {
+  font-size: 0.85rem;
+}
+
+.account-profile-page .account-profile-page__difficulty-controls .player-page__difficulty-dupes-toggle {
+  align-self: center;
+}
+
 /* Toggle button used to collapse/expand sections. */
 .account-profile-page .account-profile-page__chevron-btn {
   display: inline-flex;

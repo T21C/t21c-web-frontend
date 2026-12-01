@@ -21,7 +21,9 @@
     "single": "Jeden punkt",
     "split": "Rozdziel",
     "requestExportDefault": "Domyślne",
-    "requestExportFilters": "Użyj filtrów"
+    "requestExportFilters": "Użyj filtrów",
+    "bars": "Słupki",
+    "pie": "Koło"
   },
   "accessDenied": {
     "title": "Brak dostępu",

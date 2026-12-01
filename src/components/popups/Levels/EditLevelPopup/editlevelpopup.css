@@ -821,12 +821,13 @@
   display: flex;
   gap: 12px;
   align-items: center;
+  margin-right: 2rem;
 }
 
 .edit-level-popup .swap-payload-btn {
   background-color: var(--btn-primary);
   color: var(--color-white);
-  margin-right: 2rem;
+  margin-right: 0;
   border: none;
   padding: 8px 16px;
   border-radius: 4px;
@@ -842,6 +843,10 @@
   opacity: 0.5;
   cursor: not-allowed;
   user-select: none;
+}
+
+.edit-level-popup .to-rate-checkbox[data-tooltip-id] input {
+  pointer-events: none;
 }
 
 .edit-level-popup .manage-aliases-btn {

@@ -147,6 +147,7 @@ export const routes = {
     },
     statistics: () => '/v2/admin/statistics',
     statisticsRatingsPerUser: () => '/v2/admin/statistics/ratings-per-user',
+    statisticsCurationRatingsPerUser: () => '/v2/admin/statistics/curation-ratings-per-user',
     statisticsRatingAccuracy: () => '/v2/admin/statistics/rating-accuracy',
     rating: () => '/v2/admin/rating',
     ratingById: (id) => `/v2/admin/rating/${enc(id)}`,
@@ -430,6 +431,8 @@ export const routes = {
       own: (id) => `/v2/database/levels/own/${enc(id)}`,
       swapPayload: (id) =>
         `/v2/database/levels/${enc(id)}/swap-payload`,
+      curationDisplay: (id) =>
+        `/v2/database/levels/${enc(id)}/curation-display`,
       tournamentAppearances: (id) =>
         `/v2/database/levels/${enc(id)}/tournament-appearances`,
       packs: {

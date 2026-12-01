@@ -26,7 +26,9 @@
     "single": "단일 지점",
     "split": "분리",
     "requestExportDefault": "기본",
-    "requestExportFilters": "필터 사용"
+    "requestExportFilters": "필터 사용",
+    "bars": "막대",
+    "pie": "원형"
   },
   "accessDenied": {
     "title": "접근 거부",

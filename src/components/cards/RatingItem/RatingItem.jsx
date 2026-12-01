@@ -24,6 +24,7 @@ import autoraterAvatar from '@/assets/icons/autorater-v2.png';
 import AutoraterEmbed from './AutoraterEmbed';
 import AutoraterStatus from './AutoraterStatus';
 import { formatCurationPickLabel } from '@/utils/curationTypeFamilies';
+import { activityOrnaments } from '@/utils/activityOrnaments';
 import { CurationPickDisplay } from '@/components/popups/Rating/RatingDetailPopup/CurationRatingPicks';
 import { useDifficultyContext } from '@/contexts/DifficultyContext';
 
@@ -61,10 +62,7 @@ export const RatingItem = ({
     // Find user's weekly activity
     const userActivity = weeklyRaterActivity.find(rater => rater.userId === (user?.id || userId));
     const averagePerDay = userActivity?.averagePerDay || 0;
-    
-    // Determine visual indicators based on average per day
-    const hasCircleOrnament = averagePerDay >= 5;
-    const hasCrown = averagePerDay >= 15;
+    const { hasCircleOrnament, hasCrown } = activityOrnaments(averagePerDay);
     
     const handleDelete = (e) => {
       e.stopPropagation();

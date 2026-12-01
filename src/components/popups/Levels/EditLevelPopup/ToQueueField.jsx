@@ -19,6 +19,8 @@ export function ToQueueField({
   bulkOn = false,
   onBulkChange,
   trailing = null,
+  tooltipId,
+  tooltipContent,
 }) {
   const [localBulkOn, setLocalBulkOn] = useState(false);
   const showBulk = accessory === 'bulk';
@@ -32,7 +34,11 @@ export function ToQueueField({
     <div className={`to-rate-checkbox-container ${enabled ? 'field-enabled' : ''}`}>
       <div className="to-rate-group">
         <div className="to-rate-checkbox-wrap">
-          <label className="to-rate-checkbox">
+          <label
+            className="to-rate-checkbox"
+            data-tooltip-id={tooltipId || undefined}
+            data-tooltip-content={tooltipContent || undefined}
+          >
             <input
               type="checkbox"
               name={checkboxName}

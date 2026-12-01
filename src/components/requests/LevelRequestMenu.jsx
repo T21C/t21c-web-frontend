@@ -13,7 +13,10 @@ import './levelRequests.css';
 
 const BASE_MENU_REQUEST_TYPES = ['rerate', 'info_change', 'tag'];
 
-function choiceBlockKey(gate) {
+function choiceBlockKey(gate, type, level) {
+  if ((type === 'curation' || type === 'curation_rerate') && level?.toCuration) {
+    return 'onCurationPage';
+  }
   if (!gate || gate.allowed) return null;
   if (gate.code === 'open') return gate.own === true ? 'alreadyRequested' : 'alreadySent';
   if (gate.code === 'unsettled') return 'onRatingPage';
@@ -57,7 +60,7 @@ const LevelRequestMenu = ({ level, user }) => {
 
   const choose = (type) => {
     const gate = eligibility?.[type];
-    if (choiceBlockKey(gate)) return;
+    if (choiceBlockKey(gate, type, level)) return;
     if (gate && !gate.allowed) {
       toast.error(t(`levelRequests.errors.${gate.code}`, { defaultValue: t('levelRequests.errors.generic') }));
       return;
@@ -88,7 +91,7 @@ const LevelRequestMenu = ({ level, user }) => {
           </div>
           <div className="level-requests__choices">
             {menuTypes.map((type) => {
-              const blockKey = choiceBlockKey(eligibility?.[type]);
+              const blockKey = choiceBlockKey(eligibility?.[type], type, level);
               return (
                 <button
                   key={type}

@@ -125,6 +125,7 @@
     "sections": {
       "difficultyBreakdown": {
         "title": "難易度別レベル",
+        "display": "表示",
         "expand": "難易度の内訳を展開する",
         "collapse": "難易度の内訳を折りたたむ"
       }
