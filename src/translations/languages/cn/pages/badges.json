@@ -296,14 +296,14 @@
           },
           "perfects": {
             "title": "完美合计",
-            "desc": "中央完美，加上 X-perfect 模式下的 perfect-minus 与 perfect-plus。"
+            "desc": "中央完美，加上 X-perfect 模式下的完美- 与 完美+。"
           },
           "perfectMinus": {
-            "title": "Perfect minus",
+            "title": "完美-",
             "desc": "X-perfect 桶。该模式外为 0。"
           },
           "perfectPlus": {
-            "title": "Perfect plus",
+            "title": "完美+",
             "desc": "X-perfect 桶。该模式外为 0。"
           },
           "purePerfect": {
