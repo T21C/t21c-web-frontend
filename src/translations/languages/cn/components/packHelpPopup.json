@@ -1,50 +1,146 @@
 {
     "title": "地图包搜索帮助",
     "closeButton": "关闭",
+    "v2": {
+        "subtitle": "高级搜索是一套简短的查询语法。通过字段与运算符可以缩小地图包范围。",
+        "examplesTitle": "示例",
+        "groups": {
+            "basics": {
+                "title": "基础（解析规则）",
+                "intro": "用 field:value 或 field=value 输入搜索条件，用英文逗号 , 表示组内的与（AND）条件，用竖线 | 分隔或（OR）组。",
+                "examples": {
+                    "and": "<b><code>name:my pack, owner:v0w4n</code></b><br/>两个条件都要满足（AND）。",
+                    "or": "<b><code>name=My Pack | name:cool pack</code></b><br/>满足任一组即可（OR）。",
+                    "not": "<b><code>name:cool, \\!pinned:true</code></b><br/>排除匹配结果（NOT）。"
+                }
+            },
+            "fields": {
+                "title": "地图包字段",
+                "intro": "这些字段将匹配地图包数据。: 表示部分匹配，= 表示完全匹配。",
+                "examples": {
+                    "nameOwner": "<b><code>name:cool, owner:v0w4n</code></b><br/>名称加所有者用户名。",
+                    "levelId": "<b><code>levelId=123</code></b> 查找包含该关卡的地图包。",
+                    "pinned": "<b><code>owner:teo_72, pinned:true | owner:v0w4n</code></b><br/>组合 AND 与 OR 组。"
+                }
+            },
+            "viewModes": {
+                "title": "可见性模式",
+                "intro": "地图包可见性模式决定谁能看到地图包。可用 viewMode:0 或 viewMode=0 搜索。",
+                "examples": {
+                    "public": "<b><code>viewMode=0</code></b> — 公开：所有人都可以查看和搜索此地图包。",
+                    "linkOnly": "<b><code>viewMode=1</code></b> — 仅链接可见：可通过直接链接访问，不会出现在搜索结果中。",
+                    "private": "<b><code>viewMode=2</code></b> — 私密：只有所有者可见。",
+                    "forcedPrivate": "<b><code>viewMode=3</code></b> — 强制私密：管理员锁定的私密地图包。"
+                }
+            },
+            "tips": {
+                "title": "技巧",
+                "intro": "一些容易忽略的细节。",
+                "bullets": {
+                    "caseInsensitive": "搜索不区分大小写：'PACK' 与 'pack' 效果相同。",
+                    "partial": "冒号（:）允许部分匹配：name:cool 可匹配 My Cool Pack。",
+                    "spacesAllowed": "值中允许空格：name:my cool pack 有效。",
+                    "orderDoesNotMatter": "同组内条件顺序无关。",
+                    "boolean": "true/false 字段可使用 pinned:true 或 pinned:false 这样的布尔值。",
+                    "groupingMentalModel": "可理解为 (A AND B) OR (C AND D)：逗号构造 AND 组，| 分割 OR 组。"
+                }
+            }
+        },
+        "fields": {
+            "operatorColon": {
+                "title": "部分匹配",
+                "desc": "用 : 进行部分匹配（例：name:cool）。"
+            },
+            "operatorEquals": {
+                "title": "完全匹配",
+                "desc": "用 = 进行完全匹配（例：name=My Cool Pack）。"
+            },
+            "operatorComma": {
+                "title": "AND（与）",
+                "desc": "所有条件都必须满足。"
+            },
+            "operatorPipe": {
+                "title": "OR（或）",
+                "desc": "用 | 将查询分成多个 OR 组；只要任一组匹配，就会包含该地图包。"
+            },
+            "operatorNot": {
+                "title": "NOT（排除）",
+                "desc": "用 \\! 排除包含某词语的结果。"
+            },
+            "id": {
+                "title": "地图包 ID",
+                "desc": "精确的地图包 ID 或公开代码（例：id=123）。"
+            },
+            "hashtag": {
+                "title": "公开代码快捷方式",
+                "desc": "#ABC 等同于 id:ABC。"
+            },
+            "name": {
+                "title": "名称",
+                "desc": "匹配地图包名称（例：name:my pack）。"
+            },
+            "owner": {
+                "title": "所有者",
+                "desc": "匹配地图包所有者的用户名（例：owner:v0w4n）。"
+            },
+            "levelId": {
+                "title": "包含的关卡",
+                "desc": "查找包含该关卡 ID 的地图包（例：levelId=456）。"
+            },
+            "viewMode": {
+                "title": "可见性模式",
+                "desc": "地图包可见性：0 公开，1 仅链接可见，2 私密，3 强制私密。"
+            },
+            "pinned": {
+                "title": "置顶",
+                "desc": "true 或 false（例：pinned:true）。"
+            }
+        }
+    },
     "sections": {
-      "search": {
-        "title": "特定字段搜索",
-        "description": "你可以使用两个不同的运算符搜索特定的包字段：冒号（:）表示部分匹配，等号（=）表示完全匹配。",
-        "examples": {
-          "title": "可用字段",
-          "nameField": "按地图包名称搜索（例如，“name:my pack”或“name=My Cool Pack”）",
-          "ownerField": "按地图包所有者用户名搜索（例如，“owner:v0w4n”或“owner=v0w4n”）",
-          "levelIdField": "搜索包含特定关卡的地图包（例如“levelId:123”或“levelId=456”）",
-          "viewModeField": "按地图包可见性模式搜索（例如，公共地图包为“viewMode：0”）",
-          "pinnedField": "按是否固定状态搜索（例如，已固定地图包为“pinned:true”）"
+        "search": {
+            "title": "特定字段搜索",
+            "description": "你可以使用两个不同的运算符搜索特定的包字段：冒号（:）表示部分匹配，等号（=）表示完全匹配。",
+            "examples": {
+                "title": "可用字段",
+                "nameField": "按地图包名称搜索（例如，“name:my pack”或“name=My Cool Pack”）",
+                "ownerField": "按地图包所有者用户名搜索（例如，“owner:v0w4n”或“owner=v0w4n”）",
+                "levelIdField": "搜索包含特定关卡的地图包（例如“levelId:123”或“levelId=456”）",
+                "viewModeField": "按地图包可见性模式搜索（例如，公共地图包为“viewMode：0”）",
+                "pinnedField": "按是否固定状态搜索（例如，已固定地图包为“pinned:true”）"
+            }
+        },
+        "operators": {
+            "title": "搜索运算符",
+            "description": "你可以使用运算符组合多个搜索条件。",
+            "examples": {
+                "title": "运算符示例",
+                "and": "搜索同时满足两个条件（和）的资源包。这将查找名为“my pack”且所有者为“v0w4n”的地图包。",
+                "or": "搜索符合任一条件（或）的包。这将搜索准确的“My Pack”或名称中带有“cool pack”的任何地图包",
+                "complex": "结合“和”和“或”条件的复杂搜索。此搜索查找“teo_72”固定的地图包或“v0w4n”的任何地图包",
+                "not": "使用“\\！”将排除包含该字段的结果 - 此表达式将排除名称中带有“cool”的已固定地图包"
+            }
+        },
+        "viewModes": {
+            "title": "“查看模式”参数",
+            "description": "地图包可见性模式控制谁可以看到你的地图包。",
+            "examples": {
+                "title": "查看模式示例",
+                "public": "公开 - 每个人都可以看到并搜索此包",
+                "linkOnly": "仅限链接 - 仅通过链接可见，不可搜索",
+                "private": "私密 - 只有地图包所有者可以看到此包",
+                "forcedPrivate": "强制私密 - 管理员锁定的私密地图包"
+            }
+        },
+        "tips": {
+            "title": "搜索技巧",
+            "points": {
+                "caseSensitive": "搜索不区分大小写 - “PACK”和“pack”将给出相同的结果",
+                "partial": "冒号（:）允许部分匹配 - 'name:cool' 将匹配 'My Cool Pack'",
+                "spaces": "搜索词中允许使用空格 - “name:my cool pack” 有效",
+                "order": "每个组合中的条件顺序并不重要",
+                "boolean": "布尔值（例如“pinned:true”或“pinned:false”）适用于 true 或 false 字段"
+            }
         }
-      },
-      "operators": {
-        "title": "搜索运算符",
-        "description": "你可以使用运算符组合多个搜索条件。",
-        "examples": {
-          "title": "运算符示例",
-          "and": "搜索同时满足两个条件（和）的资源包。这将查找名为“my pack”且所有者为“v0w4n”的地图包。",
-          "or": "搜索符合任一条件（或）的包。这将搜索准确的“My Pack”或名称中带有“cool pack”的任何地图包",
-          "complex": "结合“和”和“或”条件的复杂搜索。此搜索查找“teo_72”固定的地图包或“v0w4n”的任何地图包",
-          "not": "使用“\\！”将排除包含该字段的结果 - 此表达式将排除名称中带有“cool”的已固定地图包"
-        }
-      },
-      "viewModes": {
-        "title": "“查看模式”参数",
-        "description": "地图包可见性模式控制谁可以看到你的地图包。",
-        "examples": {
-          "title": "查看模式示例",
-          "public": "公开 - 每个人都可以看到并搜索此包",
-          "linkOnly": "仅限链接 - 仅通过链接可见，不可搜索",
-          "private": "私密 - 只有地图包所有者可以看到此包",
-          "forcedPrivate": "强制私密 - 管理员锁定的私密地图包"
-        }
-      },
-      "tips": {
-        "title": "搜索技巧",
-        "points": {
-          "caseSensitive": "搜索不区分大小写 - “PACK”和“pack”将给出相同的结果",
-          "partial": "冒号（:）允许部分匹配 - 'name:cool' 将匹配 'My Cool Pack'",
-          "spaces": "搜索词中允许使用空格 - “name:my cool pack” 有效",
-          "order": "每个组合中的条件顺序并不重要",
-          "boolean": "布尔值（例如“pinned:true”或“pinned:false”）适用于 true 或 false 字段"
-        }
-      }
     }
-  }
+}

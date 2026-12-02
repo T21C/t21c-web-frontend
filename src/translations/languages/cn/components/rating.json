@@ -29,7 +29,11 @@
       "removeRating": "删除评级",
       "viewAdminRatings": "查看评级员评级",
       "viewCommunityRatings": "查看其他玩家评级",
-      "copyNotes": "复制备注"
+      "copyNotes": "复制备注",
+      "discordThread": "创建 Discord 子区",
+      "discordThreadClose": "关闭 Discord 子区",
+      "discordThreadReopen": "重新打开 Discord 子区",
+      "discordThreadClosed": "已关闭的 Discord 子区"
     },
     "errors": {
       "commentLength": "理由必须不超过{{max}}个字符",
@@ -39,6 +43,7 @@
       "unsavedChanges": "你有未保存的更改，确定要退出吗？",
       "deleteFailed": "评级删除失败",
       "autorateFailed": "自动评级失败",
+      "discordThread": "无法更新 Discord 子区",
       "notesCopyFailed": "复制备注失败"
     },
     "tooltips": {
@@ -61,6 +66,7 @@
     },
     "confirmations": {
       "deleteRating": "你确定删除 {{username}} 的评级吗？",
+      "discordThread": "为此评级创建一个 Discord 投票子区？该谱面将作为投票卡片保留在评级页面上。",
       "unsavedDraft": {
         "title": "未保存评级",
         "body": "暂存为草稿，可放弃修改或以后继续编辑。",
@@ -72,30 +78,34 @@
       "chart": "Chart (C/O)",
       "vfx": "VFX (V)",
       "misc": "Misc",
-      "chartPlaceholder": "C2 or C0-1",
-      "chartHighPlaceholder": "Range top (optional)",
-      "vfxPlaceholder": "V2 or V0-1",
-      "vfxHighPlaceholder": "Range top (optional)",
-      "commentPlaceholder": "Comment (optional)",
-      "otherPicks": "Other picks",
-      "currentTypes": "Current types:",
+      "chartPlaceholder": "C2 或 C0-1",
+      "chartHighPlaceholder": "范围上限（可选）",
+      "vfxPlaceholder": "V2 或 V0-1",
+      "vfxHighPlaceholder": "范围上限（可选）",
+      "commentPlaceholder": "评论（可选）",
+      "otherPicks": "其他选择",
+      "currentTypes": "当前类型：",
+      "notRequested": "未请求",
       "columnChart": "Chart",
       "columnVfx": "VFX",
       "columnMisc": "Misc",
-      "average": "Average:",
-      "noAverage": "None",
-      "noCurrentTypes": "None",
-      "noPicks": "No picks yet",
-      "settle": "Settle",
-      "saved": "Picks saved",
-      "settled": "Curation types settled",
-      "settleRequired": "Settle needs at least one type",
-      "settleFailed": "Failed to settle curation types"
+      "average": "平均值：",
+      "noAverage": "无",
+      "noCurrentTypes": "无",
+      "noPicks": "尚未选择",
+      "settle": "确定",
+      "saved": "选择已保存",
+      "settled": "精选类型已确定",
+      "settleRequired": "确定前至少需要选择一种类型",
+      "settleFailed": "确定精选类型失败"
     },
     "messages": {
       "ratingBanned": "你没有评级权限",
       "voteSettled": "评级已在投票讨论中确定。",
       "voteThread": "打开 Discord 子区",
+      "discordThreadStarted": "Discord 子区已创建",
+      "discordThreadClosed": "Discord 子区已关闭",
+      "discordThreadReopened": "Discord 子区已重新打开",
       "autorateSuccess": "自动评级成功",
       "notesCopied": "已复制备注"
     }
@@ -127,7 +137,28 @@
       "viewDetails": "查看详情",
       "editLevel": "编辑关卡",
       "copied": "已复制！",
-      "copyLink": "复制链接"
+      "copyLink": "复制链接",
+      "settle": "确定 {{difficulty}}",
+      "block": "屏蔽自动评级",
+      "unblock": "取消屏蔽"
+    },
+    "marks": {
+      "rankable": "可评级",
+      "ratingOff": "评级关闭",
+      "judgementLimit": "判定上限",
+      "keyLimit": "键数上限",
+      "blockedBy": "屏蔽者"
+    },
+    "prompts": {
+      "blockReason": "为什么要屏蔽自动评级？留空则跳过原因。"
+    },
+    "messages": {
+      "settleSuccess": "评级已确定",
+      "settleFailed": "无法确定该评级",
+      "blockSuccess": "已屏蔽自动评级",
+      "blockFailed": "无法屏蔽自动评级",
+      "unblockSuccess": "已取消屏蔽自动评级",
+      "unblockFailed": "无法取消屏蔽自动评级"
     }
   },
   "helpPopup": {
@@ -185,6 +216,8 @@
         "myRatedDesc": "显示，隐藏，或仅显示你评过的关卡",
         "requestBands": "AutoRater 等级",
         "requestBandsDesc": "按 AutoRater 平均分隐藏行星(P)、银河(G)或宇宙(U)卡片",
+        "rankState": "状态",
+        "rankStateDesc": "显示所有卡片、仅显示可评级卡片，或仅显示评级关闭的卡片",
         "fourVote": "评级数量",
         "fourVoteDesc": "隐藏、显示或仅显示达到该评级数量的卡片"
       },

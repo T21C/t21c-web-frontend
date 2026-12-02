@@ -241,6 +241,21 @@
       "noAccount": "该玩家没有可接收通知的账号。",
       "sendButton": "发送通知"
     },
+    "clearRules": {
+      "title": "通关认定规则",
+      "standing": "已生效 {{active}} 个、待生效 {{pending}} 个（上限 {{cap}} 个）。至今累计封禁：{{bans}} 次。",
+      "note": "随此操作保存的可选备注",
+      "apply": "应用所选规则",
+      "applied": "规则已应用",
+      "applyError": "应用规则失败",
+      "withdraw": "撤回",
+      "withdrawn": "警告已撤回",
+      "withdrawError": "撤回警告失败",
+      "appeal": "永久封禁申诉",
+      "appealed": "永久封禁已申诉。警告记录重新累计。",
+      "appealError": "封禁申诉失败",
+      "loadError": "无法加载通关认定规则"
+    },
     "errors": {
       "updateFailed": "玩家更新失败",
       "banUpdate": "封禁状态更新失败",

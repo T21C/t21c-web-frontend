@@ -67,15 +67,15 @@
           "desc": "用 = 进行完全匹配（例：song=goTe）。"
         },
         "operatorComma": {
-          "title": "与 AND",
+          "title": "AND（与）",
           "desc": "所有条件都必须满足。"
         },
         "operatorPipe": {
-          "title": "或 OR",
+          "title": "OR（或）",
           "desc": "满足任一条件即可。"
         },
         "operatorNot": {
-          "title": "非 NOT",
+          "title": "NOT（排除）",
           "desc": "用 \\! 排除包含某词语的结果。"
         },
         "song": {
@@ -216,6 +216,8 @@
     "unavailableTitle": "未找到 TUFHelperLite",
     "unavailableDescription": "请确认已安装 AdofaiIpc 和 TUFHelperLite模组，并且 ADOFAI 正在运行，然后重试。",
     "ipcUpdateTitle": "需要安装 AdofaiIpc 模组",
+    "contractUpdateTitle": "TUFHelperLite API 需要更新",
+    "contractUpdateDescription": "请更新 TUFHelperLite 并刷新此页面，使两者使用相同的 API 版本。",
     "ipcUpdateDescription": "关闭游戏，重新安装最新版本的 AdofaiIpc 模组，并重启游戏。",
     "downloadIpc": "下载 AdofaiIpc",
     "clientUpdateTitle": "网站信息需要更新",
@@ -229,11 +231,47 @@
     "unknownVersion": "未知版本",
     "retry": "重试"
   },
+  "tufHelperLiteSettings": {
+    "title": "TUFHelperLite 设置",
+    "close": "关闭 TUFHelperLite 设置",
+    "tempMode": "临时下载模式",
+    "tempDescription": "只保留一个临时关卡。每次新下载都会替换上一个临时关卡；你保存的库不会改变。",
+    "flush": "清空临时文件",
+    "flushing": "正在清空……",
+    "flushInfo": "关于临时下载",
+    "flushTooltip": "下载的内容会直接存入 Mods/TUFHelperLite/Downloads/temp。下一次下载会替换其中的内容。“清空临时文件”会删除此文件夹中的所有内容。",
+    "flushWarning": "删除临时下载文件夹中的所有文件？此操作无法撤销。",
+    "flushed": "临时下载已清空。",
+    "busy": "请等待当前下载、更新或存储操作完成后再更改临时下载模式或清空其文件。",
+    "disconnected": "正在等待 TUFHelperLite 重新连接。",
+    "updateRequired": "请更新 TUFHelperLite 以使用临时下载模式。",
+    "failed": "操作失败。",
+    "errors": {
+      "download_jobs_active": "请等待当前下载完成。",
+      "downloaded_level_batch_check_in_progress": "请等待当前库检查或更新完成。",
+      "storage_migration_in_progress": "请等待存储操作完成。",
+      "downloaded_level_in_use": "请先在 ADOFAI 中关闭该临时关卡再清空。"
+    }
+  },
   "tufHelperLiteDownloadManager": {
     "open": "下载管理",
     "close": "关闭下载管理",
     "title": "下载管理",
     "subtitle": "管理从 TUFHelperLite 下载的关卡和本地存储。",
+    "delete": "删除",
+    "deleting": "正在删除……",
+    "deleteLevel": "删除 {{name}}",
+    "deleteTitle": "删除已下载的关卡",
+    "deleteWarning": "确定删除“{{name}}”的已下载文件吗？此操作无法撤销。你之后可以重新下载该关卡。",
+    "deleteFailed": "无法删除该关卡。",
+    "deleteErrors": {
+      "downloaded_level_in_use": "请先在 ADOFAI 中关闭该关卡再删除。",
+      "download_jobs_active": "请等待当前下载完成。",
+      "downloaded_level_batch_check_in_progress": "请等待当前库检查或更新完成。",
+      "storage_migration_in_progress": "请等待存储操作完成。",
+      "temp_download_mode_enabled": "请关闭临时下载模式以管理已保存的关卡。",
+      "download_path_invalid": "无法安全删除关卡文件夹。"
+    },
     "libraryTitle": "已下载关卡",
     "checkAll": "检查所有",
     "checkingAll": "已检查 {{processed}} 个，共 {{total}} 个",
@@ -275,6 +313,7 @@
     "currentFolder": "当前文件夹",
     "newFolder": "新文件夹",
     "chooseFolder": "选择文件夹",
+    "changeFolder": "更改……",
     "choosing": "选择中...",
     "startMigration": "移动下载",
     "cancel": "取消",

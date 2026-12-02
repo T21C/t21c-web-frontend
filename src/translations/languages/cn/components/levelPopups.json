@@ -31,8 +31,8 @@
         "previousBaseScore": "先前基础分",
         "rerateNumber": "重评评级",
         "rerateReason": "重评原因",
-        "curationRerateNumber": "Curation number",
-        "curationRerateReason": "Curation reason",
+        "curationRerateNumber": "精选重评编号",
+        "curationRerateReason": "精选重评原因",
         "selectSong": "点击选择歌曲",
         "suffix": "可选后缀（例如，\"Nerfed\"）"
       },
@@ -41,7 +41,7 @@
       },
       "checkboxes": {
         "toRate": "标记为待评级",
-        "toCuration": "To Curation"
+        "toCuration": "转入精选"
       },
       "buttons": {
         "save": {
@@ -64,6 +64,7 @@
         },
         "manageTags": "管理标签",
         "manageCurations": "管理精选",
+        "manageCurationsDisabled": "此关卡没有可管理的精选评级",
         "bulk": "批量"
       }
     },
@@ -177,15 +178,15 @@
     }
   },
   "curationDisplay": {
-    "openButton": "Curations",
-    "openButtonTitle": "Choose which curations show on this level",
-    "title": "Curation display",
-    "close": "Close",
-    "empty": "No curations assigned",
-    "blockLabel": "Block from curation page",
-    "toastSaved": "Curation display saved",
-    "toastError": "Failed to save curation display",
-    "blockedTooltip": "Curation blocked by creator"
+    "openButton": "精选",
+    "openButtonTitle": "选择要在此关卡上显示哪些精选",
+    "title": "精选显示",
+    "close": "关闭",
+    "empty": "尚无精选",
+    "blockLabel": "从精选页面屏蔽",
+    "toastSaved": "精选显示已保存",
+    "toastError": "保存精选显示失败",
+    "blockedTooltip": "精选已被关卡作者屏蔽"
   },
   "payloadSwap": {
     "openButton": "信息互换",

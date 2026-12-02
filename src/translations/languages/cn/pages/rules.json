@@ -1,0 +1,27 @@
+{
+  "loading": "正在加载规则……",
+  "groupNav": "条件分组",
+  "loadError": "无法加载规则。",
+  "censorLink": "Censored 判定条件",
+  "censorTitle": "Censored 判定条件",
+  "censorIntro": "这些是评级管理员在将谱面设为 Censored 时使用的判定条件。与具体谱面相关的限制保留在每个条件的正文中。",
+  "censorMetaTitle": "Censored 判定条件",
+  "censorMetaDescription": "TUF 谱面被评为 Censored 时使用的判定条件。",
+  "censorOnLevel": "Censored 原因",
+  "warningPoints_one": "+{{count}} 个警告",
+  "warningPoints_other": "+{{count}} 个警告",
+  "permanent": "永久封禁",
+  "declineOnly": "仅拒绝通关记录",
+  "policy": {
+    "title": "警告如何累计",
+    "cap": "最多累计 {{count}} 个警告后封禁。每个警告在 {{grace}} 后开始生效，然后持续 {{months}} 个月。",
+    "ladder": "封禁时长：{{steps}}。",
+    "permanent": "永久",
+    "months_one": "{{count}} 个月",
+    "months_other": "{{count}} 个月",
+    "days_one": "{{count}} 天",
+    "days_other": "{{count}} 天",
+    "hours_one": "{{count}} 小时",
+    "hours_other": "{{count}} 小时"
+  }
+}
