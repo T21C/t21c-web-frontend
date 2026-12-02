@@ -8,13 +8,24 @@ import api from '@/utils/api';
 import { MetaTags } from '@/components/common/display';
 import { buildStaticPageMeta } from '@/utils/meta';
 import { normalizeSongSearchQuery } from '@/utils/normalizeEntitySearchQuery';
-import { SearchField } from '@/components/common/SearchField';
+import { AdvancedSearchBar } from '@/components/common/AdvancedSearch';
+import { Collapsible, CollapsibleContent } from '@/components/common/Collapsible';
+import { Tooltip } from '@/components/common/display/Tooltip';
+import { FilterIcon, ResetIcon, SortAscIcon, SortDescIcon, SortIcon } from '@/components/common/icons';
 import { CustomSelect } from '@/components/common/selectors';
+import { formatDuration } from '@/utils/levelHelpers';
 import { useSongContext } from '@/contexts/SongContext';
 import { getVerificationClass } from '@/utils/Utility';
 import { songVerificationSelectOptions, tufVerifiedFilterSelectOptions } from '@/utils/verificationStates';
 import './songListPage.css';
+import '@/pages/common/sort.css';
 import '@/pages/common/search-section.css';
+
+function splitSongSort(sortBy) {
+  const match = /^(NAME|ID|DURATION)_(ASC|DESC)$/.exec(sortBy || '');
+  if (!match) return { field: 'NAME', order: 'ASC' };
+  return { field: match[1], order: match[2] };
+}
 
 const SongListPage = () => {
   const { t } = useTranslation(['pages', 'common']);
@@ -46,6 +57,8 @@ const SongListPage = () => {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [totalSongs, setTotalSongs] = useState(null);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [sortOpen, setSortOpen] = useState(false);
   
   // Cancel token ref for race condition prevention
   const abortControllerRef = useRef(null);
@@ -148,15 +161,22 @@ const SongListPage = () => {
     setTufVerified(option?.value === true ? true : null);
   };
   
-  const handleSortChange = (option) => {
-    setSortBy(option?.value || 'NAME_ASC');
+  const { field: sortField, order: sortOrder } = splitSongSort(sortBy);
+  const setSongSort = (field, order) => {
+    setSortBy(`${field}_${order}`);
   };
-  
-  const sortOptions = [
-    { value: 'NAME_ASC', label: t('songList.sort.nameAsc') },
-    { value: 'NAME_DESC', label: t('songList.sort.nameDesc') },
-    { value: 'ID_ASC', label: t('songList.sort.idAsc') },
-    { value: 'ID_DESC', label: t('songList.sort.idDesc') }
+
+  const resetAll = () => {
+    setSearchQuery('');
+    setSortBy('NAME_ASC');
+    setVerificationState(null);
+    setTufVerified(null);
+  };
+
+  const sortFieldOptions = [
+    { value: 'NAME', label: t('songList.settings.sort.name') },
+    { value: 'ID', label: t('songList.settings.sort.id') },
+    { value: 'DURATION', label: t('songList.settings.sort.duration') },
   ];
 
   const verificationStateOptions = songVerificationSelectOptions(t, [
@@ -171,47 +191,129 @@ const SongListPage = () => {
       <div className="song-list-container page-content">
         <h1>{t('songList.title')}</h1>
 
-        <div className="song-list-controls">
-          <div className="search-container">
-            <SearchField
-              type="text"
-              autoComplete='off'
-              className="search-input"
-              placeholder={t('songList.search.placeholder')}
-              value={searchQuery}
-              onChange={handleSearchChange}
+        <div className="search-section">
+          <AdvancedSearchBar
+            profile="song"
+            value={searchQuery}
+            onChange={handleSearchChange}
+            placeholder={t('songList.search.placeholder')}
+            helpLabel={t('songList.buttons.searchHelp')}
+            tooltipId="song-search"
+          />
+
+          <div className="buttons-row">
+            <FilterIcon
+              color="#ffffff"
+              onClick={() => setFilterOpen((open) => !open)}
+              data-tooltip-id="song-filter"
+              className={`action-button ${filterOpen || verificationState || tufVerified ? 'active' : ''}`}
+            />
+            <SortIcon
+              color="#ffffff"
+              onClick={() => setSortOpen((open) => !open)}
+              data-tooltip-id="song-sort"
+              className={`action-button ${sortOpen ? 'active' : ''}`}
+            />
+            <ResetIcon
+              color="#ffffff"
+              onClick={resetAll}
+              data-tooltip-id="song-reset"
+              className="action-button"
             />
           </div>
 
-          <div className="filter-container">
-            <CustomSelect
-              options={verificationStateOptions}
-              value={verificationStateOptions.find(opt => opt.value === verificationState) || verificationStateOptions[0]}
-              onChange={handleVerificationChange}
-              label={t('songList.filter.verificationState')}
-              width="12rem"
-            />
-          </div>
+          <Tooltip id="song-search" place="bottom" noArrow>
+            {t('songList.toolTip.search')}
+          </Tooltip>
+          <Tooltip id="song-filter" place="bottom" noArrow>
+            {t('songList.toolTip.filter')}
+          </Tooltip>
+          <Tooltip id="song-sort" place="bottom" noArrow>
+            {t('songList.toolTip.sort')}
+          </Tooltip>
+          <Tooltip id="song-reset" place="bottom" noArrow>
+            {t('songList.toolTip.reset')}
+          </Tooltip>
+        </div>
 
-          <div className="filter-container">
-            <CustomSelect
-              options={tufVerifiedFilterOptions}
-              value={tufVerifiedFilterOptions.find(opt => opt.value === tufVerified) || tufVerifiedFilterOptions[0]}
-              onChange={handleTufVerifiedChange}
-              label={t('songList.filter.tufVerified')}
-              width="12rem"
-            />
-          </div>
+        <div className="input-setting">
+          <Collapsible
+            open={filterOpen}
+            onOpenChange={setFilterOpen}
+            revealOverflow
+            duration="0.5s"
+            easing="cubic-bezier(0.4, 0, 0.2, 1)"
+          >
+            <CollapsibleContent>
+              <div className="filter settings-class">
+                <h2 className="setting-title">{t('songList.settings.filter.title')}</h2>
+                <div className="filter-section">
+                  <div className="filter-row">
+                    <CustomSelect
+                      options={verificationStateOptions}
+                      value={verificationStateOptions.find(opt => opt.value === verificationState) || verificationStateOptions[0]}
+                      onChange={handleVerificationChange}
+                      label={t('songList.filter.verificationState')}
+                      width="12rem"
+                    />
+                    <CustomSelect
+                      options={tufVerifiedFilterOptions}
+                      value={tufVerifiedFilterOptions.find(opt => opt.value === tufVerified) || tufVerifiedFilterOptions[0]}
+                      onChange={handleTufVerifiedChange}
+                      label={t('songList.filter.tufVerified')}
+                      width="12rem"
+                    />
+                  </div>
+                </div>
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
 
-          <div className="sort-container">
-            <CustomSelect
-              options={sortOptions}
-              value={sortOptions.find(opt => opt.value === sortBy) || sortOptions[0]}
-              onChange={handleSortChange}
-              label={t('songList.sort.label')}
-              width="12rem"
-            />
-          </div>
+          <Collapsible
+            open={sortOpen}
+            onOpenChange={setSortOpen}
+            revealOverflow
+            duration="0.5s"
+            easing="cubic-bezier(0.4, 0, 0.2, 1)"
+          >
+            <CollapsibleContent>
+              <div className="sort sort-class">
+                <h2 className="setting-title">{t('songList.settings.sort.title')}</h2>
+                <div className="sort-option">
+                  <CustomSelect
+                    value={sortFieldOptions.find(option => option.value === sortField) || sortFieldOptions[0]}
+                    onChange={(option) => setSongSort(option?.value || 'NAME', sortOrder)}
+                    options={sortFieldOptions}
+                    label={t('songList.settings.sort.header')}
+                    width="12rem"
+                  />
+                  <div className="order">
+                    <p>{t('songList.settings.sort.order')}</p>
+                    <Tooltip id="song-asc" place="bottom" noArrow>
+                      {t('songList.toolTip.orderAsc')}
+                    </Tooltip>
+                    <Tooltip id="song-desc" place="bottom" noArrow>
+                      {t('songList.toolTip.orderDesc')}
+                    </Tooltip>
+                    <div className="wrapper">
+                      <SortAscIcon
+                        className="svg-fill"
+                        data-tooltip-id="song-asc"
+                        style={{ backgroundColor: sortOrder === 'ASC' ? 'rgba(255, 255, 255, 0.7)' : '' }}
+                        onClick={() => setSongSort(sortField, 'ASC')}
+                      />
+                      <SortDescIcon
+                        className="svg-fill"
+                        data-tooltip-id="song-desc"
+                        style={{ backgroundColor: sortOrder === 'DESC' ? 'rgba(255, 255, 255, 0.7)' : '' }}
+                        onClick={() => setSongSort(sortField, 'DESC')}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
         </div>
 
         {totalSongs != null && (
@@ -247,7 +349,19 @@ const SongListPage = () => {
                 to={`/songs/${song.id}`}
               >
                 <div className="song-card-content">
-                  <h3 className="song-card-name">{song.name}</h3>
+                  <h3 className="song-card-name">
+                    <span className="song-card-name-text">{song.name}</span>
+                    {song.durationMs > 0 && (
+                      <span
+                        className="song-card-duration"
+                        aria-label={t('songList.duration.aria', {
+                          duration: formatDuration(song.durationMs),
+                        })}
+                      >
+                        {formatDuration(song.durationMs)}
+                      </span>
+                    )}
+                  </h3>
                   {song.aliases && song.aliases.length > 0 && (
                     <div className="song-card-aliases">
                       {song.aliases.slice(0, 2).map((alias) => (

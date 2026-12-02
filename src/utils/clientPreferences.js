@@ -11,6 +11,8 @@ export const CLIENT_PREF_KEYS = {
   INBOX_PUSH_NUDGE_DISMISSED: 'inbox.pushNudge.dismissed',
   SUBMISSIONS_CDN_TOS_AGREED: 'submissions.cdnTos.agreed',
   SUBMISSIONS_PASS_RULES_READ: 'submissions.passRules.read',
+  SUBMISSIONS_PASS_RULES_ERA: 'submissions.passRules.era',
+  SUBMISSIONS_PASS_RULES_CHECKED: 'submissions.passRules.checked',
   APP_LANGUAGE: 'appLanguage',
   APP_FONT: 'appFont',
   NAV_DROPDOWN_CLICK_MODE: 'navigation.dropdownClickMode',
@@ -38,6 +40,12 @@ export const STICKY_TRUE_KEYS = new Set([
   CLIENT_PREF_KEYS.SUBMISSIONS_CDN_TOS_AGREED,
   CLIENT_PREF_KEYS.SUBMISSIONS_PASS_RULES_READ,
 ]);
+
+/**
+ * Era a pass submitter must acknowledge. Static until admins assign the current era.
+ * Change this string to require another read-through.
+ */
+export const PASS_RULES_ERA = 'pass-1';
 
 export const CLIENT_PREFERENCES_CHANGE_EVENT = 'tuf:client-preferences-change';
 
@@ -209,7 +217,10 @@ function mergePrefs(existing, patch) {
       if (value === true) next[key] = true;
       continue;
     }
-    if (key === CLIENT_PREF_KEYS.APP_LANGUAGE && value == null) {
+    if (
+      (key === CLIENT_PREF_KEYS.APP_LANGUAGE || key === CLIENT_PREF_KEYS.SUBMISSIONS_PASS_RULES_ERA)
+      && value == null
+    ) {
       delete next[key];
       continue;
     }

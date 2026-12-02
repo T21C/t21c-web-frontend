@@ -21,6 +21,7 @@ import DiscordThreadPingPopup from '@/components/discord/DiscordThreadPingPopup'
 import { LevelSelectionPopup } from '@/components/popups/Levels';
 import api from '@/utils/api';
 import { routes } from '@/api/routes';
+import './levelRequests.css';
 
 const DiffMark = ({ icon, name }) => {
   const src = icon ? selectIconSize(icon, ICON_SIZE.SMALL) : null;

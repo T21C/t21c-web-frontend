@@ -35,7 +35,7 @@ import { FeelingExplanationPopup } from './FeelingExplanationPopup';
 import { CalculatorIcon } from '@/components/common/icons';
 import { isGqOrUqDifficulty } from '@/utils/ratingRequestBand';
 import CommunityTagVotePopup from '@/pages/common/Level/LevelDetailPage/CommunityTagVotePopup';
-import { CLIENT_PREF_KEYS } from '@/utils/clientPreferences';
+import { CLIENT_PREF_KEYS, PASS_RULES_ERA } from '@/utils/clientPreferences';
 import { useClientPreference } from '@/hooks/useClientPreference';
 import { collectDomFieldPatch } from '@/hooks/useDomFieldSync';
 import { normalizeLevelSearchQuery } from '@/utils/normalizeEntitySearchQuery';
@@ -71,10 +71,16 @@ const PassSubmissionPage = () => {
   const [formStateKey, setFormStateKey] = useState(0);
   const [submission, setSubmission] = useState(false);
   const [searchInput, setSearchInput] = useState(() => location.state?.searchInput || '');
-  const [hasReadPassRules, setHasReadRules] = useClientPreference(
-    CLIENT_PREF_KEYS.SUBMISSIONS_PASS_RULES_READ,
+  const [acknowledgedPassRulesEra, setAcknowledgedPassRulesEra] = useClientPreference(
+    CLIENT_PREF_KEYS.SUBMISSIONS_PASS_RULES_ERA,
+    null,
+  );
+  const [rulesChecked, setRulesChecked] = useClientPreference(
+    CLIENT_PREF_KEYS.SUBMISSIONS_PASS_RULES_CHECKED,
     false,
   );
+  const hasReadPassRules = acknowledgedPassRulesEra === PASS_RULES_ERA;
+  const rulesAccepted = hasReadPassRules && rulesChecked === true;
   const [showRulesPopup, setShowRulesPopup] = useState(false);
   const [showTilecountMismatchModal, setShowTilecountMismatchModal] = useState(false);
   const [tilecountMismatchKind, setTilecountMismatchKind] = useState('generic');
@@ -85,9 +91,9 @@ const PassSubmissionPage = () => {
   const extraValidation = useCallback(
     ({ form: nextForm }) => ({
       playerId: Boolean(nextForm.playerId),
-      rulesAccepted: hasReadPassRules,
+      rulesAccepted,
     }),
-    [hasReadPassRules],
+    [rulesAccepted],
   );
 
   const {
@@ -398,8 +404,14 @@ const PassSubmissionPage = () => {
                 <input
                   type="checkbox"
                   id="rules-checkbox"
-                  checked={hasReadPassRules}
-                  onChange={(e) => setHasReadRules(e.target.checked)}
+                  checked={rulesAccepted}
+                  onChange={() => {
+                    if (!hasReadPassRules) {
+                      setShowRulesPopup(true);
+                      return;
+                    }
+                    setRulesChecked(!rulesChecked);
+                  }}
                   style={{
                     outline: submitAttempt && !isFormValid.rulesAccepted ? '2px solid red' : 'none',
                   }}
@@ -409,7 +421,11 @@ const PassSubmissionPage = () => {
                   <button
                     type="button"
                     className="rules-link"
-                    onClick={() => setShowRulesPopup(true)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setShowRulesPopup(true);
+                    }}
                   >
                     {t('passSubmission.rules.rulesLink')}
                   </button>
@@ -441,7 +457,17 @@ const PassSubmissionPage = () => {
         />
       ) : null}
 
-      {showRulesPopup && <RulePopup setShowRulesPopup={setShowRulesPopup} />}
+      {showRulesPopup && (
+        <RulePopup
+          setShowRulesPopup={setShowRulesPopup}
+          requireConfirm={!hasReadPassRules}
+          onConfirm={() => {
+            setAcknowledgedPassRulesEra(PASS_RULES_ERA);
+            setRulesChecked(true);
+            setShowRulesPopup(false);
+          }}
+        />
+      )}
 
       {showTagWarningsModal && tagWarnings.length > 0 && (
         <PopupShell

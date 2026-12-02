@@ -18,8 +18,6 @@ import { hasFlag, permissionFlags } from "@/utils/UserPermissions";
 import { formatDate } from "@/utils/Utility";
 import i18next from "i18next";
 
-const MAX_FILE_SIZE = 500 * 1024 * 1024; // 500MB in bytes
-
 const UploadZone = ({ onUploadComplete, storedPassword, isLoadingBackups }) => {
   const { t } = useTranslation(['pages', 'common']);
   const [isDragOver, setIsDragOver] = useState(false);
@@ -27,18 +25,6 @@ const UploadZone = ({ onUploadComplete, storedPassword, isLoadingBackups }) => {
   const [uploadError, setUploadError] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const [selectedFileName, setSelectedFileName] = useState(null);
-
-  const validateFile = (file) => {
-    if (!file) return false;
-    if (file.size > MAX_FILE_SIZE) {
-      setUploadError(t('backup.upload.errors.fileTooBig', { 
-        size: formatFileSize(MAX_FILE_SIZE) 
-      }));
-      return false;
-    }
-    setUploadError('');
-    return true;
-  };
 
   const handleUpload = async (file) => {
     if (!file) return;
@@ -117,14 +103,14 @@ const UploadZone = ({ onUploadComplete, storedPassword, isLoadingBackups }) => {
     setIsDragOver(false);
     
     const file = e.dataTransfer?.files?.[0];
-    if (file && validateFile(file)) {
+    if (file) {
       handleUpload(file);
     }
   };
 
   const handleFileSelect = (e) => {
     const file = e.target.files?.[0];
-    if (file && validateFile(file)) {
+    if (file) {
       handleUpload(file);
     }
     // Reset input so selecting the same file works again

@@ -50,6 +50,7 @@ import { LevelMentionField } from '@/components/misc';
 import LevelRequestCurationTypes, { LevelRequestCurationDiff } from './LevelRequestCurationTypes';
 import LevelRequestInfoFields from './LevelRequestInfoFields';
 import LevelRequestTags, { LevelRequestTagDiff } from './LevelRequestTags';
+import './levelRequests.css';
 
 function findSelectOption(options, value) {
   for (const item of options || []) {

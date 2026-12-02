@@ -58,6 +58,19 @@
   flex: 1;
 }
 
+.pass-rules-popup .rules-popup-footer {
+  display: flex;
+  padding: 1rem 1.5rem 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.pass-rules-popup .rules-popup-confirm {
+  width: 100%;
+  white-space: normal;
+  line-height: 1.35;
+}
+
 .pass-rules-popup .rules-popup-content::-webkit-scrollbar {
   width: 8px;
 }

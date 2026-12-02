@@ -2,62 +2,33 @@
 
 .song-list-container h1 {
   font-size: 2.5rem;
-  margin-bottom: 2rem;
+  margin-bottom: 1.25rem;
   color: var(--color-white);
 }
 
-.song-list-container .song-list-controls {
+.song-list-container .search-section {
+  position: relative;
+  z-index: 3;
+}
+
+.song-list-container .settings-class,
+.song-list-container .sort-class {
+  padding: 1rem 2rem;
+  position: relative;
+  margin-bottom: 1rem;
+}
+
+.song-list-container .filter-section {
   display: flex;
+  flex-direction: column;
   gap: 1rem;
-  margin-bottom: 2rem;
-  flex-wrap: wrap;
-  align-items: center;
 }
 
-.song-list-container .search-container {
-  flex: 1;
-  min-width: 200px;
-}
-
-.song-list-container .search-input {
-  width: 100%;
-  padding: 0.75rem 1rem;
-  background-color: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 4px;
-  color: var(--color-white);
-  font-size: 1rem;
-}
-
-.song-list-container .search-input:focus {
-  outline: none;
-  border-color: rgba(255, 255, 255, 0.4);
-}
-
-.song-list-container .sort-container {
+.song-list-container .filter-row {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.song-list-container .sort-container label {
-  color: var(--color-white);
-  font-size: 0.9rem;
-}
-
-.song-list-container .sort-select {
-  padding: 0.75rem 1rem;
-  background-color: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 4px;
-  color: var(--color-white);
-  font-size: 1rem;
-  cursor: pointer;
-}
-
-.song-list-container .sort-select:focus {
-  outline: none;
-  border-color: rgba(255, 255, 255, 0.4);
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
 }
 
 /* Grid layout (rows of cards) is owned by VirtualList. */
@@ -99,9 +70,26 @@
 
 .song-list-container .song-card-name {
   margin: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
   font-size: 1.25rem;
   font-weight: 600;
   color: var(--color-white);
+}
+
+.song-list-container .song-card-name-text {
+  min-width: 0;
+}
+
+.song-list-container .song-card-duration {
+  flex: none;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 
 .song-list-container .song-card-aliases {

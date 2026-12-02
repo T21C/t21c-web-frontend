@@ -155,7 +155,7 @@ const CreatorChartsSection = ({
 
       {/*
         Embed the full LevelPage rather than re-implementing search/sort/filter.
-        LevelContextProvider (parent) uses a unique storage prefix per creator.
+        LevelContextProvider (parent) keeps this creator's search state for a week.
         The byCreatorId hidden filter scopes results without exposing it in the UI.
       */}
       <Collapsible
