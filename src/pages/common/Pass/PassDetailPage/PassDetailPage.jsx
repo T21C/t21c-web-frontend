@@ -525,7 +525,7 @@ const PassDetailPage = () => {
                 </div>
               </div>
               <HeaderReportButton
-              style={{ position: 'absolute', bottom: '0.5rem', right: '0.5rem' }}
+              style={{ position: 'absolute', bottom: '0.5rem', left: '0.5rem' }}
               levelId={pass.level?.id}
               level={pass.level}
               passId={pass.id}

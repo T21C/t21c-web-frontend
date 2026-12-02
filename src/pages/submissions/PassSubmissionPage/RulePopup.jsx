@@ -1,4 +1,5 @@
 // tuf-search: #RulePopup #rulePopup #submissions #passSubmission
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PopupShell } from '@/components/common/PopupShell';
 import { CloseButton } from '@/components/common/buttons';
@@ -9,8 +10,20 @@ import normalIcon from '@/assets/icons/Normal.png';
 import lenientIcon from '@/assets/icons/Lenient.png';
 import './RulePopup.css';
 
-const RulePopup = ({ setShowRulesPopup }) => {
+const CONFIRM_DELAY_SECONDS = 30;
+
+const RulePopup = ({ setShowRulesPopup, requireConfirm = false, onConfirm }) => {
   const { t } = useTranslation(['components', 'common']);
+  const [secondsLeft, setSecondsLeft] = useState(requireConfirm ? CONFIRM_DELAY_SECONDS : 0);
+
+  useEffect(() => {
+    if (!requireConfirm || secondsLeft <= 0) return undefined;
+    const timeoutId = setTimeout(() => setSecondsLeft((current) => current - 1), 1000);
+    return () => clearTimeout(timeoutId);
+  }, [requireConfirm, secondsLeft]);
+
+  const confirmBlocked = requireConfirm && secondsLeft > 0;
+
   return (
     <PopupShell
       onClose={() => setShowRulesPopup(false)}
@@ -55,6 +68,20 @@ const RulePopup = ({ setShowRulesPopup }) => {
         </div>
         <RuleCatalogView scope="pass" />
       </div>
+      {requireConfirm && (
+        <div className="rules-popup-footer">
+          <button
+            type="button"
+            className="rules-popup-confirm btn-fill-primary"
+            disabled={confirmBlocked}
+            onClick={onConfirm}
+          >
+            {confirmBlocked
+              ? t('passSubmissionRules.confirmWait', { count: secondsLeft })
+              : t('passSubmissionRules.confirm')}
+          </button>
+        </div>
+      )}
     </PopupShell>
   );
 };

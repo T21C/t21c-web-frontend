@@ -8,6 +8,7 @@ import { CloseButton } from '@/components/common/buttons';
 import { useUnsavedClose } from '@/hooks/useUnsavedClose';
 import { LargeTextarea } from '@/components/common/LargeTextarea';
 import { requestErrorMessage } from './levelRequestShared';
+import './levelRequests.css';
 
 const LevelRequestStatusPopup = ({ request, onClose, onSaved }) => {
   const { t } = useTranslation('pages');

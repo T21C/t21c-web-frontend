@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import { hasFlag, permissionFlags } from '@/utils/UserPermissions';
 import { getVerificationClass, isImageUrl } from '@/utils/Utility';
+import { formatDuration } from '@/utils/levelHelpers';
 import api from '@/utils/api';
 import { MetaTags } from '@/components/common/display';
 import { buildSongMeta } from '@/utils/meta';
@@ -93,6 +94,16 @@ const SongDetailPage = () => {
               )}
             </div>
             <div className="song-verification">
+              {song.durationMs > 0 && (
+                <span
+                  className="song-header-duration"
+                  aria-label={t('songDetail.duration.aria', {
+                    duration: formatDuration(song.durationMs),
+                  })}
+                >
+                  {formatDuration(song.durationMs)}
+                </span>
+              )}
               <span className={getVerificationClass(song.verificationState)}>
                 {t(`verification.${song.verificationState}`, { ns: 'common' })}
               </span>

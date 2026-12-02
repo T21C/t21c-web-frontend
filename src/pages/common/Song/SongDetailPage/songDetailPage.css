@@ -39,6 +39,14 @@
   align-items: center;
 }
 
+.song-detail-page .song-header-duration {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.95rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
 .song-detail-page .song-content {
   display: flex;
   flex-direction: column;

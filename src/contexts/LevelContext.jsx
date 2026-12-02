@@ -4,6 +4,7 @@ import { createContext, useState, useEffect, useRef } from "react"
 import { useDifficultyContext } from "./DifficultyContext";
 import { migrateLegacyNamesToFacet } from "@/utils/facetQueryCodec";
 import { getDefaultQSliderRange } from "@/utils/getDefaultQSliderRange";
+import { createLevelSearchStorage } from "@/utils/levelSearchStorage";
 
 const BASE_STORAGE_KEYS = {
     LEGACY_DIFF: 'level_legacy_diff',
@@ -37,6 +38,7 @@ const BASE_STORAGE_KEYS = {
  * Build a prefixed copy of the storage key map. The prefix lets us mount
  * multiple isolated LevelContextProviders (e.g. one global + one per
  * creator profile) without their state colliding in storage.
+ * Prefixed snapshots expire after a week; the unprefixed /levels keys do not.
  */
 function buildStorageKeys(prefix) {
     if (!prefix) return BASE_STORAGE_KEYS;
@@ -148,12 +150,15 @@ const LevelContextProvider = (props) => {
     // Stable per-mount key map. The prefix is treated as an immutable identity
     // for the provider; if it changes the provider should be re-mounted (new key).
     const STORAGE_KEYS = useRef(buildStorageKeys(storagePrefix)).current;
-    // Prefixed providers are scoped to a single embed (e.g. one creator profile).
-    // Persisting their per-id state to storage would accumulate forever, so
-    // we route them through sessionStorage instead — settings live for the tab
-    // session and disappear when it closes. The unprefixed global provider keeps
-    // using storage so the main /levels page state still persists.
-    const storage = useRef(storagePrefix ? sessionStorage : localStorage).current;
+    // Created once per mount. The argument to useRef() would re-run the
+    // storage setup (and its expiry sweep) on every render, so keep the
+    // call behind a null check. Prefixed providers persist one blob per
+    // creator profile for a week; the global provider uses localStorage.
+    const storageRef = useRef(null);
+    if (storageRef.current == null) {
+        storageRef.current = createLevelSearchStorage(storagePrefix, Object.values(STORAGE_KEYS));
+    }
+    const storage = storageRef.current;
 
     const {
         noLegacyDifficulties: difficulties,
