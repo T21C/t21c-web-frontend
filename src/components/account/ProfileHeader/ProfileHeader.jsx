@@ -137,6 +137,7 @@ const ProfileHeader = ({
   creatorCurationPanelItems = null,
   playerDifficultyPanelDifficulties = null,
   playerDifficultyPanelClearsByDifficulty = null,
+  playerDifficultyPanelAchievementById = null,
   /** Shown only when `avatarSubject.user` has active TUFStellar; normalized to `1`|`2`|`3`. */
   stellarIconVariant = "1",
   /** Optional avatar frame from tournament placement rewards: `{ url, config }`. */
@@ -784,7 +785,7 @@ const ProfileHeader = ({
                   curationPanelGroups={curationPanelGroups}
                   playerDifficultyPanelDifficulties={playerDifficultyPanelDifficulties}
                   playerDifficultyPanelClearsByDifficulty={playerDifficultyPanelClearsByDifficulty}
-
+                  playerDifficultyPanelAchievementById={playerDifficultyPanelAchievementById}
                 />
               </div>
             </div>

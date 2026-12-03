@@ -40,7 +40,7 @@ import {
 import { useDifficultyContext } from "@/contexts/DifficultyContext";
 import { buildPlayerStatGroups } from "@/utils/profileStatGroups";
 import { normalizePassSearchQuery } from '@/utils/normalizeEntitySearchQuery';
-import { buildPlayerIconSlots, profileDifficultyClearCounts } from "@/utils/profileIconSlots";
+import { buildPlayerIconSlots, difficultyAchievementKindById, profileDifficultyClearCounts } from "@/utils/profileIconSlots";
 import { toDifficultyGraphData } from "@/utils/statFormatters";
 import {
   getEffectiveProfileBannerUrl,
@@ -139,6 +139,7 @@ const ProfilePage = () => {
     const [rankHistorySeries, setRankHistorySeries] = useState([]);
     const [rankHistoryLoading, setRankHistoryLoading] = useState(false);
     const [rankHistoryError, setRankHistoryError] = useState(null);
+    const [playerBadges, setPlayerBadges] = useState([]);
 
     const isOwnProfile = !playerId || Number(playerId) === user?.playerId;
     const canRevealHiddenPasses =
@@ -207,6 +208,29 @@ const ProfilePage = () => {
 
         fetchPlayer();
       }, [playerId, canRevealHiddenPasses, showHiddenPasses]);
+
+      useEffect(() => {
+        const id =
+          playerId != null && playerId !== ""
+            ? Number(playerId)
+            : NaN;
+        if (!Number.isFinite(id) || id <= 0) {
+          setPlayerBadges([]);
+          return undefined;
+        }
+        let cancelled = false;
+        api.get(routes.badgesV3.player(id))
+          .then((res) => {
+            if (cancelled) return;
+            setPlayerBadges(Array.isArray(res.data?.badges) ? res.data.badges : []);
+          })
+          .catch(() => {
+            if (!cancelled) setPlayerBadges([]);
+          });
+        return () => {
+          cancelled = true;
+        };
+      }, [playerId]);
 
       useEffect(() => {
         const id =
@@ -454,6 +478,11 @@ const ProfilePage = () => {
           difficultyDict || {},
         ),
         [clearsByDifficultyForHeader, difficultyDict, playerData?.funFacts?.worldsFirstByDifficulty],
+      );
+
+      const difficultyPanelAchievementById = useMemo(
+        () => difficultyAchievementKindById(playerBadges, difficulties),
+        [playerBadges, difficulties],
       );
 
       const iconSlots = useMemo(
@@ -745,6 +774,7 @@ const ProfilePage = () => {
                     aliasNames={playerAliasNames}
                     playerDifficultyPanelDifficulties={difficulties}
                     playerDifficultyPanelClearsByDifficulty={difficultyPanelClearsByDifficulty}
+                    playerDifficultyPanelAchievementById={difficultyPanelAchievementById}
                     avatarSubject={playerData}
                     avatarFrame={playerData?.equippedAvatarFrame?.frame ?? null}
                     stellarIconVariant={normalizeTufStellarIconVariant(playerData?.tufStellarIconVariant)}

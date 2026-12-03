@@ -38,6 +38,101 @@ function parseQDifficultyName(name) {
   return { letter, tier };
 }
 
+const ACHIEVEMENT_SLUG_REGEX = /^(wf|pp|wfpp)-([a-z0-9]+)$/;
+
+/** First word of a difficulty name, lowercased (`GQ1 (G5~G8)` → `gq1`). */
+function difficultyNameTokenLower(name) {
+  return String(name || "").trim().split(/[\s(]/, 1)[0].toLowerCase();
+}
+
+/**
+ * P/G/U band for a difficulty-grid frame.
+ * Censored and P0 use P; Impossible uses U. GQ/UQ follow the rated letter.
+ * Other names (Qq, Unranked) have no frame.
+ *
+ * @param {string | null | undefined} name
+ * @returns {"P" | "G" | "U" | null}
+ */
+export function difficultyFrameBand(name) {
+  const token = String(name || "").trim().split(/[\s(]/, 1)[0];
+  const lower = token.toLowerCase();
+  if (lower === "censored" || lower === "p0") return "P";
+  if (lower === "impossible") return "U";
+  const pgu = parsePguDifficultyName(token);
+  if (pgu) return pgu.letter;
+  const q = parseQDifficultyName(name);
+  if (q) return q.letter;
+  return null;
+}
+
+function mergeAchievementKind(current, next) {
+  if (next !== "wf" && next !== "pp" && next !== "wfpp") return current || null;
+  if (!current || current === next) return next;
+  return "wfpp";
+}
+
+/**
+ * Map difficulty id → `wf` | `pp` | `wfpp` from earned badge slugs.
+ * GQ/UQ only map to `pp`, and only when a PP (or WF+PP) badge is earned
+ * on that Q or on a rated G/U in the same four-rank bucket.
+ *
+ * @param {Array<{ slug?: string; earned?: boolean }> | null | undefined} badges
+ * @param {Array<{ id?: number | string; name?: string }> | Record<string, { id?: number | string; name?: string }> | null | undefined} difficulties
+ * @returns {Record<string, "wf" | "pp" | "wfpp">}
+ */
+export function difficultyAchievementKindById(badges, difficulties) {
+  /** @type {Record<string, "wf" | "pp" | "wfpp">} */
+  const kindByToken = {};
+  for (const badge of Array.isArray(badges) ? badges : []) {
+    if (!badge?.earned) continue;
+    const match = String(badge.slug || "").trim().toLowerCase().match(ACHIEVEMENT_SLUG_REGEX);
+    if (!match) continue;
+    const token = match[2];
+    kindByToken[token] = mergeAchievementKind(kindByToken[token], match[1]);
+  }
+
+  const list = Array.isArray(difficulties)
+    ? difficulties
+    : difficulties && typeof difficulties === "object"
+      ? Object.values(difficulties)
+      : [];
+
+  /** @type {Record<"G" | "U", Record<number, number | string>>} */
+  const qIdByTier = { G: {}, U: {} };
+  /** @type {Record<string, "wf" | "pp" | "wfpp">} */
+  const byId = {};
+  for (const d of list) {
+    if (!d || d.id == null) continue;
+    const qParsed = parseQDifficultyName(d.name);
+    if (qParsed && qIdByTier[qParsed.letter][qParsed.tier] == null) {
+      qIdByTier[qParsed.letter][qParsed.tier] = d.id;
+    }
+
+    let kind = kindByToken[difficultyNameTokenLower(d.name)];
+    if (!kind) continue;
+    // GQ/UQ cells only take the PP frame, never WF or combined.
+    if (qParsed) {
+      if (kind !== "pp" && kind !== "wfpp") continue;
+      kind = "pp";
+    }
+    byId[String(d.id)] = kind;
+  }
+
+  // A Q is rerated after the first clear, so a rated G/U world's-first PP
+  // (e.g. U11) belongs on that letter's Q tier cell (UQ2), not only on U11.
+  for (const d of list) {
+    if (!d || d.id == null) continue;
+    const parsed = parsePguDifficultyName(d.name);
+    if (!parsed || (parsed.letter !== "G" && parsed.letter !== "U")) continue;
+    if (kindByToken[difficultyNameTokenLower(d.name)] !== "wfpp") continue;
+    const tier = pguNumberToQTier(parsed.n);
+    const qId = tier == null ? null : qIdByTier[parsed.letter][tier];
+    if (qId == null) continue;
+    byId[String(qId)] = "pp";
+  }
+  return byId;
+}
+
 function emptyQTierState() {
   return { tier: -1, wfCount: 0, maxNInTier: 0, diffId: null };
 }
