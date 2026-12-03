@@ -12,13 +12,14 @@ import { formatAccuracyRatio } from '@/utils/statFormatters';
 import { formatCreatorDisplay, ICON_SIZE, selectIconSize } from '@/utils/Utility';
 import { hasFlag, permissionFlags } from '@/utils/UserPermissions';
 import { LargeTextarea } from '@/components/common/LargeTextarea';
-import { PIPELINE_ACTIONS, actionButtonClass, canManageRequestType, curationRequestDiff, isReportRequestType, requestErrorMessage, songRequestLabel, storedRequestIssue, tagRequestDiff, tagRequestTargetIds, userCanOpenAdminLevelEditor, userOwnsPendingRequest } from './levelRequestShared';
+import { PIPELINE_ACTIONS, actionButtonClass, canManageRequestType, curationRequestDiff, isReportRequestType, reportEvidenceUrls, requestErrorMessage, songRequestLabel, storedRequestIssue, tagRequestDiff, tagRequestTargetIds, userCanOpenAdminLevelEditor, userOwnsPendingRequest } from './levelRequestShared';
 import LevelRequestCurationTypes, { LevelRequestCurationDiff } from './LevelRequestCurationTypes';
 import LevelRequestScoreTargets from './LevelRequestScoreTargets';
 import { LevelRequestCreditDiff } from './LevelRequestInfoFields';
 import { LevelRequestTagDiff } from './LevelRequestTags';
 import DiscordThreadPingPopup from '@/components/discord/DiscordThreadPingPopup';
 import { LevelSelectionPopup } from '@/components/popups/Levels';
+import { GalleryInspectPopup } from '@/components/popups/Evidence';
 import api from '@/utils/api';
 import { routes } from '@/api/routes';
 import './levelRequests.css';
@@ -103,7 +104,10 @@ const LevelRequestDetail = ({
   const [rejectNote, setRejectNote] = useState(request.publicNote || '');
   const isReport = isReportRequestType(request.type);
   const [threadPrompt, setThreadPrompt] = useState(null);
+  const [evidenceGalleryIndex, setEvidenceGalleryIndex] = useState(null);
   const payload = request.payload || {};
+  const evidenceUrls = isReport ? reportEvidenceUrls(payload) : [];
+  const evidenceGallery = evidenceUrls.map((link) => ({ id: link, link }));
   const downloadAttached = payload.kind === 'download' && Boolean(payload.fileId);
   const downloadNeedsChart = downloadAttached && payload.requiresLevelSelection === true && !payload.targetLevel;
   const payloadIssue = (request.status === 'pending' || request.status === 'accepted')
@@ -350,6 +354,24 @@ const LevelRequestDetail = ({
               </Link>
             </div>
           )}
+          {evidenceUrls.length > 0 && (
+            <>
+              <strong>{t('levelRequests.detail.evidence')}</strong>
+              <div className="level-requests__evidence-list">
+                {evidenceUrls.map((url, index) => (
+                  <button
+                    key={url}
+                    type="button"
+                    className="level-requests__evidence-item"
+                    onClick={() => setEvidenceGalleryIndex(index)}
+                    aria-label={t('levelRequests.detail.evidence')}
+                  >
+                    <img src={url} alt="" />
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </section>
       )}
       {payloadIssue && (
@@ -541,6 +563,14 @@ const LevelRequestDetail = ({
             setThreadPrompt(null);
             onAction?.(action, {ping});
           }}
+        />
+      )}
+      {evidenceGalleryIndex != null && evidenceGallery.length > 0 && (
+        <GalleryInspectPopup
+          evidence={evidenceGallery}
+          initialIndex={evidenceGalleryIndex}
+          onClose={() => setEvidenceGalleryIndex(null)}
+          showTitleHeader
         />
       )}
       {choosingChart && Array.isArray(payload.levelFiles) && (
