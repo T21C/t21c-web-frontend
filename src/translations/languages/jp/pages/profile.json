@@ -189,6 +189,8 @@
     "expandAria": "すべての統計を表示",
     "collapseAria": "詳細な統計を隠す",
     "difficultyHeaderGridCellTooltip": "{{name}} · クリア数：{{count}}",
+    "difficultyFrameCreditPp": "{{count}} PP",
+    "difficultyFrameCreditWf": "{{count}} WF",
     "clearsByTypeTooltip": "{{count}}個のユニークなレベルをクリア",
     "clearsByTypeTooltipWithReclears": "{{unique}}個のユニークなレベルをクリア（クリア合計：{{total}}回）",
     "groups": {

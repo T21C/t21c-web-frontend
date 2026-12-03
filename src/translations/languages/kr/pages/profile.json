@@ -190,6 +190,8 @@
     "expandAria": "Show all statistics",
     "collapseAria": "Hide detailed statistics",
     "difficultyHeaderGridCellTooltip": "{{name}} · {{count}}회 클리어",
+    "difficultyFrameCreditPp": "{{count}} PP",
+    "difficultyFrameCreditWf": "{{count}} WF",
     "clearsByTypeTooltip": "클리어한 고유 레벨 {{count}}개",
     "clearsByTypeTooltipWithReclears": "고유 레벨 {{unique}}개 클리어 (총 {{total}}회)",
     "groups": {

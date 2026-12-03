@@ -181,12 +181,12 @@ function quantumSortRank(token) {
   return 2;
 }
 
-/** P, G, U, Q (GQ then UQ), Spec. Hidden: Unranked, Impossible, Qq, LEGACY. */
+/** P, G, U, Q (GQ then UQ), Spec. Hidden: Unranked, LEGACY. */
 function difficultyGridSection(d) {
   if (!d || d.type === "LEGACY") return null;
   const token = difficultyNameToken(d.name);
-  if (token === "UNRANKED" || token === "IMPOSSIBLE" || token === "QQ") return null;
-  if (token === "P0" || token === "CENSORED") return "Spec";
+  if (token === "UNRANKED") return null;
+  if (token === "P0" || token === "CENSORED" || token === "IMPOSSIBLE" || token === "QQ") return "Spec";
   if (token.startsWith("GQ") || token.startsWith("UQ")) return "Q";
   if (d.type === "PGU" && token.startsWith("G")) return "G";
   if (d.type === "PGU" && token.startsWith("U")) return "U";
@@ -254,17 +254,28 @@ export default function ProfileHeaderIconPanelPortal({
               0,
           ) || 0;
         const lit = clears > 0;
-        const kind =
+        const achievement =
           playerDifficultyPanelAchievementById?.[String(id)] ??
           playerDifficultyPanelAchievementById?.[id] ??
           null;
+        const kind = achievement?.kind ?? null;
         const band = kind ? difficultyFrameBand(name) : null;
         const frameKey = band && kind ? `${band.toLowerCase()}-${kind}` : null;
         const frame = frameKey ? DIFFICULTY_FRAME_SRC[frameKey] : null;
-        const tooltipContent = t("profile.funFacts.difficultyHeaderGridCellTooltip", {
+        const clearLine = t("profile.funFacts.difficultyHeaderGridCellTooltip", {
           name,
           count: clears,
         });
+        const frameParts = [];
+        if (frame && achievement?.pp > 0) {
+          frameParts.push(t("profile.funFacts.difficultyFrameCreditPp", { count: achievement.pp }));
+        }
+        if (frame && achievement?.wf > 0) {
+          frameParts.push(t("profile.funFacts.difficultyFrameCreditWf", { count: achievement.wf }));
+        }
+        const tooltipContent = frameParts.length
+          ? `${clearLine}\n${frameParts.join(" | ")}`
+          : clearLine;
         return (
           <div
             key={id ?? name}

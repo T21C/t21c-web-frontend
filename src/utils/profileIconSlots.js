@@ -47,8 +47,9 @@ function difficultyNameTokenLower(name) {
 
 /**
  * P/G/U band for a difficulty-grid frame.
- * Censored and P0 use P; Impossible uses U. GQ/UQ follow the rated letter.
- * Other names (Qq, Unranked) have no frame.
+ * Censored and P0 use P. Impossible and Qq use U: both are rerated off the
+ * chart on clear, and Qq's only achievement badge is a pure perfect.
+ * GQ/UQ follow the rated letter. Unranked has no frame.
  *
  * @param {string | null | undefined} name
  * @returns {"P" | "G" | "U" | null}
@@ -57,7 +58,7 @@ export function difficultyFrameBand(name) {
   const token = String(name || "").trim().split(/[\s(]/, 1)[0];
   const lower = token.toLowerCase();
   if (lower === "censored" || lower === "p0") return "P";
-  if (lower === "impossible") return "U";
+  if (lower === "impossible" || lower === "qq") return "U";
   const pgu = parsePguDifficultyName(token);
   if (pgu) return pgu.letter;
   const q = parseQDifficultyName(name);
@@ -71,24 +72,47 @@ function mergeAchievementKind(current, next) {
   return "wfpp";
 }
 
+function badgeCredit(badge) {
+  const credit = Number(badge?.credit);
+  return Number.isFinite(credit) && credit > 0 ? credit : 1;
+}
+
+/** @param {"wf" | "pp" | "wfpp"} kind @param {{ wf: number; pp: number } | undefined} credit */
+function frameCreditForKind(kind, credit) {
+  const wf = credit?.wf || 0;
+  const pp = credit?.pp || 0;
+  if (kind === "wf") return { wf, pp: 0 };
+  if (kind === "pp") return { wf: 0, pp };
+  return { wf, pp };
+}
+
 /**
- * Map difficulty id → `wf` | `pp` | `wfpp` from earned badge slugs.
+ * Map difficulty id → frame kind plus the WF and PP counts that earned it.
  * GQ/UQ only map to `pp`, and only when a PP (or WF+PP) badge is earned
  * on that Q or on a rated G/U in the same four-rank bucket.
+ * Impossible and Qq use `wf-impossible`, `pp-impossible`, and `pp-qq`.
+ * Those badges already resolved the difficulty at clear time.
  *
- * @param {Array<{ slug?: string; earned?: boolean }> | null | undefined} badges
+ * @param {Array<{ slug?: string; earned?: boolean; credit?: number }> | null | undefined} badges
  * @param {Array<{ id?: number | string; name?: string }> | Record<string, { id?: number | string; name?: string }> | null | undefined} difficulties
- * @returns {Record<string, "wf" | "pp" | "wfpp">}
+ * @returns {Record<string, { kind: "wf" | "pp" | "wfpp"; wf: number; pp: number }>}
  */
 export function difficultyAchievementKindById(badges, difficulties) {
   /** @type {Record<string, "wf" | "pp" | "wfpp">} */
   const kindByToken = {};
+  /** @type {Record<string, { wf: number; pp: number }>} */
+  const creditByToken = {};
   for (const badge of Array.isArray(badges) ? badges : []) {
     if (!badge?.earned) continue;
     const match = String(badge.slug || "").trim().toLowerCase().match(ACHIEVEMENT_SLUG_REGEX);
     if (!match) continue;
+    const kind = match[1];
     const token = match[2];
-    kindByToken[token] = mergeAchievementKind(kindByToken[token], match[1]);
+    kindByToken[token] = mergeAchievementKind(kindByToken[token], kind);
+    if (!creditByToken[token]) creditByToken[token] = { wf: 0, pp: 0 };
+    const credit = badgeCredit(badge);
+    if (kind === "wf" || kind === "wfpp") creditByToken[token].wf += credit;
+    if (kind === "pp" || kind === "wfpp") creditByToken[token].pp += credit;
   }
 
   const list = Array.isArray(difficulties)
@@ -99,7 +123,7 @@ export function difficultyAchievementKindById(badges, difficulties) {
 
   /** @type {Record<"G" | "U", Record<number, number | string>>} */
   const qIdByTier = { G: {}, U: {} };
-  /** @type {Record<string, "wf" | "pp" | "wfpp">} */
+  /** @type {Record<string, { kind: "wf" | "pp" | "wfpp"; wf: number; pp: number }>} */
   const byId = {};
   for (const d of list) {
     if (!d || d.id == null) continue;
@@ -108,14 +132,16 @@ export function difficultyAchievementKindById(badges, difficulties) {
       qIdByTier[qParsed.letter][qParsed.tier] = d.id;
     }
 
-    let kind = kindByToken[difficultyNameTokenLower(d.name)];
+    const token = difficultyNameTokenLower(d.name);
+    let kind = kindByToken[token];
     if (!kind) continue;
     // GQ/UQ cells only take the PP frame, never WF or combined.
     if (qParsed) {
       if (kind !== "pp" && kind !== "wfpp") continue;
       kind = "pp";
     }
-    byId[String(d.id)] = kind;
+    const credit = frameCreditForKind(kind, creditByToken[token]);
+    byId[String(d.id)] = { kind, ...credit };
   }
 
   // A Q is rerated after the first clear, so a rated G/U world's-first PP
@@ -124,11 +150,17 @@ export function difficultyAchievementKindById(badges, difficulties) {
     if (!d || d.id == null) continue;
     const parsed = parsePguDifficultyName(d.name);
     if (!parsed || (parsed.letter !== "G" && parsed.letter !== "U")) continue;
-    if (kindByToken[difficultyNameTokenLower(d.name)] !== "wfpp") continue;
+    const token = difficultyNameTokenLower(d.name);
+    if (kindByToken[token] !== "wfpp") continue;
     const tier = pguNumberToQTier(parsed.n);
     const qId = tier == null ? null : qIdByTier[parsed.letter][tier];
     if (qId == null) continue;
-    byId[String(qId)] = "pp";
+    const key = String(qId);
+    const current = byId[key] ?? { kind: "pp", wf: 0, pp: 0 };
+    current.kind = "pp";
+    current.wf = 0;
+    current.pp += creditByToken[token]?.pp || 0;
+    byId[key] = current;
   }
   return byId;
 }
@@ -238,9 +270,22 @@ function rollupQTierWorldsFirsts(worldsFirstByDifficulty, difficultyDict) {
  * @param {Record<string, number> | object | null | undefined} clearsByDifficulty
  * @param {Record<string, number> | object | null | undefined} worldsFirstByDifficulty
  * @param {Record<string, { name?: string; id?: number | string }>} difficultyDict
+ * @param {Record<string, number> | object | null | undefined} [historicalClearsByDifficulty]
+ *        Badge `difficultyProgress.clearsByDifficulty`. Impossible and Qq are
+ *        rerated as soon as they are cleared, so funFacts only has the
+ *        destination difficulty. This map already walked that rerate history.
+ * @param {Array<{ slug?: string; earned?: boolean; credit?: number }> | null | undefined} [badges]
+ *        Earned `wf`/`pp` credits are a floor. A stored proof can count a clear
+ *        the rerate walk no longer sees.
  * @returns {Record<string, number>}
  */
-export function profileDifficultyClearCounts(clearsByDifficulty, worldsFirstByDifficulty, difficultyDict) {
+export function profileDifficultyClearCounts(
+  clearsByDifficulty,
+  worldsFirstByDifficulty,
+  difficultyDict,
+  historicalClearsByDifficulty,
+  badges,
+) {
   const clears =
     clearsByDifficulty && typeof clearsByDifficulty === "object"
       ? { ...clearsByDifficulty }
@@ -252,7 +297,49 @@ export function profileDifficultyClearCounts(clearsByDifficulty, worldsFirstByDi
   for (const [diffId, count] of Object.entries(countsByQDifficultyId)) {
     if (count > 0) clears[diffId] = count;
   }
+  applyReratedSpecialClears(clears, difficultyDict, historicalClearsByDifficulty, badges);
   return clears;
+}
+
+/** Impossible and Qq. Matched on the difficulty name, not the current chart. */
+function isReratedSpecialToken(token) {
+  return token === "impossible" || token === "qq";
+}
+
+function reratedSpecialBadgeCreditByToken(badges) {
+  /** @type {Record<string, number>} */
+  const byToken = {};
+  for (const badge of Array.isArray(badges) ? badges : []) {
+    if (!badge?.earned) continue;
+    const match = String(badge.slug || "").trim().toLowerCase().match(ACHIEVEMENT_SLUG_REGEX);
+    if (!match || !isReratedSpecialToken(match[2])) continue;
+    const credit = Number(badge.credit);
+    const count = Number.isFinite(credit) && credit > 0 ? credit : 1;
+    byToken[match[2]] = Math.max(byToken[match[2]] || 0, count);
+  }
+  return byToken;
+}
+
+function applyReratedSpecialClears(clears, difficultyDict, historicalClears, badges) {
+  const creditByToken = reratedSpecialBadgeCreditByToken(badges);
+  const history = historicalClears && typeof historicalClears === "object" ? historicalClears : null;
+  if (!history && Object.keys(creditByToken).length === 0) return;
+  const dict = difficultyDict && typeof difficultyDict === "object" ? difficultyDict : {};
+  for (const d of Object.values(dict)) {
+    if (!d || d.id == null) continue;
+    const token = difficultyNameTokenLower(d.name);
+    if (!isReratedSpecialToken(token)) continue;
+    const key = String(d.id);
+    let count = 0;
+    if (history) {
+      const raw = history[key] ?? history[d.id];
+      const historical = Number(raw);
+      if (Number.isFinite(historical) && historical > 0) count = historical;
+    }
+    const credit = creditByToken[token] || 0;
+    if (credit > count) count = credit;
+    if (count > 0) clears[key] = count;
+  }
 }
 
 function getDifficultyEntry(difficultyDict, diffId) {

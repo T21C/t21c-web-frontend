@@ -140,6 +140,7 @@ const ProfilePage = () => {
     const [rankHistoryLoading, setRankHistoryLoading] = useState(false);
     const [rankHistoryError, setRankHistoryError] = useState(null);
     const [playerBadges, setPlayerBadges] = useState([]);
+    const [playerBadgeClearsByDifficulty, setPlayerBadgeClearsByDifficulty] = useState(null);
 
     const isOwnProfile = !playerId || Number(playerId) === user?.playerId;
     const canRevealHiddenPasses =
@@ -216,6 +217,7 @@ const ProfilePage = () => {
             : NaN;
         if (!Number.isFinite(id) || id <= 0) {
           setPlayerBadges([]);
+          setPlayerBadgeClearsByDifficulty(null);
           return undefined;
         }
         let cancelled = false;
@@ -223,9 +225,16 @@ const ProfilePage = () => {
           .then((res) => {
             if (cancelled) return;
             setPlayerBadges(Array.isArray(res.data?.badges) ? res.data.badges : []);
+            const historical = res.data?.difficultyProgress?.clearsByDifficulty;
+            setPlayerBadgeClearsByDifficulty(
+              historical && typeof historical === "object" ? historical : null,
+            );
           })
           .catch(() => {
-            if (!cancelled) setPlayerBadges([]);
+            if (!cancelled) {
+              setPlayerBadges([]);
+              setPlayerBadgeClearsByDifficulty(null);
+            }
           });
         return () => {
           cancelled = true;
@@ -476,8 +485,16 @@ const ProfilePage = () => {
           clearsByDifficultyForHeader,
           playerData?.funFacts?.worldsFirstByDifficulty,
           difficultyDict || {},
+          playerBadgeClearsByDifficulty,
+          playerBadges,
         ),
-        [clearsByDifficultyForHeader, difficultyDict, playerData?.funFacts?.worldsFirstByDifficulty],
+        [
+          clearsByDifficultyForHeader,
+          difficultyDict,
+          playerBadgeClearsByDifficulty,
+          playerBadges,
+          playerData?.funFacts?.worldsFirstByDifficulty,
+        ],
       );
 
       const difficultyPanelAchievementById = useMemo(

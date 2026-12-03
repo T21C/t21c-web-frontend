@@ -190,6 +190,8 @@
     "expandAria": "显示所有统计数据",
     "collapseAria": "收起统计数据",
     "difficultyHeaderGridCellTooltip": "{{name}} · {{count}} 个通关记录",
+    "difficultyFrameCreditPp": "{{count}} PP",
+    "difficultyFrameCreditWf": "{{count}} WF",
     "clearsByTypeTooltip": "通过的关卡数：{{count}}",
     "clearsByTypeTooltipWithReclears": "共{{unique}}个关卡，{{total}}个通关记录",
     "groups": {

@@ -11,13 +11,31 @@
   box-sizing: border-box;
 }
 
-/* Player profile + settings preview: width from 10 difficulty cells + 9 gaps + inner padding (0.75rem × 2). */
+/* Player profile + settings preview.
+   Width is the column track, the gaps, the inner padding, and the frame bleed.
+   Narrow viewports drop to 5 columns once 10 no longer fit in 90vw. */
 .profile-header__icon-panel-portal-anchor.profile-header__icon-panel-portal-anchor--player-page,
 .profile-header__icon-panel-portal-anchor.profile-header__icon-panel-portal-anchor--settings-player {
-  --profile-header-difficulty-ten-col-width: calc(10 * 2.25rem + 9 * var(--difficulty-grid-gap, 0px) + 1.5rem);
+  --difficulty-grid-columns: 10;
+  --difficulty-grid-track: 2.25rem;
+  /* Largest frame is ~2.4× the 2rem icon. Bleed keeps that overhang inside the panel. */
+  --difficulty-frame-bleed: 0.7rem;
+  --difficulty-panel-pad-x: calc(1.5rem + 2 * var(--difficulty-frame-bleed));
+  --profile-header-difficulty-ten-col-width: calc(
+    var(--difficulty-grid-columns) * var(--difficulty-grid-track)
+    + (var(--difficulty-grid-columns) - 1) * var(--difficulty-grid-gap, 0px)
+    + var(--difficulty-panel-pad-x)
+  );
   min-width: unset;
   width: max(var(--profile-header-difficulty-ten-col-width), 90vw);
   max-width: min(90vw, var(--profile-header-difficulty-ten-col-width));
+}
+
+@media (max-width: 33rem) {
+  .profile-header__icon-panel-portal-anchor.profile-header__icon-panel-portal-anchor--player-page,
+  .profile-header__icon-panel-portal-anchor.profile-header__icon-panel-portal-anchor--settings-player {
+    --difficulty-grid-columns: 5;
+  }
 }
 
 /* Settings preview: stay above page content but below editor modals (z-index 1100+). */
@@ -30,6 +48,8 @@
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
+  max-height: calc(100vh - var(--profile-header-icon-panel-top, 0px) - 0.75rem);
+  max-height: calc(100dvh - var(--profile-header-icon-panel-top, 0px) - 0.75rem);
   border-radius: 8px;
   border: 1px solid var(--color-white-t15);
   background: var(--color-black-t100);
@@ -46,6 +66,13 @@
   padding: 0.65rem 0.75rem 0.75rem;
   max-width: 100%;
   min-width: 0;
+}
+
+.profile-header__icon-panel-inner:has(.profile-header__difficulty-grid) {
+  padding:
+    calc(0.65rem + var(--difficulty-frame-bleed, 0px))
+    calc(0.75rem + var(--difficulty-frame-bleed, 0px))
+    calc(0.75rem + var(--difficulty-frame-bleed, 0px));
 }
 
 .profile-header__curation-panel-inner {
@@ -119,17 +146,23 @@
 
 .profile-header__difficulty-grid {
   display: grid;
-  grid-template-columns: repeat(10, 2.25rem);
+  grid-template-columns: repeat(var(--difficulty-grid-columns, 10), minmax(0, var(--difficulty-grid-track, 2.25rem)));
   gap: var(--difficulty-grid-gap, 0px);
-  width: calc(10 * 2.25rem + 9 * var(--difficulty-grid-gap, 0px));
+  width: calc(
+    var(--difficulty-grid-columns, 10) * var(--difficulty-grid-track, 2.25rem)
+    + (var(--difficulty-grid-columns, 10) - 1) * var(--difficulty-grid-gap, 0px)
+  );
+  max-width: 100%;
   justify-content: start;
   overflow: visible;
 }
 
 .profile-header__difficulty-cell {
   position: relative;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: var(--difficulty-grid-track, 2.25rem);
+  height: var(--difficulty-grid-track, 2.25rem);
+  min-width: 0;
+  min-height: 0;
   border-radius: 8px;
   background: var(--color-black-t40);
   border: 1px solid var(--color-white-t12);
@@ -142,10 +175,15 @@
 }
 
 .profile-header__difficulty-cell-img {
-  position: relative;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
   z-index: 1;
   width: 2rem;
   height: 2rem;
+  max-width: none;
+  max-height: none;
   object-fit: contain;
 }
 
@@ -156,6 +194,8 @@
 
 .profile-header__difficulty-grid-tooltip {
   z-index: var(--z-float);
+  white-space: pre-line;
+  text-align: center;
   max-width: min(18rem, 90vw);
   background: var(--color-black-t85) !important;
   color: var(--color-white) !important;

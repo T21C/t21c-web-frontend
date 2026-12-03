@@ -63,6 +63,7 @@ const SettingsPlayerPage = () => {
 
   const [playerData, setPlayerData] = useState(null);
   const [playerBadges, setPlayerBadges] = useState([]);
+  const [playerBadgeClearsByDifficulty, setPlayerBadgeClearsByDifficulty] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [nicknameDraft, setNicknameDraft] = useState("");
@@ -123,6 +124,7 @@ const SettingsPlayerPage = () => {
   useEffect(() => {
     if (playerId == null || !Number.isFinite(playerId) || playerId <= 0) {
       setPlayerBadges([]);
+      setPlayerBadgeClearsByDifficulty(null);
       return undefined;
     }
     let cancelled = false;
@@ -130,9 +132,16 @@ const SettingsPlayerPage = () => {
       .then((res) => {
         if (cancelled) return;
         setPlayerBadges(Array.isArray(res.data?.badges) ? res.data.badges : []);
+        const historical = res.data?.difficultyProgress?.clearsByDifficulty;
+        setPlayerBadgeClearsByDifficulty(
+          historical && typeof historical === "object" ? historical : null,
+        );
       })
       .catch(() => {
-        if (!cancelled) setPlayerBadges([]);
+        if (!cancelled) {
+          setPlayerBadges([]);
+          setPlayerBadgeClearsByDifficulty(null);
+        }
       });
     return () => {
       cancelled = true;
@@ -200,8 +209,16 @@ const SettingsPlayerPage = () => {
       clearsByDifficultyForHeader,
       playerData?.funFacts?.worldsFirstByDifficulty,
       difficultyDict || {},
+      playerBadgeClearsByDifficulty,
+      playerBadges,
     ),
-    [clearsByDifficultyForHeader, difficultyDict, playerData?.funFacts?.worldsFirstByDifficulty],
+    [
+      clearsByDifficultyForHeader,
+      difficultyDict,
+      playerBadgeClearsByDifficulty,
+      playerBadges,
+      playerData?.funFacts?.worldsFirstByDifficulty,
+    ],
   );
 
   const difficultyPanelAchievementById = useMemo(
