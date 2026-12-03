@@ -545,12 +545,67 @@ html.rating-zen-active .background::after {
   font-size: 0.9rem;
 }
 
+.rating-zen-page .rating-zen-page__underline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.rating-zen-page .rating-zen-page__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 2px;
+}
+
+.rating-zen-page .rating-zen-page__tag {
+  padding: 0;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  width: 1.35rem;
+  align-items: center;
+  justify-content: center;
+  color: var(--tag-text-color, inherit);
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.5));
+  position: relative;
+  flex-shrink: 0;
+}
+
+.rating-zen-page .rating-zen-page__tag[data-letter-only="true"] {
+  border-radius: 50%;
+  background-color: var(--tag-bg-color, transparent);
+  -webkit-backdrop-filter: brightness(40%);
+  backdrop-filter: brightness(40%);
+  overflow: visible;
+}
+
+.rating-zen-page .rating-zen-page__tag img {
+  object-fit: contain;
+  width: 100%;
+  height: 100%;
+}
+
+.rating-zen-page .rating-zen-page__tag-letter {
+  font-size: 0.8rem;
+  font-weight: bold;
+  line-height: 1;
+}
+
 .rating-zen-page .rating-zen-page__metadata {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+}
+
+.rating-zen-page .rating-zen-page__metadata--end {
+  margin-left: auto;
+  justify-content: flex-end;
 }
 
 .rating-zen-page .rating-zen-page__metadata-item {
