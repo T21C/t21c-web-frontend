@@ -23,7 +23,7 @@ const Footer = () => {
           <Link to="/levels">{t('home.footer.quickLinks.levels')}</Link>
           <Link to="/mods">{t('home.footer.quickLinks.mods')}</Link>
           <Link to="/resources">{t('home.footer.quickLinks.resources')}</Link>
-          <Link to="/rules/censor">{t('home.footer.quickLinks.censorRules')}</Link>
+          <Link to="/rules">{t('home.footer.quickLinks.rules')}</Link>
           <Link to="/developers">{t('home.footer.quickLinks.developers')}</Link>
           <Link to="/terms-of-service">{t('home.footer.quickLinks.termsOfService')}</Link>
           <Link to="/privacy-policy">{t('home.footer.quickLinks.privacyPolicy')}</Link>

@@ -40,6 +40,7 @@ const ROUTE_DOCUMENT_META = [
   { path: '/songs/:id', titleKey: 'songList.meta.title', descriptionKey: 'songDetail.meta.description', descriptionParams: { name: '' } },
   { path: '/songs', titleKey: 'songList.meta.title', descriptionKey: 'songList.meta.description' },
   { path: '/about', titleKey: 'about.meta.title', descriptionKey: 'about.meta.description' },
+  { path: '/rules', titleKey: 'rules.title', descriptionKey: 'rules.passMetaDescription' },
   { path: '/resources/edit', titleKey: 'resources.meta.editTitle', descriptionKey: 'resources.meta.description', noindex: true },
   { path: '/resources', titleKey: 'resources.meta.title', descriptionKey: 'resources.meta.description' },
   { path: '/privacy-policy', titleKey: 'about.meta.title', descriptionKey: 'about.meta.description' },

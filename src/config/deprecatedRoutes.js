@@ -50,6 +50,10 @@ export const DEPRECATED_ROUTES = [
     path: "settings/tuf-stellar",
     redirect: () => "/tuf-stellar",
   },
+  {
+    path: "rules/censor",
+    redirect: () => "/rules?tab=censor",
+  },
 
   // Add more deprecated routes here, e.g.:
   // {
