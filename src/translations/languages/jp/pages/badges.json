@@ -93,7 +93,7 @@
           "boundedDifficulty": "<b>15 分未満の G4 譜面の半数をクリアする。</b> <code>result(difficulty(\"G4\", 900000).total &gt; 0 &amp;&amp; difficulty(\"G4\", 900000).ratio &gt;= 0.5 ? 1 : 0, difficulty(\"G4\", 900000).cleared, 0, difficulty(\"G4\", 900000).total)</code> ティアの判定と進捗表示で同じ時間制限を使います。",
           "referenceCollection": "<b>異なるリファレンス譜面を7つクリアするごとに1ティア獲得。</b> <code>curve(count(levels.filter(l =&gt; l.reference).filter(l =&gt; clears.some(c =&gt; c.levelId == l.levelId))), 7, 7)</code> 同じ譜面を何度クリアしても1つとして数えます。",
           "curationCollection": "<b>キュレーション内の譜面を 2 つクリアするごとにティアを 1 つ獲得する。</b> <code>curve(count(levels.filter(l =&gt; l.curation.includes(\"Featured\")).filter(l =&gt; clears.some(c =&gt; c.levelId == l.levelId))), 2, 2)</code> \"Featured\" を対象のキュレーションの正確な名前に置き換えます。対象譜面は何度クリアしても 1 つとして数えます。重複扱いのキュレーション記録しかない譜面は対象外です。",
-          "packCollection": "<b>選択したパックの項目を4つクリアして1ティア獲得。</b> <code>result(count(pack().filter(id =&gt; clears.some(c =&gt; c.levelId == id))) &gt;= 4 ? 1 : 0, count(pack().filter(id =&gt; clears.some(c =&gt; c.levelId == id))), 0, 4)</code> バッジエディターで公開項目が4つ以上あるパックを選びます。クリアした項目ごとに進捗が1増えます。",
+          "packCollection": "<b>選択したパックの項目を4つクリアして1ティア獲得。</b> <code>result(count(pack().filter(id =&gt; clears.some(c =&gt; c.levelId == id))) &gt;= 4 ? 1 : 0, count(pack().filter(id =&gt; clears.some(c =&gt; c.levelId == id))), 0, 4)</code> バッジエディターで公開項目が4つ以上あるパックを選びます。クリアした項目ごとに進捗が1増えます。"
         },
         "avoid": {
           "completeScan": "固定の集合を使う場合は、対象を絞る条件と、内側で <code>levelId</code> が一致するかを調べる条件を例の形に合わせます。<code>clears.some(...)</code> の中に条件を追加すると、対象譜面ごとにプレイヤーのクリア記録を検索することがあります。",
