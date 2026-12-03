@@ -66,6 +66,31 @@
   "tonePlain": "Standard",
   "showing": "{{count}} sur {{total}} affichés",
   "noMatches": "Aucun badge ne correspond à ces filtres.",
+  "difficultyMatrix": {
+    "clearCount": "Nombre de réussites actuelles : {{count}}",
+    "title": "Badges par difficulté",
+    "legend": "Légende des icônes",
+    "pick": "Sélectionnez une difficulté pour voir ses charts et ses badges.",
+    "charts": "Charts",
+    "kinds": {
+      "clear": "Réussites",
+      "wf": "WF",
+      "pp": "PP"
+    },
+    "unavailable": "Les charts de cette difficulté sont indisponibles.",
+    "loadFailed": "Impossible de charger la liste des charts.",
+    "retry": "Réessayer",
+    "range": "Charts {{first}} à {{last}} sur {{total}}",
+    "empty": "Aucun chart correspondant.",
+    "pages": "Pages de charts",
+    "states": {
+      "locked": "Non terminée",
+      "clear": "Terminée",
+      "wf": "Premier au monde (WF)",
+      "pp": "Pure Perfect (PP)",
+      "wfpp": "WF + PP"
+    }
+  },
   "help": {
     "title": "Moteur de badges",
     "subtitle": "Toutes les listes, champs et structures qu'un script d'attribution peut utiliser.",
@@ -82,15 +107,19 @@
       "outputTitle": "Quoi renvoyer",
       "output": "Renvoyez l'expression d'attribution à coller dans l'éditeur de badge. Utilisez un hôte peu coûteux de « Gardez-la légère » dès qu'il en existe un. Ajoutez de courtes notes seulement si l'identité, l'attribution ou la courbe doivent aussi changer. N'inventez ni fonctions, ni champs, ni syntaxe.",
       "rulesTitle": "Règles du moteur",
-      "rules": "- L'analyseur est WYSIWYG : l'expression enregistrée est évaluée telle quelle.\n- Le langage a une forme JavaScript, ce n'est pas du JavaScript arbitraire. Les commentaires de ligne et de bloc sont autorisés ; pas les modules, les affectations, ni les internes d'objets.\n- Préférez un hôte (`difficulty`, `chase`, `maxCount`, `maxGroup`, `blocks`, `nth`, `lead`, `first`, `shared`) aux `.filter` / `.map` / `.some` / `.every` imbriqués.\n- N'imbriquez `.filter` ou `.map` sur la même liste que si c'est indispensable. Utilisez `maxCount` ou `maxGroup`.\n- Pour des niveaux distincts, passez le nom de champ `\"identity\"`, pas `clear => clear.identity`.\n- `familyAt` est la famille de difficulté au moment de l'envoi du pass, pas la difficulté actuelle du niveau.\n- Renvoyez `curve(...)`, `result(...)`, ou un nombre.",
+      "rules": "- L'analyseur est WYSIWYG : l'expression enregistrée est évaluée telle quelle.\n- Le langage a une forme JavaScript, ce n'est pas du JavaScript arbitraire. Les commentaires de ligne et de bloc sont autorisés ; pas les modules, les affectations, ni les internes d'objets.\n- Pour les statistiques usuelles, utilisez une fonction intégrée (`difficulty`, `chase`, `maxCount`, `maxGroup`, `blocks`, `nth`, `lead`, `first`, `shared`). Pour limiter la durée des niveaux d’une difficulté, écrivez la limite en millisecondes sous la forme d’un entier positif dans la formule. Pour un pack, des niveaux de référence ou une curation nommée, suivez les exemples ci-dessous qui utilisent les index du moteur.\n- N'imbriquez `.filter` ou `.map` sur la même liste que si c'est indispensable. Utilisez `maxCount` ou `maxGroup`.\n- Pour des niveaux distincts, passez le nom de champ `\"identity\"`, pas `clear => clear.identity`.\n- `familyAt` est la famille de difficulté au moment de l'envoi du pass, pas la difficulté actuelle du niveau.\n- Renvoyez `curve(...)`, `result(...)`, ou un nombre.",
       "cheapTitle": "Gardez-la légère",
-      "cheapIntro": "Les parcours imbriqués sur `levels` et `clears` sont la cause habituelle d'un badge lent. Préférez un hôte ou un helper en une passe, puis enveloppez `curve` ou `result`. Ne mentionnez `levels` que si le badge a vraiment besoin du catalogue.",
+      "cheapIntro": "Utilisez difficulty() pour calculer la proportion de niveaux complétés dans une difficulté. Pour une collection fixe, utilisez levelId pour relier les complétions aux niveaux d’un pack, aux niveaux de référence ou aux niveaux d’une curation nommée. L’exemple avec une limite de durée et les trois exemples de collections sont des formules complètes à coller dans l’éditeur de badges.",
       "cheapPreferTitle": "Préférez ces formes",
       "cheapAvoidTitle": "À éviter",
       "cheapNotesTitle": "Notes du moteur",
       "cheap": {
         "prefer": {
           "difficulty": "<b>Pourcentage d'une difficulté :</b> <code>result(difficulty(\"U6\").total &gt;= 8 &amp;&amp; difficulty(\"U6\").ratio &gt;= 0.75 ? 1 : 0, difficulty(\"U6\").cleared, 0, difficulty(\"U6\").total)</code> — pas <code>levels.filter</code> plus <code>clears.some</code>.",
+          "boundedDifficulty": "<b>Compléter la moitié des niveaux G4 de moins de 15 minutes.</b> <code>result(difficulty(\"G4\", 900000).total &gt; 0 &amp;&amp; difficulty(\"G4\", 900000).ratio &gt;= 0.5 ? 1 : 0, difficulty(\"G4\", 900000).cleared, 0, difficulty(\"G4\", 900000).total)</code> Utilisez la même limite de durée pour le palier et pour la progression affichée.",
+          "referenceCollection": "<b>Gagner un palier tous les sept niveaux de référence distincts réussis.</b> <code>curve(count(levels.filter(l =&gt; l.reference).filter(l =&gt; clears.some(c =&gt; c.levelId == l.levelId))), 7, 7)</code> Chaque niveau compte une seule fois, même après plusieurs réussites.",
+          "curationCollection": "<b>Gagner un palier tous les deux niveaux complétés dans une curation.</b> <code>curve(count(levels.filter(l =&gt; l.curation.includes(\"Featured\")).filter(l =&gt; clears.some(c =&gt; c.levelId == l.levelId))), 2, 2)</code> Remplacez « Featured » par le nom exact de la curation. Compter les niveaux correspondants donne un point par niveau requis, même en cas de complétions répétées. Un niveau dont toutes les entrées de curation sont marquées comme doublons est exclu des niveaux requis.",
+          "packCollection": "<b>Gagner un palier en réussissant quatre entrées du pack sélectionné.</b> <code>result(count(pack().filter(id =&gt; clears.some(c =&gt; c.levelId == id))) &gt;= 4 ? 1 : 0, count(pack().filter(id =&gt; clears.some(c =&gt; c.levelId == id))), 0, 4)</code> Choisissez un pack qui contient au moins quatre entrées publiques dans l’éditeur de badges. Chaque entrée réussie ajoute un point de progression.",
           "reclears": "<b>Plus de reclears d'un niveau :</b> <code>maxCount(clears.filter(clear =&gt; clear.familyAt == \"G\" || clear.familyAt == \"U\"), \"identity\")</code> — pas un <code>map</code> / <code>filter</code> imbriqué sur la même liste.",
           "distinct": "<b>Niveaux distincts :</b> <code>count(distinct(clears.filter(...), \"identity\"))</code> — passez le nom de champ <code>\"identity\"</code>, pas <code>clear =&gt; clear.identity</code>.",
           "chase": "<b>Plus petit id de niveau non complété :</b> <code>chase(\"Impossible\", \"Censored\")</code> — pas <code>min(levels.filter(level =&gt; !clears.some(...)))</code>.",
@@ -99,13 +128,13 @@
           "sets": "<b>Packs et ensembles nommés :</b> <code>pack()</code>, <code>complete(\"end-to-end\")</code>, <code>inSet(clear.difficultyAt, \"planetary\")</code>, <code>prefix(\"planetary\")</code>, <code>maxGroup(mine, \"artistIds\", \"songId\")</code>."
         },
         "avoid": {
-          "completeScan": "N'écrivez pas <code>levels.filter(...).every(level =&gt; clears.some(clear =&gt; clear.levelId == level.levelId))</code>. C'est O(niveaux × clears). Utilisez <code>difficulty(\"G10\")</code> ou un autre hôte.",
+          "completeScan": "Pour une collection fixe, gardez la sélection des niveaux et le test d’égalité sur <code>levelId</code> des exemples ci-dessus. Des conditions supplémentaires dans <code>clears.some(...)</code> peuvent obliger le moteur à parcourir les complétions du joueur pour chaque niveau visé.",
           "nested": "N'imbriquez pas <code>.filter</code> / <code>.map</code> / <code>.some</code> sur <code>clears</code> pour compter la même identité. Utilisez <code>maxCount</code> ou <code>distinct(..., \"identity\")</code>.",
-          "levels": "Ne mentionnez <code>levels</code> que si le badge a besoin du catalogue (<code>lead</code>, <code>first</code>, ou un vrai test par niveau). <code>levels</code> construit une ligne pour chaque niveau public."
+          "levels": "Pour une règle qui utilise uniquement le nombre ou l’historique des complétions, partez de <code>clears</code>. Un filtre personnalisé sur <code>levels</code> qui sort des cas indexés ci-dessus peut parcourir tous les niveaux publics pour chaque joueur."
         },
         "notes": {
           "familyAt": "<code>familyAt</code> est la famille de difficulté au moment de l'envoi du pass. <code>family</code> est le niveau maintenant.",
-          "lower": "Le compilateur peut abaisser <code>difficulty</code>, <code>chase</code>, <code>maxCount</code>, <code>maxGroup</code> et <code>count(distinct(..., \"identity\"))</code> en une passe partagée. Les scripts de catalogue imbriqués, non."
+          "lower": "Le moteur partage l’index des niveaux entre les joueurs et réutilise l’index des complétions de chaque joueur pour les collections ci-dessus. Si une tâche ne traite que des collections prises en charge, elle peut aussi charger uniquement les niveaux et les complétions qui correspondent."
         }
       }
     },
@@ -120,7 +149,7 @@
           },
           "levels": {
             "title": "Niveaux",
-            "desc": "Niveaux publics. Coûteux à construire ; n'utilisez cette liste que pour lead, first, ou un vrai test par niveau."
+            "desc": "Niveaux publics. Les exemples portant sur les niveaux de référence ou sur une curation nommée réutilisent la même collection pour tous les joueurs. D’autres conditions sur cette liste peuvent parcourir tous les niveaux publics pour chaque joueur."
           },
           "mine": {
             "title": "Niveaux crédités ou complétés",
@@ -593,7 +622,7 @@
         "fields": {
           "difficulty": {
             "title": "Une difficulté",
-            "desc": "<code>difficulty(\"G10\")</code> renvoie une ligne avec <code>total</code>, <code>cleared</code> et <code>ratio</code>.",
+            "desc": "<code>difficulty(label)</code> prend en compte toutes les durées pour la difficulté actuelle indiquée. Dans <code>difficulty(label, maxDurationMs)</code>, écrivez directement la limite en millisecondes sous la forme d’un entier positif. Seuls les niveaux de durée connue, positive et strictement inférieure à la limite sont retenus. Par exemple, <code>1200000</code> signifie moins de 20 minutes. Le moteur regroupe ces niveaux selon l’identité définie pour le badge. <code>total</code> compte les identités requises et <code>cleared</code> celles que le joueur a complétées. <code>ratio</code> vaut <code>cleared</code> divisé par <code>total</code>, ou null si le groupe est vide. La complétion d’un niveau lié peut valider la même identité si ce niveau respecte aussi la limite de durée.",
             "example": "<code>difficulty(\"G10\").cleared</code> vaut 6 si six niveaux G10 sont complétés. <code>.ratio</code> est cleared divisé par total."
           },
           "sequence": {
@@ -628,8 +657,8 @@
           },
           "pack": {
             "title": "Ids de niveaux du pack",
-            "desc": "<code>pack()</code> sont les ids de niveaux du pack de ce badge. Un niveau listé deux fois ne compte qu'une fois.",
-            "example": "<code>count(pack())</code> vaut 12 si le pack liste 12 niveaux. Un niveau listé deux fois ne compte toujours qu'une fois."
+            "desc": "<code>pack()</code> renvoie les identifiants des niveaux publics du pack sélectionné pour ce badge. Chaque entrée de la liste compte dans le total du pack.",
+            "example": "Avec les identifiants <code>[12, 12, 34]</code>, <code>count(pack())</code> vaut 3. Une complétion du niveau 12 valide les deux entrées correspondantes."
           },
           "complete": {
             "title": "Ensemble charté",

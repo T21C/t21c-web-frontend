@@ -222,12 +222,8 @@
   gap: 6px;
 }
 
-.badge-section__glyph,
 .badge-section__icon {
   font-size: 24px;
-}
-
-.badge-section__icon {
   object-fit: contain;
 }
 

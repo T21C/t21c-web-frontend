@@ -1,0 +1,145 @@
+.difficulty-badges {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.difficulty-badges__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: .86rem;
+}
+.difficulty-badges__legend li { display: flex; align-items: center; gap: .4rem; min-height: 2.5rem; }
+.difficulty-badges__legend img { width: 2.5rem; height: 2.5rem; object-fit: contain; }
+.difficulty-badges__legend img[data-lit="false"] { opacity: .35; }
+
+.difficulty-badges__layout {
+  display: grid;
+  --difficulty-columns: 10;
+  grid-template-columns: min(65%, 47rem) minmax(0, 36rem);
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.difficulty-badges .profile-header__player-difficulty-panel {
+  width: 100%;
+  overflow: visible;
+  isolation: isolate;
+}
+.difficulty-badges .profile-header__icon-panel-inner {
+  container-type: inline-size;
+  gap: .75rem;
+  padding: clamp(.6rem, 1.4cqi, 1rem);
+}
+.difficulty-badges .profile-header__difficulty-grid {
+  --tile-gap: clamp(.375rem, 1.2cqi, .5rem);
+  --plain-tile: calc((100cqi + var(--tile-gap)) / var(--difficulty-columns) - var(--tile-gap));
+  --disc: calc((var(--plain-tile) - 2px) * .89);
+  box-sizing: border-box;
+  width: 100%;
+  grid-template-columns: repeat(var(--difficulty-columns), minmax(0, 1fr));
+  grid-auto-rows: var(--plain-tile);
+  gap: var(--tile-gap);
+  /* Keep the same column centres for every family while allowing wide frames to overlap. */
+  padding-inline: max(0px, calc(var(--plain-tile) * .55 - .5rem));
+  padding-block: max(0px, calc((var(--disc) * var(--widest-badge-art) - var(--plain-tile)) / 2));
+}
+.difficulty-badges .profile-header__difficulty-grid-separator {
+  border-top: 1px solid rgb(255 255 255 / 65%);
+}
+
+.difficulty-badges .profile-header__difficulty-cell {
+  position: relative;
+  overflow: visible;
+  background: transparent;
+  aspect-ratio: auto;
+  min-height: var(--plain-tile);
+}
+.difficulty-badges .profile-header__difficulty-cell:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  z-index: 1;
+}
+.difficulty-badges .profile-header__difficulty-cell-img {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + var(--disc) * var(--badge-top-space) / 2);
+  transform: translate(-50%, -50%);
+  width: calc(var(--disc) * var(--badge-art-scale));
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  /* A wing over the next cell must leave that cell's button clickable. */
+  pointer-events: none;
+}
+
+.difficulty-badges__detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  position: sticky;
+  top: calc(var(--navbar-height) + .75rem);
+  gap: .75rem;
+  min-width: 0;
+  padding: .85rem 1rem;
+  border: 1px solid var(--color-white-t15);
+  border-radius: 8px;
+  background: var(--color-black-t40);
+}
+.difficulty-badges__detail h3, .difficulty-badges__charts h4 { margin: 0; }
+.difficulty-badges__detail h3 { font-size: 1rem; }
+.difficulty-badges__detail p, .difficulty-badges__charts h4 { font-size: .86rem; }
+.difficulty-badges__detail p { color: var(--color-gray-2); font-variant-numeric: tabular-nums; }
+.difficulty-badges__detail .badge-section__card { max-width: 100%; min-width: 0; box-sizing: border-box; }
+
+.difficulty-badges__charts { display: grid; gap: .55rem; min-width: 0; }
+.difficulty-badges__kinds, .difficulty-badges__pages, .difficulty-badges__error { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+.difficulty-badges__charts button {
+  padding: .3rem .6rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--color-white-t12);
+  color: inherit;
+  font: inherit;
+  font-size: .82rem;
+  cursor: pointer;
+}
+.difficulty-badges__charts button[aria-pressed="true"] { border-color: var(--color-white-t80); }
+.difficulty-badges__charts button:focus-visible, .difficulty-badges__chart-list a:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 1px;
+}
+.difficulty-badges__charts button:disabled { opacity: .45; cursor: default; }
+.difficulty-badges__chart-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  max-height: min(26rem, 55vh);
+  overflow-y: auto;
+  list-style: none;
+}
+.difficulty-badges__chart-list li + li { border-top: 1px solid var(--color-white-t12); }
+.difficulty-badges__chart-list a { display: grid; gap: .1rem; padding: .45rem .2rem; color: inherit; overflow-wrap: anywhere; }
+.difficulty-badges__chart-list a:hover span { text-decoration: underline; }
+.difficulty-badges__chart-list small { color: var(--color-gray-2); }
+/* Use five columns when ten full-size icons and the chart list no longer fit side by side. */
+@container (max-width: 50rem) {
+  .difficulty-badges__layout {
+    --difficulty-columns: 5;
+    grid-template-columns: min(53%, 24rem) minmax(0, 1fr);
+  }
+}
+@container (max-width: 39.5rem) {
+  .difficulty-badges__layout {
+    --difficulty-columns: 10;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .difficulty-badges__detail { position: static; }
+}
+@container (max-width: 33rem) {
+  .difficulty-badges__layout { --difficulty-columns: 5; }
+  .difficulty-badges .profile-header__player-difficulty-panel { max-width: 24rem; }
+}

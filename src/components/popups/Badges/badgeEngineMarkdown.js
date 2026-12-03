@@ -1,4 +1,5 @@
-import { BADGE_CHEAP_AVOID, BADGE_CHEAP_NOTES, BADGE_CHEAP_PREFER } from './badgeHelpSections';
+// eslint-disable-next-line import/extensions -- the Markdown export is also tested as a native ES module
+import { BADGE_CHEAP_AVOID, BADGE_CHEAP_NOTES, BADGE_CHEAP_PREFER } from './badgeHelpSections.js';
 
 function decodeHelpEntities(value) {
   return String(value ?? '')
@@ -16,7 +17,7 @@ export function helpTextToMarkdown(value) {
       .replace(/<br\s*\/?>/gi, '\n')
       .replace(/<\/(?:b|strong)>/gi, '**')
       .replace(/<(?:b|strong)>/gi, '**')
-      .replace(/<code>([\s\S]*?)<\/code>/gi, (_, inner) => `\`${decodeHelpEntities(inner)}\``)
+      .replace(/<code>([\s\S]*?)<\/code>/gi, (_, inner) => `\`${inner}\``)
       .replace(/<[^>]+>/g, ''),
   ).replace(/[ \t]+\n/g, '\n').trim();
 }

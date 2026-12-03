@@ -66,6 +66,31 @@
   "tonePlain": "Standard",
   "showing": "Showing {{count}} of {{total}}",
   "noMatches": "No badges match these filters.",
+  "difficultyMatrix": {
+    "clearCount": "Current clears: {{count}}",
+    "title": "Difficulty badges",
+    "legend": "Icon legend",
+    "pick": "Select a difficulty to see its charts and badges.",
+    "charts": "Charts",
+    "kinds": {
+      "clear": "Clears",
+      "wf": "WF",
+      "pp": "PP"
+    },
+    "unavailable": "Chart details are unavailable for this difficulty.",
+    "loadFailed": "Could not load the chart list.",
+    "retry": "Try again",
+    "range": "{{first}}–{{last}} of {{total}}",
+    "empty": "No matching charts.",
+    "pages": "Chart pages",
+    "states": {
+      "locked": "Uncleared",
+      "clear": "Cleared",
+      "wf": "World’s First (WF)",
+      "pp": "Pure Perfect (PP)",
+      "wfpp": "WF + PP"
+    }
+  },
   "help": {
     "title": "Badge engine",
     "subtitle": "Every list, field, and structure a grant script can use.",
@@ -82,15 +107,19 @@
       "outputTitle": "What to return",
       "output": "Return the grant expression the admin can paste into the badge editor. Use a cheap host from Keep it cheap whenever one exists. Add short notes only if identity, grant, or curve also need to change. Do not invent functions, fields, or syntax.",
       "rulesTitle": "Engine rules",
-      "rules": "- The parser is WYSIWYG: the saved expression is evaluated as written.\n- The language looks like JavaScript but is not arbitrary JavaScript. Line and block comments are allowed; modules, assignments, and object internals are not.\n- Prefer a host (`difficulty`, `chase`, `maxCount`, `maxGroup`, `blocks`, `nth`, `lead`, `first`, `shared`) over nested `.filter` / `.map` / `.some` / `.every`.\n- Do not nest `.filter` or `.map` over the same list unless you have to. Use `maxCount` or `maxGroup` instead.\n- For distinct charts pass the field name `\"identity\"`, not `clear => clear.identity`.\n- `familyAt` is the difficulty family when the pass was uploaded, not the current chart difficulty.\n- Return `curve(...)`, `result(...)`, or a number.",
+      "rules": "- The parser is WYSIWYG: the saved expression is evaluated as written.\n- The language looks like JavaScript but is not arbitrary JavaScript. Line and block comments are allowed; modules, assignments, and object internals are not.\n- Prefer a host (`difficulty`, `chase`, `maxCount`, `maxGroup`, `blocks`, `nth`, `lead`, `first`, `shared`) for standard statistics. For difficulty coverage with a length limit, pass a positive integer literal in milliseconds. For a pack, reference charts, or a named curation, use the indexed examples below.\n- Do not nest `.filter` or `.map` over the same list unless you have to. Use `maxCount` or `maxGroup` instead.\n- For distinct charts pass the field name `\"identity\"`, not `clear => clear.identity`.\n- `familyAt` is the difficulty family when the pass was uploaded, not the current chart difficulty.\n- Return `curve(...)`, `result(...)`, or a number.",
       "cheapTitle": "Keep it cheap",
-      "cheapIntro": "Nested walks over `levels` and `clears` are the usual way a badge gets slow. Prefer a host or a one-pass helper, then wrap `curve` or `result`. Mention `levels` only when the badge truly needs the catalog.",
+      "cheapIntro": "Use difficulty() for difficulty coverage. For a fixed collection, match clear levelIds to a pack, reference charts, or a named curation. The time-limited difficulty example and the three collection examples below are complete grant expressions.",
       "cheapPreferTitle": "Prefer these shapes",
       "cheapAvoidTitle": "Avoid",
       "cheapNotesTitle": "Engine notes",
       "cheap": {
         "prefer": {
           "difficulty": "<b>Percent of one difficulty:</b> <code>result(difficulty(\"U6\").total &gt;= 8 &amp;&amp; difficulty(\"U6\").ratio &gt;= 0.75 ? 1 : 0, difficulty(\"U6\").cleared, 0, difficulty(\"U6\").total)</code> — not <code>levels.filter</code> plus <code>clears.some</code>.",
+          "boundedDifficulty": "<b>Clear half of the G4 charts under 15 minutes.</b> <code>result(difficulty(\"G4\", 900000).total &gt; 0 &amp;&amp; difficulty(\"G4\", 900000).ratio &gt;= 0.5 ? 1 : 0, difficulty(\"G4\", 900000).cleared, 0, difficulty(\"G4\", 900000).total)</code> Use the same limit for the tier and the progress display.",
+          "referenceCollection": "<b>Award a tier for every seven different reference charts cleared.</b> <code>curve(count(levels.filter(l =&gt; l.reference).filter(l =&gt; clears.some(c =&gt; c.levelId == l.levelId))), 7, 7)</code> Each chart contributes once, even after repeated clears.",
+          "curationCollection": "<b>Earn a tier for every two cleared charts in a curation.</b> <code>curve(count(levels.filter(l =&gt; l.curation.includes(\"Featured\")).filter(l =&gt; clears.some(c =&gt; c.levelId == l.levelId))), 2, 2)</code> Replace \"Featured\" with the exact curation name. Counting matching levels gives one credit per required chart, even after repeated clears. A chart with only duplicate curation records is excluded from the required levels.",
+          "packCollection": "<b>Award a tier after clearing four entries in the selected pack.</b> <code>result(count(pack().filter(id =&gt; clears.some(c =&gt; c.levelId == id))) &gt;= 4 ? 1 : 0, count(pack().filter(id =&gt; clears.some(c =&gt; c.levelId == id))), 0, 4)</code> In the badge editor, choose a pack with at least four public entries. Each cleared entry contributes one credit.",
           "reclears": "<b>Most reclears of one chart:</b> <code>maxCount(clears.filter(clear =&gt; clear.familyAt == \"G\" || clear.familyAt == \"U\"), \"identity\")</code> — not a nested <code>map</code> / <code>filter</code> on the same list.",
           "distinct": "<b>Distinct charts:</b> <code>count(distinct(clears.filter(...), \"identity\"))</code> — pass the field name <code>\"identity\"</code>, not <code>clear =&gt; clear.identity</code>.",
           "chase": "<b>Lowest uncleared chart id:</b> <code>chase(\"Impossible\", \"Censored\")</code> — not <code>min(levels.filter(level =&gt; !clears.some(...)))</code>.",
@@ -99,13 +128,13 @@
           "sets": "<b>Packs and named sets:</b> <code>pack()</code>, <code>complete(\"end-to-end\")</code>, <code>inSet(clear.difficultyAt, \"planetary\")</code>, <code>prefix(\"planetary\")</code>, <code>maxGroup(mine, \"artistIds\", \"songId\")</code>."
         },
         "avoid": {
-          "completeScan": "Do not write <code>levels.filter(...).every(level =&gt; clears.some(clear =&gt; clear.levelId == level.levelId))</code>. That is O(charts × clears). Use <code>difficulty(\"G10\")</code> or another host.",
+          "completeScan": "For a fixed collection, keep the target and the inner <code>levelId</code> equality as shown above. Extra conditions inside <code>clears.some(...)</code> can make the engine search the player’s clears separately for each target chart.",
           "nested": "Do not nest <code>.filter</code> / <code>.map</code> / <code>.some</code> over <code>clears</code> to count the same identity. Use <code>maxCount</code> or <code>distinct(..., \"identity\")</code>.",
-          "levels": "Do not mention <code>levels</code> unless the badge needs the catalog (<code>lead</code>, <code>first</code>, or a true per-chart test). <code>levels</code> builds a row for every public chart."
+          "levels": "For rules about clear counts or clear history alone, start with <code>clears</code>. A custom <code>levels</code> predicate outside the indexed collection patterns can visit every public chart for each player."
         },
         "notes": {
           "familyAt": "<code>familyAt</code> is the difficulty family when the pass was uploaded. <code>family</code> is the chart now.",
-          "lower": "The compiler can lower <code>difficulty</code>, <code>chase</code>, <code>maxCount</code>, <code>maxGroup</code>, and <code>count(distinct(..., \"identity\"))</code> to one shared pass. Nested catalog scripts cannot."
+          "lower": "The engine shares chart lookups across players and reuses each player’s clear index for the collection patterns above. A job containing only supported collections can also load just the matching charts and clears."
         }
       }
     },
@@ -120,7 +149,7 @@
           },
           "levels": {
             "title": "Charts",
-            "desc": "Public charts. Expensive to build; only use this list for lead, first, or a true per-chart test."
+            "desc": "Public charts. The reference and named-curation examples reuse a collection across players. Other predicates on this list may visit every public chart for each player."
           },
           "mine": {
             "title": "Credited or cleared charts",
@@ -593,7 +622,7 @@
         "fields": {
           "difficulty": {
             "title": "One difficulty",
-            "desc": "<code>difficulty(\"G10\")</code> returns a row with <code>total</code>, <code>cleared</code>, and <code>ratio</code>.",
+            "desc": "<code>difficulty(label)</code> counts all chart lengths at the current difficulty. Supply a positive integer literal in milliseconds in <code>difficulty(label, maxDurationMs)</code> to include only charts with a known length strictly below it. For example, <code>1200000</code> means under 20 minutes. Charts at the limit and charts with zero, negative or unknown length contribute to neither count. The badge identity groups the remaining charts. <code>total</code> counts required identities, <code>cleared</code> counts those the player has cleared, and <code>ratio</code> is cleared divided by total, or null for an empty group. A clear on a linked chart can prove the same identity if that chart also meets the length limit.",
             "example": "<code>difficulty(\"G10\").cleared</code> is 6 when six G10 charts are cleared. <code>.ratio</code> is cleared divided by total."
           },
           "sequence": {
@@ -628,8 +657,8 @@
           },
           "pack": {
             "title": "Pack chart ids",
-            "desc": "<code>pack()</code> is the chart ids in this badge's pack. A chart listed twice counts once.",
-            "example": "<code>count(pack())</code> is 12 when the pack lists 12 charts. A chart listed twice still counts once."
+            "desc": "<code>pack()</code> returns the public chart IDs in the pack selected for this badge. Each list entry counts toward the pack total.",
+            "example": "For chart IDs <code>[12, 12, 34]</code>, <code>count(pack())</code> is 3. A clear on chart 12 satisfies both entries."
           },
           "complete": {
             "title": "Charted set",

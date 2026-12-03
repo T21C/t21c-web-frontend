@@ -597,6 +597,8 @@ export const routes = {
 
   badgesV3: {
     player: (playerId) => `/v3/badges/players/${enc(playerId)}`,
+    playerDifficultyLevels: (playerId, difficultyId) =>
+      `/v3/badges/players/${enc(playerId)}/difficulties/${enc(difficultyId)}/levels`,
     equipPlayer: (playerId) => `/v3/badges/players/${enc(playerId)}/equip`,
     creator: (creatorId) => `/v3/badges/creators/${enc(creatorId)}`,
     equipCreator: (creatorId) => `/v3/badges/creators/${enc(creatorId)}/equip`,

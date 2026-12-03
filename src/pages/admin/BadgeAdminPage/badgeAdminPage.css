@@ -495,7 +495,26 @@
 }
 
 .badge-admin-page .badge-admin-page__card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font-weight: 600;
+}
+
+.badge-admin-page .badge-admin-page__badge-icon,
+.badge-editor-popup .badge-editor-popup__icon-preview {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  overflow: hidden;
+  font-size: 1.3rem;
+  line-height: 1;
+  white-space: nowrap;
+  object-fit: contain;
 }
 
 .badge-admin-page .badge-admin-page__card-meta,
@@ -739,6 +758,23 @@
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+}
+
+.badge-editor-popup .badge-editor-popup__icon-field {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.badge-editor-popup .badge-editor-popup__icon-preview {
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.75rem;
+}
+
+.badge-editor-popup .badge-editor-popup__icon-field input {
+  flex: 1;
+  min-width: 0;
 }
 
 .badge-editor-popup input,

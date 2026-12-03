@@ -42,6 +42,31 @@
   "tonePlain": "標準",
   "showing": "{{total}} 件中 {{count}} 件を表示",
   "noMatches": "これらの条件に合うバッジはありません。",
+  "difficultyMatrix": {
+    "clearCount": "現在のクリア数：{{count}}",
+    "title": "難易度別バッジ",
+    "legend": "アイコンの凡例",
+    "pick": "難易度を選ぶと、該当する譜面とバッジを確認できます。",
+    "charts": "譜面",
+    "kinds": {
+      "clear": "クリア",
+      "wf": "WF",
+      "pp": "PP"
+    },
+    "unavailable": "この難易度の譜面情報は利用できません。",
+    "loadFailed": "譜面一覧を読み込めませんでした。",
+    "retry": "再試行",
+    "range": "全{{total}}譜面中 {{first}}–{{last}} 件",
+    "empty": "該当する譜面はありません。",
+    "pages": "譜面一覧のページ",
+    "states": {
+      "locked": "未クリア",
+      "clear": "クリア済み",
+      "wf": "世界初クリア（WF）",
+      "pp": "Pure Perfect（PP）",
+      "wfpp": "WF + PP"
+    }
+  },
   "help": {
     "title": "バッジエンジン",
     "subtitle": "付与スクリプトが使えるすべてのリスト、フィールド、構文です。",
@@ -58,7 +83,27 @@
       "outputTitle": "返すもの",
       "output": "管理者がバッジ編集画面に貼れる付与式を返してください。identity・grant・curve も変える必要があるときだけ短い注記を付けます。関数・フィールド・構文は発明しないでください。",
       "rulesTitle": "エンジンの規則",
-      "rules": "- パーサーは WYSIWYG です。保存した式がそのままレーティングされます。\n- JavaScript の形ですが、任意の JavaScript ではありません。行・ブロックコメントは可。モジュール、代入、オブジェクト内部は不可です。\n- 同じリストへの `.filter` や `.map` の入れ子は必要なときだけにし、`maxCount` や `maxGroup` を使ってください。\n- `familyAt` はクリア提出時の難易度ファミリーであり、現在の譜面難易度ではありません。\n- `curve(...)`、`result(...)`、または数値を返してください。"
+      "rules": "- エンジンは編集画面で保存した式をそのまま評価します。\n- JavaScript の形ですが、任意の JavaScript ではありません。行・ブロックコメントは可。モジュール、代入、オブジェクト内部は不可です。\n- 基本的な統計には組み込み関数（`difficulty`、`chase`、`maxCount`、`maxGroup`、`blocks`、`nth`、`lead`、`first`、`shared`）を優先します。譜面の長さを制限して難易度別の達成率を求めるには、上限をミリ秒単位の正の整数リテラルで指定します。パック、リファレンス譜面、名前で指定したキュレーションには、下記のインデックスを使う例を参照してください。\n- 同じリストへの `.filter` や `.map` の入れ子は必要なときだけにし、`maxCount` や `maxGroup` を使ってください。\n- 譜面の重複を除いて数える場合は、フィールド名 `\"identity\"` を渡してください。\n- `familyAt` はクリア提出時の難易度ファミリーであり、現在の譜面難易度ではありません。\n- `curve(...)`、`result(...)`、または数値を返してください。",
+      "cheapTitle": "計算量を抑える書き方",
+      "cheapPreferTitle": "推奨する書き方",
+      "cheapAvoidTitle": "避けたい書き方",
+      "cheapNotesTitle": "エンジンの動作",
+      "cheap": {
+        "prefer": {
+          "boundedDifficulty": "<b>15 分未満の G4 譜面の半数をクリアする。</b> <code>result(difficulty(\"G4\", 900000).total &gt; 0 &amp;&amp; difficulty(\"G4\", 900000).ratio &gt;= 0.5 ? 1 : 0, difficulty(\"G4\", 900000).cleared, 0, difficulty(\"G4\", 900000).total)</code> ティアの判定と進捗表示で同じ時間制限を使います。",
+          "referenceCollection": "<b>異なるリファレンス譜面を7つクリアするごとに1ティア獲得。</b> <code>curve(count(levels.filter(l =&gt; l.reference).filter(l =&gt; clears.some(c =&gt; c.levelId == l.levelId))), 7, 7)</code> 同じ譜面を何度クリアしても1つとして数えます。",
+          "curationCollection": "<b>キュレーション内の譜面を 2 つクリアするごとにティアを 1 つ獲得する。</b> <code>curve(count(levels.filter(l =&gt; l.curation.includes(\"Featured\")).filter(l =&gt; clears.some(c =&gt; c.levelId == l.levelId))), 2, 2)</code> \"Featured\" を対象のキュレーションの正確な名前に置き換えます。対象譜面は何度クリアしても 1 つとして数えます。重複扱いのキュレーション記録しかない譜面は対象外です。",
+          "packCollection": "<b>選択したパックの項目を4つクリアして1ティア獲得。</b> <code>result(count(pack().filter(id =&gt; clears.some(c =&gt; c.levelId == id))) &gt;= 4 ? 1 : 0, count(pack().filter(id =&gt; clears.some(c =&gt; c.levelId == id))), 0, 4)</code> バッジエディターで公開項目が4つ以上あるパックを選びます。クリアした項目ごとに進捗が1増えます。",
+        },
+        "avoid": {
+          "completeScan": "固定の集合を使う場合は、対象を絞る条件と、内側で <code>levelId</code> が一致するかを調べる条件を例の形に合わせます。<code>clears.some(...)</code> の中に条件を追加すると、対象譜面ごとにプレイヤーのクリア記録を検索することがあります。",
+          "levels": "クリア回数やクリア履歴だけを使うルールは <code>clears</code> から書き始めます。<code>levels</code> に上記のインデックスを使える形以外の条件を指定すると、プレイヤーごとに全公開譜面を調べることがあります。"
+        },
+        "notes": {
+          "lower": "エンジンは譜面の索引をプレイヤー間で共有し、上記の集合を調べる際には各プレイヤーのクリア記録の索引を再利用します。ジョブの対象が対応する集合だけなら、該当する譜面とクリア記録だけを読み込めます。"
+        }
+      },
+      "cheapIntro": "難易度別の達成率には difficulty() を使います。対象が固定の譜面集合なら、パック、リファレンス譜面、または名前で指定したキュレーションを選び、levelId でクリア記録と照合します。以下の時間制限付き難易度の例と 3 つの集合の例は、そのまま編集画面に貼り付けられる付与式です。"
     },
     "sections": {
       "lists": {
@@ -71,7 +116,7 @@
           },
           "levels": {
             "title": "譜面",
-            "desc": "公開譜面です。"
+            "desc": "公開譜面の一覧です。リファレンス譜面や名前でキュレーションを指定する例では、同じ集合を複数のプレイヤーの判定に使います。それ以外の条件では、プレイヤーごとに全公開譜面を調べることがあります。"
           },
           "mine": {
             "title": "クレジットまたはクリアした譜面",
@@ -544,7 +589,7 @@
         "fields": {
           "difficulty": {
             "title": "1 つの難易度",
-            "desc": "<code>difficulty(\"G10\")</code> は <code>total</code>、<code>cleared</code>、<code>ratio</code> の行を返します。",
+            "desc": "<code>difficulty(label)</code> は現在その難易度の譜面を、長さにかかわらず数えます。<code>difficulty(label, maxDurationMs)</code> の第 2 引数には、長さの上限をミリ秒単位の正の整数リテラルで指定します。たとえば <code>1200000</code> は 20 分未満です。長さが既知で、0 より大きく上限未満の譜面だけが必要数とクリア数の対象です。対象譜面はバッジの identity 設定に従ってグループ化されます。<code>total</code> は必要なグループ数、<code>cleared</code> はクリア済みのグループ数、<code>ratio</code> は cleared を total で割った値です。該当するグループがなければ ratio は null です。同じグループのリンク譜面も長さの条件を満たしていれば、そのクリアが認められます。",
             "example": "<code>difficulty(\"G10\").cleared</code> は G10 譜面を 6 枚クリアしていれば 6 です。<code>.ratio</code> は cleared を total で割った値です。"
           },
           "sequence": {
@@ -574,8 +619,8 @@
           },
           "pack": {
             "title": "パックの譜面 ID",
-            "desc": "<code>pack()</code> はこのバッジのパックの譜面 ID です。2 回載っている譜面は 1 回です。",
-            "example": "<code>count(pack())</code> はパックに 12 譜面あれば 12 です。2 回載っていても 1 回です。"
+            "desc": "<code>pack()</code> は、このバッジで選択したパックに含まれる公開譜面の ID を返します。リストの各項目がパックの合計に含まれます。",
+            "example": "譜面 ID が <code>[12, 12, 34]</code> の場合、<code>count(pack())</code> は 3 です。譜面 12 を一度クリアすると、該当する 2 項目が両方とも埋まります。"
           },
           "complete": {
             "title": "譜面化した集合",

@@ -66,6 +66,31 @@
   "tonePlain": "普通",
   "showing": "显示 {{count}} / {{total}}",
   "noMatches": "没有符合这些筛选的徽章。",
+  "difficultyMatrix": {
+    "clearCount": "当前通关次数：{{count}}",
+    "title": "难度徽章",
+    "legend": "图示说明",
+    "pick": "选择难度可查看对应谱面和徽章。",
+    "charts": "谱面",
+    "kinds": {
+      "clear": "通关",
+      "wf": "WF",
+      "pp": "PP"
+    },
+    "unavailable": "无法查看此难度的谱面。",
+    "loadFailed": "无法加载谱面列表。",
+    "retry": "重试",
+    "range": "第 {{first}}–{{last}} 张，共 {{total}} 张谱面",
+    "empty": "没有符合条件的谱面。",
+    "pages": "谱面分页",
+    "states": {
+      "locked": "未通关",
+      "clear": "已通关",
+      "wf": "世界首通（WF）",
+      "pp": "Pure Perfect（PP）",
+      "wfpp": "WF + PP"
+    }
+  },
   "help": {
     "title": "徽章引擎",
     "subtitle": "授予脚本可以使用的全部列表、字段与结构。",
@@ -82,15 +107,19 @@
       "outputTitle": "应返回什么",
       "output": "返回管理员可粘贴到徽章编辑器的授予表达式。只要有对应宿主，就用「保持轻量」里的便宜写法。仅在 identity、grant 或曲线也需要改动时附加短注。不要发明函数、字段或语法。",
       "rulesTitle": "引擎规则",
-      "rules": "- 解析器是所见即所得：保存的表达式按原文求值。\n- 形态像 JavaScript，但不是任意 JavaScript。允许行注释和块注释；不允许模块、赋值和对象内部。\n- 优先用宿主（`difficulty`、`chase`、`maxCount`、`maxGroup`、`blocks`、`nth`、`lead`、`first`、`shared`），不要嵌套 `.filter` / `.map` / `.some` / `.every`。\n- 不要对同一列表嵌套 `.filter` 或 `.map`，除非确实需要。改用 `maxCount` 或 `maxGroup`。\n- 去重谱面时传入字段名 `\"identity\"`，不要写 `clear => clear.identity`。\n- `familyAt` 是 pass 上传时的难度族，不是当前谱面难度。\n- 返回 `curve(...)`、`result(...)` 或一个数字。",
+      "rules": "- 解析器是所见即所得：保存的表达式按原文求值。\n- 形态像 JavaScript，但不是任意 JavaScript。允许行注释和块注释；不允许模块、赋值和对象内部。\n- 常见统计优先使用内置函数（`difficulty`、`chase`、`maxCount`、`maxGroup`、`blocks`、`nth`、`lead`、`first`、`shared`）。计算带时长限制的难度完成率时，以毫秒为单位直接填写正整数字面量。曲包、参考谱面或指定名称的精选类别可以使用下方的索引查询示例。\n- 不要对同一列表嵌套 `.filter` 或 `.map`，除非确实需要。改用 `maxCount` 或 `maxGroup`。\n- 去重谱面时传入字段名 `\"identity\"`，不要写 `clear => clear.identity`。\n- `familyAt` 是 pass 上传时的难度族，不是当前谱面难度。\n- 返回 `curve(...)`、`result(...)` 或一个数字。",
       "cheapTitle": "保持轻量",
-      "cheapIntro": "在 `levels` 和 `clears` 上嵌套遍历，是徽章变慢的常见原因。优先用宿主或一次遍历的助手，再用 `curve` 或 `result` 包起来。只有真正需要目录时才写 `levels`。",
+      "cheapIntro": "计算某个难度的完成率时使用 difficulty()。对于固定的谱面集合，可以选择曲包、参考谱面或指定名称的精选类别，然后按 levelId 匹配通关记录。下方的限时长难度示例和三个集合示例都是完整的授予表达式。",
       "cheapPreferTitle": "优先用这些写法",
       "cheapAvoidTitle": "避免",
       "cheapNotesTitle": "引擎说明",
       "cheap": {
         "prefer": {
           "difficulty": "<b>某一难度的完成比例：</b> <code>result(difficulty(\"U6\").total &gt;= 8 &amp;&amp; difficulty(\"U6\").ratio &gt;= 0.75 ? 1 : 0, difficulty(\"U6\").cleared, 0, difficulty(\"U6\").total)</code> — 不要用 <code>levels.filter</code> 再加 <code>clears.some</code>。",
+          "boundedDifficulty": "<b>通关时长不足 15 分钟的 G4 谱面中的一半。</b> <code>result(difficulty(\"G4\", 900000).total &gt; 0 &amp;&amp; difficulty(\"G4\", 900000).ratio &gt;= 0.5 ? 1 : 0, difficulty(\"G4\", 900000).cleared, 0, difficulty(\"G4\", 900000).total)</code> 等级判定和进度显示使用相同的时长上限。",
+          "referenceCollection": "<b>每通关七张不同的参考谱面，获得一阶。</b> <code>curve(count(levels.filter(l =&gt; l.reference).filter(l =&gt; clears.some(c =&gt; c.levelId == l.levelId))), 7, 7)</code> 同一张谱面即使多次通关也只计一次。",
+          "curationCollection": "<b>指定精选类别中每通关两张谱面，获得一个等级。</b> <code>curve(count(levels.filter(l =&gt; l.curation.includes(\"Featured\")).filter(l =&gt; clears.some(c =&gt; c.levelId == l.levelId))), 2, 2)</code> 将 \"Featured\" 替换为准确的精选类别名称。每张必需谱面只计一次，重复通关不会增加进度。只有重复精选记录的谱面不列入必需谱面。",
+          "packCollection": "<b>通关所选谱包里的四个条目后获得一阶。</b> <code>result(count(pack().filter(id =&gt; clears.some(c =&gt; c.levelId == id))) &gt;= 4 ? 1 : 0, count(pack().filter(id =&gt; clears.some(c =&gt; c.levelId == id))), 0, 4)</code> 请在徽章编辑器中选一个至少含四个公开条目的谱包。每个已通关的条目计为一点进度。",
           "reclears": "<b>同一谱面最多再通关次数：</b> <code>maxCount(clears.filter(clear =&gt; clear.familyAt == \"G\" || clear.familyAt == \"U\"), \"identity\")</code> — 不要对同一列表嵌套 <code>map</code> / <code>filter</code>。",
           "distinct": "<b>去重谱面：</b> <code>count(distinct(clears.filter(...), \"identity\"))</code> — 传入字段名 <code>\"identity\"</code>，不要写 <code>clear =&gt; clear.identity</code>。",
           "chase": "<b>尚未通关的最小谱面 id：</b> <code>chase(\"Impossible\", \"Censored\")</code> — 不要写 <code>min(levels.filter(level =&gt; !clears.some(...)))</code>。",
@@ -99,13 +128,13 @@
           "sets": "<b>曲包和命名集合：</b> <code>pack()</code>、<code>complete(\"end-to-end\")</code>、<code>inSet(clear.difficultyAt, \"planetary\")</code>、<code>prefix(\"planetary\")</code>、<code>maxGroup(mine, \"artistIds\", \"songId\")</code>。"
         },
         "avoid": {
-          "completeScan": "不要写 <code>levels.filter(...).every(level =&gt; clears.some(clear =&gt; clear.levelId == level.levelId))</code>。复杂度是谱面×通关。改用 <code>difficulty(\"G10\")</code> 或其他宿主。",
+          "completeScan": "使用固定集合时，请沿用示例中的集合筛选条件，以及内层对 <code>levelId</code> 的相等比较。在 <code>clears.some(...)</code> 中加入更多条件，可能会导致引擎对每张目标谱面分别搜索玩家的通关记录。",
           "nested": "不要为了按同一 identity 计数，对 <code>clears</code> 嵌套 <code>.filter</code> / <code>.map</code> / <code>.some</code>。改用 <code>maxCount</code> 或 <code>distinct(..., \"identity\")</code>。",
-          "levels": "只有徽章需要目录时（<code>lead</code>、<code>first</code>，或真正的逐谱面判断）才写 <code>levels</code>。<code>levels</code> 会为每张公开谱面建一行。"
+          "levels": "仅需统计通关次数或查看通关历史时，从 <code>clears</code> 开始。对 <code>levels</code> 使用上述索引查询以外的自定义条件，可能需要为每位玩家遍历全部公开谱面。"
         },
         "notes": {
           "familyAt": "<code>familyAt</code> 是 pass 上传时的难度族。<code>family</code> 是现在的谱面。",
-          "lower": "编译器可以把 <code>difficulty</code>、<code>chase</code>、<code>maxCount</code>、<code>maxGroup</code> 和 <code>count(distinct(..., \"identity\"))</code> 降成一次共享遍历。嵌套的目录脚本不能。"
+          "lower": "引擎在玩家之间共享谱面索引，并在计算上述集合时复用每位玩家的通关索引。如果同一个任务只计算支持的集合，可以只读取匹配的谱面和通关记录。"
         }
       }
     },
@@ -120,7 +149,7 @@
           },
           "levels": {
             "title": "谱面",
-            "desc": "公开谱面。构建成本高；只在 lead、first，或真正的逐谱面判断时用这个列表。"
+            "desc": "公开谱面。参考谱面和指定精选类别的示例可在多位玩家之间复用同一个集合。对此列表使用其他条件，可能需要为每位玩家遍历全部公开谱面。"
           },
           "mine": {
             "title": "署名或已通关的谱面",
@@ -593,7 +622,7 @@
         "fields": {
           "difficulty": {
             "title": "一个难度",
-            "desc": "<code>difficulty(\"G10\")</code> 返回带 <code>total</code>、<code>cleared</code> 和 <code>ratio</code> 的一行。",
+            "desc": "<code>difficulty(label)</code> 统计当前属于该难度的谱面，时长不限。使用 <code>difficulty(label, maxDurationMs)</code> 时，直接填写表示毫秒上限的正整数字面量。例如，<code>1200000</code> 表示不足 20 分钟。时长必须已知、大于零且严格小于上限，才会计入所需数量和已通关数量。引擎按徽章的 identity 设置对符合条件的谱面分组。<code>total</code> 是所需组数，<code>cleared</code> 是玩家已通关的组数，<code>ratio</code> 是两者之比（cleared / total），没有符合条件的组时为 null。同一组中的关联谱面也符合时长条件时，通关它即可计入该组。",
             "example": "<code>difficulty(\"G10\").cleared</code> 在通关六张 G10 时为 6。<code>.ratio</code> 是 cleared 除以 total。"
           },
           "sequence": {
@@ -628,8 +657,8 @@
           },
           "pack": {
             "title": "曲包谱面 ID",
-            "desc": "<code>pack()</code> 是该徽章曲包中的谱面 ID。列出两次的谱面只计一次。",
-            "example": "<code>count(pack())</code> 在曲包列出 12 张谱面时为 12。列出两次仍只计一次。"
+            "desc": "<code>pack()</code> 返回此徽章所选曲包中公开谱面的 ID。列表中的每个条目都计入曲包总数。",
+            "example": "如果谱面 ID 为 <code>[12, 12, 34]</code>，<code>count(pack())</code> 等于 3。通关谱面 12 一次即可完成两个对应条目。"
           },
           "complete": {
             "title": "已制谱的集合",

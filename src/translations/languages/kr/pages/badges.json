@@ -66,6 +66,31 @@
   "tonePlain": "기본",
   "showing": "{{total}}개 중 {{count}}개 표시",
   "noMatches": "이 필터에 맞는 배지가 없습니다.",
+  "difficultyMatrix": {
+    "clearCount": "현재 클리어 수: {{count}}",
+    "title": "난이도별 배지",
+    "legend": "아이콘 설명",
+    "pick": "난이도를 선택하면 해당 채보와 배지를 볼 수 있습니다.",
+    "charts": "채보",
+    "kinds": {
+      "clear": "클리어",
+      "wf": "WF",
+      "pp": "PP"
+    },
+    "unavailable": "이 난이도의 채보 정보를 확인할 수 없습니다.",
+    "loadFailed": "채보 목록을 불러오지 못했습니다.",
+    "retry": "다시 시도",
+    "range": "채보 {{total}}개 중 {{first}}–{{last}}",
+    "empty": "조건에 맞는 채보가 없습니다.",
+    "pages": "채보 목록 페이지",
+    "states": {
+      "locked": "미클리어",
+      "clear": "클리어",
+      "wf": "세계 최초 클리어 (WF)",
+      "pp": "Pure Perfect (PP)",
+      "wfpp": "WF + PP"
+    }
+  },
   "help": {
     "title": "배지 엔진",
     "subtitle": "부여 스크립트가 쓸 수 있는 모든 목록, 필드, 구조입니다.",
@@ -82,15 +107,19 @@
       "outputTitle": "반환할 것",
       "output": "관리자가 배지 편집기에 붙여 넣을 부여 식을 반환하세요. 해당하는 호스트가 있으면 「가볍게 유지」의 싼 호스트를 쓰세요. identity, grant, curve도 바꿔야 할 때만 짧은 메모를 덧붙이세요. 함수, 필드, 문법을 만들지 마세요.",
       "rulesTitle": "엔진 규칙",
-      "rules": "- 파서는 WYSIWYG입니다. 저장한 식이 그대로 평가됩니다.\n- JavaScript 형태이지만 임의의 JavaScript는 아닙니다. 줄/블록 주석은 되고, 모듈, 대입, 객체 내부는 안 됩니다.\n- 중첩 `.filter` / `.map` / `.some` / `.every`보다 호스트(`difficulty`, `chase`, `maxCount`, `maxGroup`, `blocks`, `nth`, `lead`, `first`, `shared`)를 쓰세요.\n- 같은 리스트에 `.filter`나 `.map`을 중첩하지 말고, 꼭 필요할 때만 쓰세요. `maxCount`나 `maxGroup`을 쓰세요.\n- 서로 다른 차트는 화살표 `clear => clear.identity`가 아니라 필드 이름 `\"identity\"`를 넘기세요.\n- `familyAt`는 패스 업로드 당시 난이도 계열이며, 현재 차트 난이도가 아닙니다.\n- `curve(...)`, `result(...)`, 또는 숫자를 반환하세요.",
+      "rules": "- 파서는 WYSIWYG입니다. 저장한 식이 그대로 평가됩니다.\n- JavaScript 형태이지만 임의의 JavaScript는 아닙니다. 줄/블록 주석은 되고, 모듈, 대입, 객체 내부는 안 됩니다.\n- 일반적인 통계에는 기본 제공 함수(`difficulty`, `chase`, `maxCount`, `maxGroup`, `blocks`, `nth`, `lead`, `first`, `shared`)를 우선 사용하세요. 차트 길이에 제한을 두고 난이도별 달성률을 구할 때는 상한을 밀리초 단위의 양의 정수 리터럴로 지정하세요. 팩, 레퍼런스 차트, 특정 큐레이션에는 아래의 인덱스 활용 예제를 참고하세요.\n- 같은 리스트에 `.filter`나 `.map`을 중첩하지 말고, 꼭 필요할 때만 쓰세요. `maxCount`나 `maxGroup`을 쓰세요.\n- 서로 다른 차트는 화살표 `clear => clear.identity`가 아니라 필드 이름 `\"identity\"`를 넘기세요.\n- `familyAt`는 패스 업로드 당시 난이도 계열이며, 현재 차트 난이도가 아닙니다.\n- `curve(...)`, `result(...)`, 또는 숫자를 반환하세요.",
       "cheapTitle": "가볍게 유지",
-      "cheapIntro": "`levels`와 `clears`를 중첩해 도는 것이 배지가 느려지는 흔한 원인입니다. 호스트나 한 번의 헬퍼를 쓴 뒤 `curve`나 `result`로 감싸세요. 카탈로그가 정말 필요할 때만 `levels`를 언급하세요.",
+      "cheapIntro": "난이도별 달성률은 difficulty()로 구합니다. 대상 차트가 정해져 있다면 팩, 레퍼런스 차트 또는 이름으로 지정한 큐레이션을 선택하고 levelId로 클리어 기록과 대조하세요. 아래의 길이 제한 난이도 예제와 세 가지 차트 모음 예제는 편집기에 그대로 붙여 넣을 수 있는 완성된 부여 식입니다.",
       "cheapPreferTitle": "이 형태를 쓰세요",
       "cheapAvoidTitle": "피하세요",
       "cheapNotesTitle": "엔진 참고",
       "cheap": {
         "prefer": {
           "difficulty": "<b>한 난이도의 비율:</b> <code>result(difficulty(\"U6\").total &gt;= 8 &amp;&amp; difficulty(\"U6\").ratio &gt;= 0.75 ? 1 : 0, difficulty(\"U6\").cleared, 0, difficulty(\"U6\").total)</code> — <code>levels.filter</code>와 <code>clears.some</code>이 아닙니다.",
+          "boundedDifficulty": "<b>길이가 15분 미만인 G4 차트의 절반 클리어하기.</b> <code>result(difficulty(\"G4\", 900000).total &gt; 0 &amp;&amp; difficulty(\"G4\", 900000).ratio &gt;= 0.5 ? 1 : 0, difficulty(\"G4\", 900000).cleared, 0, difficulty(\"G4\", 900000).total)</code> 티어 판정과 진행도 표시에는 같은 길이 제한을 사용하세요.",
+          "referenceCollection": "<b>서로 다른 레퍼런스 채보 7개를 클리어할 때마다 1티어 획득.</b> <code>curve(count(levels.filter(l =&gt; l.reference).filter(l =&gt; clears.some(c =&gt; c.levelId == l.levelId))), 7, 7)</code> 같은 채보를 여러 번 클리어해도 한 번만 집계합니다.",
+          "curationCollection": "<b>큐레이션에서 차트를 두 개씩 클리어할 때마다 한 티어 얻기.</b> <code>curve(count(levels.filter(l =&gt; l.curation.includes(\"Featured\")).filter(l =&gt; clears.some(c =&gt; c.levelId == l.levelId))), 2, 2)</code> \"Featured\"를 대상 큐레이션의 정확한 이름으로 바꾸세요. 필요한 차트를 기준으로 세므로 같은 차트를 여러 번 클리어해도 하나로 셉니다. 큐레이션 기록이 모두 중복으로 표시된 차트는 필수 차트에서 제외됩니다.",
+          "packCollection": "<b>선택한 팩에서 항목 4개를 클리어하면 1티어 획득.</b> <code>result(count(pack().filter(id =&gt; clears.some(c =&gt; c.levelId == id))) &gt;= 4 ? 1 : 0, count(pack().filter(id =&gt; clears.some(c =&gt; c.levelId == id))), 0, 4)</code> 배지 편집기에서 공개 항목이 4개 이상인 팩을 선택하세요. 클리어한 항목마다 진행도가 1씩 증가합니다.",
           "reclears": "<b>한 차트의 최다 재클리어:</b> <code>maxCount(clears.filter(clear =&gt; clear.familyAt == \"G\" || clear.familyAt == \"U\"), \"identity\")</code> — 같은 리스트에 중첩 <code>map</code> / <code>filter</code>를 쓰지 마세요.",
           "distinct": "<b>서로 다른 차트:</b> <code>count(distinct(clears.filter(...), \"identity\"))</code> — 화살표 <code>clear =&gt; clear.identity</code>가 아니라 필드 이름 <code>\"identity\"</code>를 넘기세요.",
           "chase": "<b>아직 안 깬 가장 낮은 차트 id:</b> <code>chase(\"Impossible\", \"Censored\")</code> — <code>min(levels.filter(level =&gt; !clears.some(...)))</code>이 아닙니다.",
@@ -99,13 +128,13 @@
           "sets": "<b>팩과 이름 있는 세트:</b> <code>pack()</code>, <code>complete(\"end-to-end\")</code>, <code>inSet(clear.difficultyAt, \"planetary\")</code>, <code>prefix(\"planetary\")</code>, <code>maxGroup(mine, \"artistIds\", \"songId\")</code>."
         },
         "avoid": {
-          "completeScan": "<code>levels.filter(...).every(level =&gt; clears.some(clear =&gt; clear.levelId == level.levelId))</code>를 쓰지 마세요. 차트×클리어에 비례합니다. <code>difficulty(\"G10\")</code>나 다른 호스트를 쓰세요.",
+          "completeScan": "고정된 차트 모음을 쓸 때는 예제처럼 대상을 고르고 안쪽에서 <code>levelId</code>가 같은지 비교하세요. <code>clears.some(...)</code> 안에 조건을 더하면 대상 차트마다 플레이어의 클리어 기록을 다시 검색할 수 있습니다.",
           "nested": "같은 identity를 세기 위해 <code>clears</code>에 <code>.filter</code> / <code>.map</code> / <code>.some</code>을 중첩하지 마세요. <code>maxCount</code>나 <code>distinct(..., \"identity\")</code>를 쓰세요.",
-          "levels": "카탈로그가 필요할 때(<code>lead</code>, <code>first</code>, 또는 차트별 검사)만 <code>levels</code>를 언급하세요. <code>levels</code>는 공개 차트마다 행을 만듭니다."
+          "levels": "클리어 횟수나 이력만 필요한 규칙은 <code>clears</code>에서 시작하세요. <code>levels</code>에서 위의 인덱스 활용 패턴을 벗어나는 조건을 쓰면 플레이어마다 모든 공개 차트를 조회할 수 있습니다."
         },
         "notes": {
           "familyAt": "<code>familyAt</code>는 패스 업로드 당시 난이도 계열입니다. <code>family</code>는 지금 차트입니다.",
-          "lower": "컴파일러는 <code>difficulty</code>, <code>chase</code>, <code>maxCount</code>, <code>maxGroup</code>, <code>count(distinct(..., \"identity\"))</code>를 공유 한 번 패스로 내릴 수 있습니다. 중첩 카탈로그 스크립트는 안 됩니다."
+          "lower": "엔진은 차트 인덱스를 플레이어 간에 공유하고, 위와 같은 차트 모음을 평가할 때 각 플레이어의 클리어 인덱스를 재사용합니다. 한 작업에 지원되는 차트 모음만 포함되어 있으면 조건에 맞는 차트와 클리어 기록만 불러올 수 있습니다."
         }
       }
     },
@@ -120,7 +149,7 @@
           },
           "levels": {
             "title": "차트",
-            "desc": "공개 차트입니다. 만들기 비싸니 lead, first, 또는 차트별 검사가 필요할 때만 이 목록을 쓰세요."
+            "desc": "공개 차트 목록입니다. 레퍼런스 차트나 이름으로 지정한 큐레이션 예제에서는 플레이어 간에 같은 차트 모음을 재사용합니다. 이 목록에 다른 조건을 적용하면 플레이어마다 모든 공개 차트를 조회할 수 있습니다."
           },
           "mine": {
             "title": "크레딧되었거나 클리어한 차트",
@@ -593,7 +622,7 @@
         "fields": {
           "difficulty": {
             "title": "한 난이도",
-            "desc": "<code>difficulty(\"G10\")</code>는 <code>total</code>, <code>cleared</code>, <code>ratio</code>가 있는 행을 반환합니다.",
+            "desc": "<code>difficulty(label)</code>은 길이에 관계없이 현재 해당 난이도에 속하는 차트를 셉니다. <code>difficulty(label, maxDurationMs)</code>의 두 번째 인수에 길이 상한을 밀리초 단위의 양의 정수 리터럴로 지정하세요. 예를 들어 <code>1200000</code>은 20분 미만을 뜻합니다. 길이가 알려져 있고 0보다 크며 상한보다 짧은 차트만 필요 개수와 클리어 개수에 들어갑니다. 배지의 identity 설정에 따라 대상 차트를 그룹으로 묶습니다. <code>total</code>은 필요한 그룹 수, <code>cleared</code>는 플레이어가 클리어한 그룹 수, <code>ratio</code>는 cleared를 total로 나눈 값입니다. 대상 그룹이 없으면 ratio는 null입니다. 같은 그룹에 연결된 다른 차트도 길이 조건을 충족하면 그 차트의 클리어를 인정합니다.",
             "example": "<code>difficulty(\"G10\").cleared</code>는 G10 차트 6개를 클리어하면 6입니다. <code>.ratio</code>는 cleared를 total로 나눈 값입니다."
           },
           "sequence": {
@@ -628,8 +657,8 @@
           },
           "pack": {
             "title": "팩 차트 ID",
-            "desc": "<code>pack()</code>는 이 배지 팩의 차트 ID입니다. 두 번 적힌 차트는 한 번입니다.",
-            "example": "<code>count(pack())</code>는 팩에 차트 12개가 있으면 12입니다. 두 번 적어도 한 번입니다."
+            "desc": "<code>pack()</code>은 이 배지에서 선택한 팩에 포함된 공개 차트 ID를 반환합니다. 목록의 각 항목이 팩의 총개수에 포함됩니다.",
+            "example": "차트 ID가 <code>[12, 12, 34]</code>이면 <code>count(pack())</code>은 3입니다. 차트 12를 한 번 클리어하면 해당하는 두 항목이 모두 완료됩니다."
           },
           "complete": {
             "title": "채보된 집합",

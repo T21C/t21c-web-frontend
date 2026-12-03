@@ -9,6 +9,10 @@ const fields = (section, tokens, example = false) => tokens.map((token) => field
 
 export const BADGE_CHEAP_PREFER = [
   'badges.help.agentBrief.cheap.prefer.difficulty',
+  'badges.help.agentBrief.cheap.prefer.boundedDifficulty',
+  'badges.help.agentBrief.cheap.prefer.referenceCollection',
+  'badges.help.agentBrief.cheap.prefer.curationCollection',
+  'badges.help.agentBrief.cheap.prefer.packCollection',
   'badges.help.agentBrief.cheap.prefer.reclears',
   'badges.help.agentBrief.cheap.prefer.distinct',
   'badges.help.agentBrief.cheap.prefer.chase',

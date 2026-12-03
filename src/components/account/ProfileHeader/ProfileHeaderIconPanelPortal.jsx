@@ -2,7 +2,7 @@
 import { ICON_SIZE, selectIconSize } from "@/utils/Utility";
 import { Portal } from "@/components/common/Portal";
 import { useTranslation } from "react-i18next";
-import { Tooltip } from '@/components/common/display/Tooltip';
+import ProfileDifficultyPanel from './ProfileDifficultyPanel';
 import "./profileHeaderIconPanelPortal.css";
 
 const PROFILE_HEADER_DIFFICULTY_GRID_TOOLTIP_ID = "profile-header-difficulty-grid-tooltip";
@@ -62,42 +62,18 @@ export default function ProfileHeaderIconPanelPortal({
 
   if (!open || !pos) return null;
 
-  const renderDifficultyGrid = ({ filter, tooltipId }) => (
-    <div className="profile-header__difficulty-grid">
-      {(playerDifficultyPanelDifficulties || []).filter(filter).sort(sortClearedDifficulties).map((d) => {
-        const id = d?.id;
-        const icon = d?.icon;
-        const name = d?.name ?? `#${id}`;
-        const clears =
-          Number(
-            playerDifficultyPanelClearsByDifficulty?.[String(id)] ??
-              playerDifficultyPanelClearsByDifficulty?.[id] ??
-              0,
-          ) || 0;
-        const lit = clears > 0;
-        const tooltipContent = t("profile.funFacts.difficultyHeaderGridCellTooltip", {
-          name,
-          count: clears,
-        });
-        return (
-          <div
-            key={id ?? name}
-            className="profile-header__difficulty-cell"
-            data-lit={lit ? "true" : "false"}
-            data-tooltip-id={tooltipId}
-            data-tooltip-content={tooltipContent}
-            aria-label={tooltipContent}
-          >
-            {icon ? (
-              <img className="profile-header__difficulty-cell-img" src={selectIconSize(icon, ICON_SIZE.MEDIUM)} alt="" decoding="async" />
-            ) : (
-              <span className="profile-header__difficulty-cell-fallback">{String(name).slice(0, 2)}</span>
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
+  const difficultyCells = filter => (playerDifficultyPanelDifficulties || [])
+    .filter(filter).sort(sortClearedDifficulties).map(difficulty => {
+      const { id, icon } = difficulty;
+      const name = difficulty.name ?? `#${id}`;
+      const count = Number(playerDifficultyPanelClearsByDifficulty?.[id]) || 0;
+      return {
+        key: id ?? name, name,
+        icon: icon && selectIconSize(icon, ICON_SIZE.MEDIUM),
+        lit: count > 0,
+        tooltip: t("profile.funFacts.difficultyHeaderGridCellTooltip", { name, count }),
+      };
+    });
 
   const anchorClassName = [
     "profile-header__icon-panel-portal-anchor",
@@ -149,31 +125,10 @@ export default function ProfileHeaderIconPanelPortal({
           </div>
         </div>
       ) : (
-        <>
-          <div className="profile-header__icon-panel" role="dialog" aria-label={playerDialogLabel}>
-            <div className="profile-header__icon-panel-inner">
-              {renderDifficultyGrid({
-                filter: filterDiffs,
-                tooltipId: PROFILE_HEADER_DIFFICULTY_GRID_TOOLTIP_ID,
-              })}
-              <hr className="profile-header__difficulty-grid-separator" />
-              {renderDifficultyGrid({
-                filter: filterSpecialDiffs,
-                tooltipId: PROFILE_HEADER_SPECIAL_DIFFICULTY_GRID_TOOLTIP_ID,
-              })}
-            </div>
-          </div>
-          <Tooltip
-            id={PROFILE_HEADER_DIFFICULTY_GRID_TOOLTIP_ID}
-            className="profile-header__difficulty-grid-tooltip"
-            place="top"
-          />
-          <Tooltip
-            id={PROFILE_HEADER_SPECIAL_DIFFICULTY_GRID_TOOLTIP_ID}
-            className="profile-header__difficulty-grid-tooltip"
-            place="top"
-          />
-        </>
+        <ProfileDifficultyPanel role="dialog" label={playerDialogLabel} groups={[
+          { key: 'standard', cells: difficultyCells(filterDiffs), tooltipId: PROFILE_HEADER_DIFFICULTY_GRID_TOOLTIP_ID },
+          { key: 'special', cells: difficultyCells(filterSpecialDiffs), tooltipId: PROFILE_HEADER_SPECIAL_DIFFICULTY_GRID_TOOLTIP_ID },
+        ]} />
       )}
     </div>
     </Portal>

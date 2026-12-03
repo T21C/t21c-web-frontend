@@ -1,5 +1,5 @@
 /* tuf-search: #ProfileHeaderIconPanelPortal #profileHeaderIconPanelPortal #account #profileHeader */
-/* Portal-only styles (rendered outside `.profile-header`) */
+/* ProfileHeader portal positioning and the difficulty panel shared with the badges page. */
 
 .profile-header__icon-panel-portal-anchor {
   position: fixed;
@@ -55,6 +55,8 @@
 .profile-header__difficulty-grid-separator {
   border: none;
   border-top: 1px solid var(--color-white-t15);
+  width: 100%;
+  margin: 0;
 }
 
 .profile-header__curation-group {
@@ -117,16 +119,22 @@
   color: var(--color-white-t80);
 }
 
+.profile-header__player-difficulty-panel {
+  width: min(100%, calc(10 * 2.25rem + 1.5rem));
+}
+
 .profile-header__difficulty-grid {
   display: grid;
-  grid-template-columns: repeat(10, 2.25rem);
-  width: calc(10 * 2.25rem);
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  /* Keep the original ten 36px cells inside a 24rem panel, including its border. */
+  width: min(calc(100% + 2px), 22.5rem);
   justify-content: start;
 }
 
 .profile-header__difficulty-cell {
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
   border-radius: 8px;
   background: var(--color-black-t40);
   border: 1px solid var(--color-white-t12);
@@ -135,6 +143,23 @@
   justify-content: center;
   box-sizing: border-box;
   cursor: help;
+}
+
+button.profile-header__difficulty-cell {
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button.profile-header__difficulty-cell:hover,
+button.profile-header__difficulty-cell[aria-expanded="true"] {
+  border-color: var(--color-white-t80);
+}
+
+button.profile-header__difficulty-cell:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: -2px;
 }
 
 .profile-header__difficulty-grid-tooltip {
@@ -150,13 +175,16 @@
   padding: 0.4rem 0.55rem !important;
 }
 
-.profile-header__difficulty-cell[data-lit="false"] {
+.profile-header__difficulty-cell[data-lit="false"]:not(:focus-visible),
+button.profile-header__difficulty-cell[data-lit="false"]:focus-visible > * {
   opacity: 0.35;
 }
 
 .profile-header__difficulty-cell-img {
   width: 2rem;
   height: 2rem;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
 }
 

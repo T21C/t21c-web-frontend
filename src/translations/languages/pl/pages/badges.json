@@ -66,6 +66,31 @@
   "tonePlain": "Zwykłe",
   "showing": "Pokazano {{count}} z {{total}}",
   "noMatches": "Żadne odznaki nie pasują do tych filtrów.",
+  "difficultyMatrix": {
+    "clearCount": "Obecna liczba zaliczeń: {{count}}",
+    "title": "Odznaki za poziomy trudności",
+    "legend": "Legenda ikon",
+    "pick": "Wybierz poziom trudności, aby zobaczyć mapy i odznaki.",
+    "charts": "Mapy",
+    "kinds": {
+      "clear": "Zaliczenia",
+      "wf": "WF",
+      "pp": "PP"
+    },
+    "unavailable": "Lista map dla tego poziomu trudności jest niedostępna.",
+    "loadFailed": "Nie udało się wczytać listy map.",
+    "retry": "Spróbuj ponownie",
+    "range": "Mapy {{first}}–{{last}} z {{total}}",
+    "empty": "Brak pasujących map.",
+    "pages": "Strony z mapami",
+    "states": {
+      "locked": "Niezaliczony",
+      "clear": "Zaliczony",
+      "wf": "Pierwszy na świecie (WF)",
+      "pp": "Pure Perfect (PP)",
+      "wfpp": "WF + PP"
+    }
+  },
   "help": {
     "title": "Silnik odznak",
     "subtitle": "Wszystkie listy, pola i struktury, których może użyć skrypt przyznawania.",
@@ -82,15 +107,19 @@
       "outputTitle": "Co zwrócić",
       "output": "Zwróć wyrażenie przyznawania do wklejenia w edytorze odznak. Gdy istnieje tani host z „Trzymaj tanio”, użyj go. Krótkie uwagi dodawaj tylko, gdy trzeba też zmienić identity, grant albo krzywą. Nie wymyślaj funkcji, pól ani składni.",
       "rulesTitle": "Zasady silnika",
-      "rules": "- Parser jest WYSIWYG: zapisane wyrażenie jest liczone tak, jak je napisano.\n- Język ma kształt JavaScriptu, ale to nie jest dowolny JavaScript. Komentarze liniowe i blokowe są dozwolone; moduły, przypisania i wnętrza obiektów nie.\n- Preferuj host (`difficulty`, `chase`, `maxCount`, `maxGroup`, `blocks`, `nth`, `lead`, `first`, `shared`) zamiast zagnieżdżonych `.filter` / `.map` / `.some` / `.every`.\n- Nie zagnieżdżaj `.filter` ani `.map` na tej samej liście, chyba że musisz. Użyj `maxCount` albo `maxGroup`.\n- Dla unikalnych poziomów podaj nazwę pola `\"identity\"`, nie `clear => clear.identity`.\n- `familyAt` to rodzina trudności w chwili wysłania passa, nie obecna trudność poziomu.\n- Zwróć `curve(...)`, `result(...)` albo liczbę.",
+      "rules": "- Parser jest WYSIWYG: zapisane wyrażenie jest liczone tak, jak je napisano.\n- Język ma kształt JavaScriptu, ale to nie jest dowolny JavaScript. Komentarze liniowe i blokowe są dozwolone; moduły, przypisania i wnętrza obiektów nie.\n- Do typowych statystyk używaj funkcji wbudowanych (`difficulty`, `chase`, `maxCount`, `maxGroup`, `blocks`, `nth`, `lead`, `first`, `shared`). Aby ograniczyć długość poziomów o danej trudności, wpisz limit w milisekundach jako dodatnią liczbę całkowitą bezpośrednio w formule. Dla paczki, poziomów referencyjnych lub kuracji o podanej nazwie skorzystaj z poniższych przykładów, w których silnik używa indeksów.\n- Nie zagnieżdżaj `.filter` ani `.map` na tej samej liście, chyba że musisz. Użyj `maxCount` albo `maxGroup`.\n- Dla unikalnych poziomów podaj nazwę pola `\"identity\"`, nie `clear => clear.identity`.\n- `familyAt` to rodzina trudności w chwili wysłania passa, nie obecna trudność poziomu.\n- Zwróć `curve(...)`, `result(...)` albo liczbę.",
       "cheapTitle": "Trzymaj tanio",
-      "cheapIntro": "Zagnieżdżone przejścia po `levels` i `clears` to zwykły powód, dla którego odznaka jest wolna. Preferuj host albo pomocnika w jednym przebiegu, potem owiń `curve` albo `result`. Wspominaj `levels` tylko, gdy odznaka naprawdę potrzebuje katalogu.",
+      "cheapIntro": "Użyj difficulty(), aby policzyć odsetek ukończonych poziomów o danej trudności. Dla ustalonego zbioru dopasuj przejścia według levelId do poziomów w paczce, poziomów referencyjnych lub poziomów z kuracji o podanej nazwie. Przykład z limitem długości i trzy przykłady dla zbiorów to pełne formuły do wklejenia w edytorze odznak.",
       "cheapPreferTitle": "Preferuj te kształty",
       "cheapAvoidTitle": "Unikaj",
       "cheapNotesTitle": "Uwagi silnika",
       "cheap": {
         "prefer": {
           "difficulty": "<b>Procent jednej trudności:</b> <code>result(difficulty(\"U6\").total &gt;= 8 &amp;&amp; difficulty(\"U6\").ratio &gt;= 0.75 ? 1 : 0, difficulty(\"U6\").cleared, 0, difficulty(\"U6\").total)</code> — nie <code>levels.filter</code> plus <code>clears.some</code>.",
+          "boundedDifficulty": "<b>Ukończ połowę poziomów G4 krótszych niż 15 minut.</b> <code>result(difficulty(\"G4\", 900000).total &gt; 0 &amp;&amp; difficulty(\"G4\", 900000).ratio &gt;= 0.5 ? 1 : 0, difficulty(\"G4\", 900000).cleared, 0, difficulty(\"G4\", 900000).total)</code> Użyj tego samego limitu długości przy przyznawaniu poziomu odznaki i wyświetlaniu postępu.",
+          "referenceCollection": "<b>Zdobądź kolejny stopień odznaki za każde siedem różnych zaliczonych poziomów referencyjnych.</b> <code>curve(count(levels.filter(l =&gt; l.reference).filter(l =&gt; clears.some(c =&gt; c.levelId == l.levelId))), 7, 7)</code> Każdy poziom liczy się raz, nawet po kilku zaliczeniach.",
+          "curationCollection": "<b>Zdobywaj kolejny poziom odznaki za każde dwa ukończone poziomy z danej kuracji.</b> <code>curve(count(levels.filter(l =&gt; l.curation.includes(\"Featured\")).filter(l =&gt; clears.some(c =&gt; c.levelId == l.levelId))), 2, 2)</code> Zastąp „Featured” dokładną nazwą kuracji. Liczenie pasujących poziomów daje jeden punkt za każdy wymagany poziom, również przy wielokrotnym przejściu. Poziom, którego wszystkie wpisy w kuracji oznaczono jako duplikaty, jest pomijany na liście wymaganych poziomów.",
+          "packCollection": "<b>Zdobądź stopień odznaki za zaliczenie czterech pozycji z wybranej paczki.</b> <code>result(count(pack().filter(id =&gt; clears.some(c =&gt; c.levelId == id))) &gt;= 4 ? 1 : 0, count(pack().filter(id =&gt; clears.some(c =&gt; c.levelId == id))), 0, 4)</code> W edytorze odznak wybierz paczkę z co najmniej czterema publicznymi pozycjami. Każda zaliczona pozycja daje jeden punkt postępu.",
           "reclears": "<b>Najwięcej ponownych przejść jednego poziomu:</b> <code>maxCount(clears.filter(clear =&gt; clear.familyAt == \"G\" || clear.familyAt == \"U\"), \"identity\")</code> — nie zagnieżdżaj <code>map</code> / <code>filter</code> na tej samej liście.",
           "distinct": "<b>Unikalne poziomy:</b> <code>count(distinct(clears.filter(...), \"identity\"))</code> — podaj nazwę pola <code>\"identity\"</code>, nie <code>clear =&gt; clear.identity</code>.",
           "chase": "<b>Najniższe nieprzeszedłe id poziomu:</b> <code>chase(\"Impossible\", \"Censored\")</code> — nie <code>min(levels.filter(level =&gt; !clears.some(...)))</code>.",
@@ -99,13 +128,13 @@
           "sets": "<b>Paczki i nazwane zbiory:</b> <code>pack()</code>, <code>complete(\"end-to-end\")</code>, <code>inSet(clear.difficultyAt, \"planetary\")</code>, <code>prefix(\"planetary\")</code>, <code>maxGroup(mine, \"artistIds\", \"songId\")</code>."
         },
         "avoid": {
-          "completeScan": "Nie pisz <code>levels.filter(...).every(level =&gt; clears.some(clear =&gt; clear.levelId == level.levelId))</code>. To O(poziomy × przejścia). Użyj <code>difficulty(\"G10\")</code> albo innego hosta.",
+          "completeScan": "Dla ustalonego zbioru zachowaj sposób wyboru poziomów i porównanie <code>levelId</code> z powyższych przykładów. Dodatkowe warunki wewnątrz <code>clears.some(...)</code> mogą sprawić, że silnik przeszuka przejścia gracza osobno dla każdego wymaganego poziomu.",
           "nested": "Nie zagnieżdżaj <code>.filter</code> / <code>.map</code> / <code>.some</code> na <code>clears</code>, żeby liczyć tę samą tożsamość. Użyj <code>maxCount</code> albo <code>distinct(..., \"identity\")</code>.",
-          "levels": "Nie wspominaj <code>levels</code>, chyba że odznaka potrzebuje katalogu (<code>lead</code>, <code>first</code> albo prawdziwy test per poziom). <code>levels</code> buduje wiersz dla każdego publicznego poziomu."
+          "levels": "Jeśli reguła dotyczy wyłącznie liczby lub historii przejść, zacznij od <code>clears</code>. Własny warunek dla <code>levels</code> spoza powyższych wzorców korzystających z indeksu może wymagać sprawdzenia każdego publicznego poziomu dla każdego gracza."
         },
         "notes": {
           "familyAt": "<code>familyAt</code> to rodzina trudności w chwili wysłania passa. <code>family</code> to poziom teraz.",
-          "lower": "Kompilator potrafi obniżyć <code>difficulty</code>, <code>chase</code>, <code>maxCount</code>, <code>maxGroup</code> i <code>count(distinct(..., \"identity\"))</code> do jednego wspólnego przebiegu. Zagnieżdżone skrypty katalogu — nie."
+          "lower": "Silnik używa wspólnego indeksu poziomów dla wszystkich graczy. W powyższych przykładach wykorzystuje także ten sam indeks przejść danego gracza do sprawdzania kolejnych zbiorów. Jeśli zadanie obejmuje tylko obsługiwane zbiory, może też wczytać wyłącznie pasujące poziomy i przejścia."
         }
       }
     },
@@ -120,7 +149,7 @@
           },
           "levels": {
             "title": "Poziomy",
-            "desc": "Publiczne poziomy. Drogie w budowie; używaj tej listy tylko dla lead, first albo prawdziwego testu per poziom."
+            "desc": "Publiczne poziomy. W przykładach dotyczących poziomów referencyjnych i kuracji o podanej nazwie wszyscy gracze korzystają z tego samego zbioru. Inne warunki na tej liście mogą wymagać sprawdzenia wszystkich publicznych poziomów osobno dla każdego gracza."
           },
           "mine": {
             "title": "Poziomy z kredytem lub przejściem",
@@ -593,7 +622,7 @@
         "fields": {
           "difficulty": {
             "title": "Jedna trudność",
-            "desc": "<code>difficulty(\"G10\")</code> zwraca wiersz z <code>total</code>, <code>cleared</code> i <code>ratio</code>.",
+            "desc": "<code>difficulty(label)</code> uwzględnia wszystkie długości poziomów o wskazanej aktualnej trudności. W <code>difficulty(label, maxDurationMs)</code> wpisz limit w milisekundach bezpośrednio jako dodatnią liczbę całkowitą. Liczą się tylko poziomy o znanej, dodatniej długości, ściśle mniejszej od limitu. Przykładowo <code>1200000</code> oznacza mniej niż 20 minut. Silnik grupuje te poziomy według tożsamości określonej dla odznaki. <code>total</code> podaje liczbę wymaganych tożsamości, a <code>cleared</code> liczbę tych, które gracz zaliczył. <code>ratio</code> to <code>cleared</code> podzielone przez <code>total</code> lub null, gdy zbiór jest pusty. Przejście powiązanego poziomu może zaliczyć tę samą tożsamość, jeśli również ten poziom spełnia limit długości.",
             "example": "<code>difficulty(\"G10\").cleared</code> to 6, gdy sześć poziomów G10 jest przejście. <code>.ratio</code> to cleared podzielone przez total."
           },
           "sequence": {
@@ -628,8 +657,8 @@
           },
           "pack": {
             "title": "Id poziomów paczki",
-            "desc": "<code>pack()</code> to id poziomów w paczce tej odznaki. Poziom wymieniony dwa razy liczy się raz.",
-            "example": "<code>count(pack())</code> to 12, gdy paczka wymienia 12 poziomów. Poziom wymieniony dwa razy i tak liczy się raz."
+            "desc": "<code>pack()</code> zwraca identyfikatory publicznych poziomów w paczce wybranej dla tej odznaki. Każda pozycja na liście wlicza się do rozmiaru paczki.",
+            "example": "Dla identyfikatorów <code>[12, 12, 34]</code> funkcja <code>count(pack())</code> zwraca 3. Jedno przejście poziomu 12 zalicza obie jego pozycje."
           },
           "complete": {
             "title": "Zestaw schartowany",

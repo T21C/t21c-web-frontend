@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import api from '@/utils/api';
 import { routes } from '@/api/routes';
 import { MetaTags, AccessDenied } from '@/components/common/display';
+import BadgeIcon from '@/components/common/display/BadgeIcon';
 import { buildStaticPageMeta } from '@/utils/meta';
 import { CustomSelect, StateDisplay } from '@/components/common/selectors';
 import { CopyIcon, EditIcon, QuestionmarkCircleIcon, RefreshIcon, TrashIcon } from '@/components/common/icons';
@@ -13,6 +14,7 @@ import { PopupShell } from '@/components/common/PopupShell';
 import { DragDropContext, Draggable, Droppable } from 'react-beautiful-dnd';
 import { useAuth } from '@/contexts/AuthContext';
 import { hasFlag, permissionFlags } from '@/utils/UserPermissions';
+import { ICON_SIZE } from '@/utils/Utility';
 import BadgeHelpPopup from '@/components/popups/Badges/BadgeHelpPopup';
 import BadgeAwardRequestBrowser from '@/components/popups/Badges/BadgeAwardRequestBrowser';
 import './badgeAdminPage.css';
@@ -324,7 +326,13 @@ function BadgeEditorPopup({
               {t('badges.admin.description', { defaultValue: 'Description' })}
               <textarea value={form.description} rows={3} maxLength={180} onChange={(event) => setField('description', event.target.value)} />
             </label>
-            <label>{t('badges.admin.icon')}<input value={form.icon} onChange={(event) => setField('icon', event.target.value)} /></label>
+            <label>
+              {t('badges.admin.icon')}
+              <span className="badge-editor-popup__icon-field">
+                <BadgeIcon icon={form.icon} className="badge-editor-popup__icon-preview" />
+                <input value={form.icon} onChange={(event) => setField('icon', event.target.value)} />
+              </span>
+            </label>
             <label>{t('badges.admin.color')}<input value={form.color} onChange={(event) => setField('color', event.target.value)} /></label>
             <StateDisplay label={t('badges.admin.purple')} states={['off', 'on']} currentState={form.purple ? 'on' : 'off'} onChange={(next) => setField('purple', next === 'on')} />
             <div className="badge-editor-popup__labels">
@@ -1087,7 +1095,10 @@ const BadgeAdminPage = () => {
               openBadgeEditor(row);
             }}
           >
-            <span className="badge-admin-page__card-title">{row.name}</span>
+            <span className="badge-admin-page__card-title">
+              <BadgeIcon icon={row.display?.icon} size={ICON_SIZE.SMALL} className="badge-admin-page__badge-icon" />
+              <span>{row.name}</span>
+            </span>
             <span className="badge-admin-page__card-meta">{row.audience} · {row.grantMode}</span>
             <code className="badge-admin-page__card-script">
               {row.params?.expression || t('badges.admin.noScript', { defaultValue: 'No grant script' })}

@@ -6,11 +6,15 @@ import api from '@/utils/api';
 import { routes } from '@/api/routes';
 import { ScoreCard } from '@/components/cards';
 import { MetaTags } from '@/components/common/display';
+import BadgeIcon from '@/components/common/display/BadgeIcon';
 import { CameraIcon } from '@/components/common/icons';
 import { CustomSelect } from '@/components/common/selectors';
 import BadgeAwardRequestPopup from '@/components/popups/Badges/BadgeAwardRequestPopup';
 import { buildStaticPageMeta } from '@/utils/meta';
-import { ICON_SIZE, selectIconSize } from '@/utils/Utility';
+import { useDifficultyContext } from '@/contexts/DifficultyContext';
+import { profileDifficultyClearCounts } from '@/utils/profileIconSlots';
+import { buildDifficultyBadgeMatrix } from './difficultyBadgeMatrix';
+import DifficultyBadgeGrid from './DifficultyBadgeGrid';
 import './badgeSectionPage.css';
 
 const SLOT_COUNT = 5;
@@ -129,18 +133,10 @@ function badgeCreditText(badge, t) {
     : t('badges.credit', { credit, next });
 }
 
-function BadgeMark({ badge }) {
-  if (badge?.icon && /^https?:\/\//.test(badge.icon)) {
-    return <img className="badge-section__icon" src={selectIconSize(badge.icon, ICON_SIZE.MEDIUM)} alt="" />;
-  }
-  return <span className="badge-section__glyph">{badge?.icon || '🏅'}</span>;
-}
-
-const BadgeSectionPage = ({ audience }) => {
+const BadgeSectionContent = ({ audience, ownerId }) => {
   const { t } = useTranslation('pages');
+  const { difficulties, difficultyDict, loading: loadingDifficulties } = useDifficultyContext();
   const location = useLocation();
-  const params = useParams();
-  const ownerId = audience === 'creator' ? params.creatorId : params.playerId;
   const [payload, setPayload] = useState(null);
   const [slots, setSlots] = useState([]);
   const [query, setQuery] = useState('');
@@ -190,9 +186,18 @@ const BadgeSectionPage = ({ audience }) => {
     { value: 'purple', label: t('badges.tonePurple') },
     { value: 'plain', label: t('badges.tonePlain') },
   ], [t]);
+  const progress = audience === 'player' ? payload?.difficultyProgress : null;
+  const matrix = useMemo(() => {
+    if (!progress || loadingDifficulties || !difficulties.length) return null;
+    const clearCounts = profileDifficultyClearCounts(progress.clearsByDifficulty, progress.worldsFirstByDifficulty, difficultyDict);
+    return buildDifficultyBadgeMatrix({ badges, difficulties, clearCounts });
+  }, [progress, loadingDifficulties, difficulties, difficultyDict, badges]);
+  const listedBadges = useMemo(() => matrix
+    ? matrix.otherBadges.concat(matrix.rows.flatMap(row => row.cells.flatMap(cell => cell.badges)))
+    : badges, [matrix, badges]);
   const visibleBadges = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return badges.filter((badge) => {
+    return listedBadges.filter((badge) => {
       if (needle && !`${badge.name || ''} ${badge.description || ''}`.toLowerCase().includes(needle)) return false;
       if (status === 'earned' && !badge.earned) return false;
       if (status === 'locked' && badge.earned) return false;
@@ -201,8 +206,22 @@ const BadgeSectionPage = ({ audience }) => {
       if (tone === 'plain' && badge.purple) return false;
       return true;
     });
-  }, [badges, query, status, tone, slots]);
-  const sections = useMemo(() => badgeSections(visibleBadges), [visibleBadges]);
+  }, [listedBadges, query, status, tone, slots]);
+  const visible = useMemo(() => new Set(visibleBadges), [visibleBadges]);
+  const filtering = Boolean(query.trim() || status !== 'all' || tone !== 'all');
+  const matrixRows = useMemo(() => {
+    if (!matrix) return [];
+    if (!filtering) return matrix.rows;
+    // Apply the filters to displayed badges after deriving the cell's state from all earned badges.
+    return matrix.rows.map(row => ({
+      ...row,
+      cells: row.cells.map(cell => ({ ...cell, badges: cell.badges.filter(badge => visible.has(badge)) }))
+        .filter(cell => cell.badges.length),
+    })).filter(row => row.cells.length);
+  }, [matrix, visible, filtering]);
+  const sections = useMemo(() => badgeSections(
+    matrix ? matrix.otherBadges.filter(badge => visible.has(badge)) : visibleBadges,
+  ), [matrix, visible, visibleBadges]);
 
   const toggle = (badge) => {
     if (!payload?.canEquip || !badge.earned) return;
@@ -259,6 +278,94 @@ const BadgeSectionPage = ({ audience }) => {
     }
   };
 
+  const renderBadge = (badge) => {
+    const creditText = badgeCreditText(badge, t);
+    const stat = badge.stat || 'barThenNumber';
+    const showBar = badge.bar && stat !== 'tier' && (barPercent(badge.bar, badge.earned) > 0 || creditText);
+    const confirms = (badge.confirm || []).filter((row) => row.clear);
+    const legendary = String(badge.tierLabel || '').toLowerCase() === 'legendary';
+    const maxed = atMaxTier(badge);
+    return (
+      <article
+        key={badge.id}
+        className={[
+          'badge-section__card',
+          badge.earned && 'badge-section__card--earned',
+          badge.purple && 'badge-section__card--purple',
+          legendary && 'badge-section__card--legendary',
+          badge.manual && 'badge-section__card--review',
+          slots.includes(badge.id) && 'badge-section__card--slotted',
+        ].filter(Boolean).join(' ')}
+      >
+        {badge.manual && (
+          <span
+            className="badge-section__review"
+            tabIndex={0}
+            role="img"
+            aria-label={t('badges.reviewHint', { defaultValue: 'A reviewer awards this badge. The clear video needs to show a webcam.' })}
+            data-hint={t('badges.reviewHint', { defaultValue: 'A reviewer awards this badge. The clear video needs to show a webcam.' })}
+          >
+            <CameraIcon size={16} color="currentColor" />
+          </span>
+        )}
+        {payload?.canEquip && badge.requestable && (
+          <div className="badge-section__request">
+            <button
+              type="button"
+              className="btn-fill-secondary"
+              onClick={() => openRequest(badge)}
+            >
+              {(badge.pendingRequests || []).length > 0
+                ? t('badges.request.edit', { defaultValue: 'Edit request' })
+                : t('badges.request.submit', { defaultValue: 'Submit request' })}
+            </button>
+          </div>
+        )}
+        <button
+          type="button"
+          className="badge-section__card-main"
+          onClick={() => toggle(badge)}
+          disabled={!payload?.canEquip || !badge.earned}
+        >
+          <span className="badge-section__plate">
+            <BadgeIcon icon={badge.icon} className="badge-section__icon" />
+          </span>
+          <span className="badge-section__copy">
+            <span className="badge-section__headline">
+              <span className="badge-section__name">{badge.name}</span>
+              {badge.earned && badge.tier > 0 && (
+                <span className={`badge-section__tier${maxed ? ' badge-section__tier--max' : ''}`}>
+                  {maxed
+                    ? t('badges.maxTier', { defaultValue: 'Max tier' })
+                    : t('badges.tier', { tier: badge.tier })}
+                </span>
+              )}
+              {badge.tierLabel && <span className="badge-section__label">{badge.tierLabel}</span>}
+            </span>
+            {badge.description && <span className="badge-section__desc" title={badge.description}>{badge.description}</span>}
+          </span>
+        </button>
+        {(showBar || creditText) && (
+          <div className="badge-section__meter">
+            {showBar && (
+              <div className="badge-section__bar" aria-hidden="true">
+                <span style={{ width: `${barPercent(badge.bar, badge.earned)}%` }} />
+              </div>
+            )}
+            {creditText && <span className="badge-section__credit">{creditText}</span>}
+          </div>
+        )}
+        {confirms.length > 0 && (
+          <div className="badge-section__confirms">
+            {confirms.map((row) => (
+              <ScoreCard key={row.passId} scoreData={row.clear} mode="compact" />
+            ))}
+          </div>
+        )}
+      </article>
+    );
+  };
+
   return (
     <main className="badge-section">
       <MetaTags {...pageMeta} />
@@ -270,7 +377,7 @@ const BadgeSectionPage = ({ audience }) => {
             <div key={index} className={`badge-section__slot${badge?.purple ? ' badge-section__slot--purple' : ''}`}>
               {badge ? (
                 <>
-                  <BadgeMark badge={badge} />
+                  <BadgeIcon icon={badge.icon} className="badge-section__icon" />
                   <span>{badge.name}</span>
                   {badge.tierLabel && <span className="badge-section__label">{badge.tierLabel}</span>}
                   {payload?.canEquip && (
@@ -291,7 +398,7 @@ const BadgeSectionPage = ({ audience }) => {
       {payload?.canEquip && (
         <button type="button" className="badge-section__save" onClick={save}>{t('badges.saveEquip')}</button>
       )}
-      {badges.length > 0 && (
+      {listedBadges.length > 0 && (
         <div className="badge-section__filters">
           <label className="badge-section__search">
             <span>{t('badges.search')}</span>
@@ -318,105 +425,20 @@ const BadgeSectionPage = ({ audience }) => {
             width="12rem"
             isSearchable={false}
           />
-          <p className="badge-section__count">{t('badges.showing', { count: visibleBadges.length, total: badges.length })}</p>
+          <p className="badge-section__count">{t('badges.showing', { count: visibleBadges.length, total: listedBadges.length })}</p>
         </div>
       )}
       <div className="badge-section__groups">
-        {badges.length === 0 && <p>{t('badges.empty')}</p>}
-        {badges.length > 0 && visibleBadges.length === 0 && <p>{t('badges.noMatches')}</p>}
+        {matrixRows.length > 0 && <DifficultyBadgeGrid playerId={ownerId} rows={matrixRows} renderBadge={renderBadge} />}
+        {badges.length === 0 && !matrix && <p>{t('badges.empty')}</p>}
+        {listedBadges.length > 0 && visibleBadges.length === 0 && <p>{t('badges.noMatches')}</p>}
         {sections.map((section) => (
           <section key={section.key} className="badge-section__group">
             <h2 className="badge-section__group-title">
               {section.name || t('badges.ungrouped')}
             </h2>
             <div className="badge-section__grid">
-              {section.badges.map((badge) => {
-                const creditText = badgeCreditText(badge, t);
-                const stat = badge.stat || 'barThenNumber';
-                const showBar = badge.bar && stat !== 'tier' && (barPercent(badge.bar, badge.earned) > 0 || creditText);
-                const confirms = (badge.confirm || []).filter((row) => row.clear);
-                const legendary = String(badge.tierLabel || '').toLowerCase() === 'legendary';
-                const maxed = atMaxTier(badge);
-                return (
-                <article
-                  key={badge.id}
-                  className={[
-                    'badge-section__card',
-                    badge.earned && 'badge-section__card--earned',
-                    badge.purple && 'badge-section__card--purple',
-                    legendary && 'badge-section__card--legendary',
-                    badge.manual && 'badge-section__card--review',
-                    slots.includes(badge.id) && 'badge-section__card--slotted',
-                  ].filter(Boolean).join(' ')}
-                >
-                  {badge.manual && (
-                    <span
-                      className="badge-section__review"
-                      tabIndex={0}
-                      role="img"
-                      aria-label={t('badges.reviewHint', { defaultValue: 'A reviewer awards this badge. The clear video needs to show a webcam.' })}
-                      data-hint={t('badges.reviewHint', { defaultValue: 'A reviewer awards this badge. The clear video needs to show a webcam.' })}
-                    >
-                      <CameraIcon size={16} color="currentColor" />
-                    </span>
-                  )}
-                  {payload?.canEquip && badge.requestable && (
-                    <div className="badge-section__request">
-                      <button
-                        type="button"
-                        className="btn-fill-secondary"
-                        onClick={() => openRequest(badge)}
-                      >
-                        {(badge.pendingRequests || []).length > 0
-                          ? t('badges.request.edit', { defaultValue: 'Edit request' })
-                          : t('badges.request.submit', { defaultValue: 'Submit request' })}
-                      </button>
-                    </div>
-                  )}
-                  <button
-                    type="button"
-                    className="badge-section__card-main"
-                    onClick={() => toggle(badge)}
-                    disabled={!payload?.canEquip || !badge.earned}
-                  >
-                    <span className="badge-section__plate">
-                      <BadgeMark badge={badge} />
-                    </span>
-                    <span className="badge-section__copy">
-                      <span className="badge-section__headline">
-                        <span className="badge-section__name">{badge.name}</span>
-                        {badge.earned && badge.tier > 0 && (
-                          <span className={`badge-section__tier${maxed ? ' badge-section__tier--max' : ''}`}>
-                            {maxed
-                              ? t('badges.maxTier', { defaultValue: 'Max tier' })
-                              : t('badges.tier', { tier: badge.tier })}
-                          </span>
-                        )}
-                        {badge.tierLabel && <span className="badge-section__label">{badge.tierLabel}</span>}
-                      </span>
-                      {badge.description && <span className="badge-section__desc" title={badge.description}>{badge.description}</span>}
-                    </span>
-                  </button>
-                  {(showBar || creditText) && (
-                    <div className="badge-section__meter">
-                      {showBar && (
-                        <div className="badge-section__bar" aria-hidden="true">
-                          <span style={{ width: `${barPercent(badge.bar, badge.earned)}%` }} />
-                        </div>
-                      )}
-                      {creditText && <span className="badge-section__credit">{creditText}</span>}
-                    </div>
-                  )}
-                  {confirms.length > 0 && (
-                    <div className="badge-section__confirms">
-                      {confirms.map((row) => (
-                        <ScoreCard key={row.passId} scoreData={row.clear} mode="compact" />
-                      ))}
-                    </div>
-                  )}
-                </article>
-                );
-              })}
+              {section.badges.map(renderBadge)}
             </div>
           </section>
         ))}
@@ -436,4 +458,8 @@ const BadgeSectionPage = ({ audience }) => {
   );
 };
 
-export default BadgeSectionPage;
+export default function BadgeSectionPage({ audience }) {
+  const { creatorId, playerId } = useParams();
+  const ownerId = audience === 'creator' ? creatorId : playerId;
+  return <BadgeSectionContent key={`${audience}:${ownerId}`} audience={audience} ownerId={ownerId} />;
+}
