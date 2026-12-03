@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 // eslint-disable-next-line import/extensions -- Node's test runner requires the ESM file extension.
 import { buildDifficultyBadgeMatrix } from '../src/pages/account/BadgeSectionPage/difficultyBadgeMatrix.js';
+// eslint-disable-next-line import/extensions -- Node's test runner requires the ESM file extension.
+import { getDifficultyBadgeArt } from '../src/utils/difficultyBadgeArt.js';
 
 const badge = (slug, earned = false) => ({ slug, earned, id: slug });
 
@@ -77,6 +79,32 @@ test('named exceptions and all quantum tiers match the catalog and existing badg
     assert.equal(cells.get(key).state, 'pp');
     assert.equal(cells.get(key).badges[0], badges[i]);
   });
+});
+
+test('GQ and UQ light their regular icon for a WF and use only PP art after earning PP', () => {
+  const tiers = ['GQ', 'UQ'].flatMap(family => Array.from({ length: 5 }, (_, i) => family + i));
+  const difficulties = tiers.map((name, i) => ({ id: i + 1, name }));
+  for (const [count, wf, pp, expected] of [
+    [0, false, false, 'locked'],
+    [1, false, false, 'clear'], // A WF from the profile rollup, without a WF badge.
+    [0, true, false, 'clear'],
+    [0, false, true, 'pp'],
+    [1, false, true, 'pp'],
+    [0, true, true, 'pp'],
+  ]) {
+    const clearCounts = Object.fromEntries(difficulties.map(({ id }) => [id, count]));
+    const badges = tiers.flatMap(tier => [
+      badge('wf-' + tier.toLowerCase(), wf),
+      badge('pp-' + tier.toLowerCase(), pp),
+    ]);
+    const cells = cellsOf(buildDifficultyBadgeMatrix({ badges, difficulties, clearCounts }));
+    for (const key of tiers) {
+      const { state } = cells.get(key);
+      assert.equal(state, expected, key);
+      const variant = pp ? 'pp' : 'regular';
+      assert.equal(getDifficultyBadgeArt(key, state), `/badge-art/${variant}/${key.toLowerCase()}.webp`);
+    }
+  }
 });
 
 test('show only returned badges and retain unrelated cards, including historical Im Possible', () => {

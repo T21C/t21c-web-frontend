@@ -38,10 +38,10 @@ export function buildDifficultyBadgeMatrix({ badges = [], difficulties = [], cle
         const entry = badgesByTier.get(key);
         const earnedImpossible = key === 'Impossible' && (historicalImpossible || entry?.badges.some(badge => badge.earned));
         if (key === 'Impossible' && !earnedImpossible && clearCount <= 0) return [];
-        let state = clearCount > 0 || earnedImpossible ? 'clear' : 'locked';
         // Earned badges can reflect a chart's previous difficulty, even when its current clear count is zero.
-        if (entry?.wf && entry?.pp) state = 'wfpp';
-        else if (entry?.wf) state = 'wf';
+        let state = clearCount > 0 || earnedImpossible || entry?.wf ? 'clear' : 'locked';
+        // Quantum tiers use the regular icon for a WF and upgrade only to PP.
+        if (entry?.wf && !/^[GU]Q[0-4]$/.test(key)) state = entry.pp ? 'wfpp' : 'wf';
         else if (entry?.pp) state = 'pp';
         return { key, difficulty, clearCount, state, badges: entry?.badges ?? [] };
       }),
