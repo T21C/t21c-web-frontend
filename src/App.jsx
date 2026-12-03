@@ -182,7 +182,7 @@ function App() {
           <Route path='admin' element={<PrivateRoute><Pages.AdminPage /></PrivateRoute>} />
           <Route path='admin/badges' element={<PrivateRoute><Pages.BadgeAdminPage /></PrivateRoute>} />
           <Route path='admin/rules' element={<PrivateRoute><Pages.RulesAdminPage /></PrivateRoute>} />
-          <Route path='rules/censor' element={<Pages.CensorRulesPage />} />
+          <Route path='rules' element={<Pages.RulesPage />} />
           <Route path='admin/submissions' element={<PrivateRoute><Pages.SubmissionManagementPage /></PrivateRoute>} />
           <Route path='rating/zen' element={<Pages.RatingZenPage />} />
           {/* Single route so opening /rating/:levelId does not remount and reset Virtuoso scroll */}

@@ -1,0 +1,67 @@
+/* tuf-search: #RulesPage #rulesPage #misc #rules */
+.rules-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: min(52rem, 100%);
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+.rules-page::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--color-black-t80);
+}
+
+.rules-page .rules-page__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.rules-page h1,
+.rules-page p {
+  margin: 0;
+}
+
+.rules-page .tab-header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.rules-page .submission-tabs {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.rules-page .tab-button {
+  padding: 0.75rem 1.5rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--color-white);
+  background-color: var(--color-white-t10);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.rules-page .tab-button:hover {
+  background-color: var(--color-white-t20);
+}
+
+.rules-page .tab-button.active {
+  background-color: var(--color-white-t30);
+}
+
+.rules-page .rules-page__intro {
+  max-width: 40rem;
+  color: var(--color-white-t75, rgba(255, 255, 255, 0.75));
+}

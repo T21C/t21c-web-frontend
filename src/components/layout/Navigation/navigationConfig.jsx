@@ -345,7 +345,7 @@ export const createNavigationConfig = (context = {}) => {
           { to: "/mods", translationKey: "navigation.main.dropdowns.more.mods" },
           { to: "/terms-of-service", translationKey: "navigation.main.dropdowns.more.tos" },
           { to: "/privacy-policy", translationKey: "navigation.main.dropdowns.more.privacyPolicy" },
-          { to: "/rules/censor", translationKey: "navigation.main.dropdowns.more.censorRules" },
+          { to: "/rules", translationKey: "navigation.main.dropdowns.more.rules" },
           {
             to: "https://api.tuforums.com/docs/",
             translationKey: "navigation.main.dropdowns.more.apiDocs",

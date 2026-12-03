@@ -39,7 +39,7 @@ const LevelCensorReasons = ({ levelId, censored }) => {
           {reason.body && <MarkdownText>{reason.body}</MarkdownText>}
         </article>
       ))}
-      <p><Link to="/rules/censor">{t('rules.censorLink')}</Link></p>
+      <p><Link to="/rules?tab=censor">{t('rules.censorLink')}</Link></p>
     </section>
   );
 };

@@ -88,7 +88,7 @@ const TermsOfServicePage = lazy(() => import('./misc/TermsOfServicePage/TermsOfS
 const HealthCheckPage = lazy(() => import('./misc/HealthCheckPage/HealthCheckPage'));
 const AssetsCatalogPage = lazy(() => import('./misc/AssetsPage/AssetsPage'));
 const ResourcesPage = lazy(() => import('./misc/ResourcesPage/ResourcesPage'));
-const CensorRulesPage = lazy(() => import('./misc/CensorRulesPage/CensorRulesPage'));
+const RulesPage = lazy(() => import('./misc/RulesPage/RulesPage'));
 const ResourcesEditPage = lazy(() => import('./misc/ResourcesPage/ResourcesEditPage'));
 const ModsPage = lazy(() => import('./misc/ModsPage/ModsPage'));
 const ModsEditPage = lazy(() => import('./misc/ModsPage/ModsEditPage'));
@@ -180,7 +180,7 @@ export {
     HealthCheckPage,
     AssetsCatalogPage,
     ResourcesPage,
-    CensorRulesPage,
+    RulesPage,
     ResourcesEditPage,
     ModsPage,
     ModsEditPage,
