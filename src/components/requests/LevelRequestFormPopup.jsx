@@ -14,6 +14,7 @@ import { uploadLevelZip } from '@/utils/submissions/levelSubmission';
 import { prepareArchiveForUpload } from '@/utils/zipUtils';
 import { CLIENT_PREF_KEYS, getClientPreference, setClientPreferences } from '@/utils/clientPreferences';
 import { isSilentCurationAnnouncementName } from '@/utils/curationTypeFamilies';
+import { CDN_IMAGE_ACCEPT, isCdnSupportedImageMimeType } from '@/config/constants/cdnImageAccept';
 import {
   CREATOR_EDITABLE_KINDS,
   INFO_KINDS,
@@ -42,6 +43,9 @@ import {
   isReportRequestType,
   REPORT_OTHER_SLUG,
   REPORT_REASON_MIN_LENGTH,
+  REPORT_EVIDENCE_MAX_FILES,
+  REPORT_EVIDENCE_MAX_MB,
+  reportEvidenceUrls,
 } from './levelRequestShared';
 import { useUnsavedClose } from '@/hooks/useUnsavedClose';
 import { useArchiveFilePaste } from '@/hooks/useArchiveFilePaste';
@@ -158,7 +162,12 @@ const LevelRequestFormPopup = ({
     keptDownload: Boolean(initialKeptDownload),
     creditSignature: creditSignature(initialInfo.credits, initialInfo.team),
     reportRuleSlug: payload.ruleSlug || '',
+    evidenceUrls: reportEvidenceUrls(payload),
   }));
+  const [keptEvidenceUrls, setKeptEvidenceUrls] = useState(() => reportEvidenceUrls(payload));
+  const [evidenceFiles, setEvidenceFiles] = useState([]);
+  const evidenceFilesRef = useRef(evidenceFiles);
+  evidenceFilesRef.current = evidenceFiles;
   const [tagsReady, setTagsReady] = useState(type !== 'tag' || hasStoredTarget || seededApplied != null);
   const [appliedCurationIds, setAppliedCurationIds] = useState(seededCurationIds);
   const [curationTypeIds, setCurationTypeIds] = useState(initialCurationTarget);
@@ -306,9 +315,14 @@ const LevelRequestFormPopup = ({
       if (requestableTargetIds == null || baseline.targetIds == null) return false;
       if (!sameIdSet(requestableTargetIds, withoutUnrequestableTagIds(baseline.targetIds, communityTagSources))) return true;
     }
-    if (isReport && reportRuleSlug !== baseline.reportRuleSlug) return true;
+    if (isReport) {
+      if (reportRuleSlug !== baseline.reportRuleSlug) return true;
+      if (keptEvidenceUrls.length !== baseline.evidenceUrls.length
+        || keptEvidenceUrls.some((url, index) => url !== baseline.evidenceUrls[index])) return true;
+      if (evidenceFiles.length > 0) return true;
+    }
     return false;
-  }, [artistId, artistName, baseline, communityTagSources, creditList, creditTeam, curationTypeIds, downloadFile, infoValue, isReport, keptDownload, kind, reason, reportRuleSlug, requestableTargetIds, requestedBaseScore, requestedCurveMeta, requestedPpBaseScore, requestedRating, songId, songName, suffix, type]);
+  }, [artistId, artistName, baseline, communityTagSources, creditList, creditTeam, curationTypeIds, downloadFile, evidenceFiles, infoValue, isReport, keptDownload, keptEvidenceUrls, kind, reason, reportRuleSlug, requestableTargetIds, requestedBaseScore, requestedCurveMeta, requestedPpBaseScore, requestedRating, songId, songName, suffix, type]);
   const { requestClose } = useUnsavedClose({ isDirty, onClose });
 
   useEffect(() => {
@@ -330,6 +344,55 @@ const LevelRequestFormPopup = ({
       cancelled = true;
     };
   }, [i18n.language, isReport, type]);
+
+  useEffect(() => () => {
+    evidenceFilesRef.current.forEach((item) => {
+      if (item.preview) URL.revokeObjectURL(item.preview);
+    });
+  }, []);
+
+  const evidenceCount = keptEvidenceUrls.length + evidenceFiles.length;
+  const evidenceInputId = `report-evidence-${request?.id || 'new'}`;
+
+  const addEvidenceFiles = (event) => {
+    const incoming = Array.from(event.target.files || []);
+    event.target.value = '';
+    if (incoming.length === 0) return;
+    const maxBytes = REPORT_EVIDENCE_MAX_MB * 1024 * 1024;
+    if (incoming.some((file) => file.size > maxBytes)) {
+      toast.error(t('levelRequests.errors.evidence_size', { maxMb: REPORT_EVIDENCE_MAX_MB }));
+      return;
+    }
+    if (incoming.some((file) => file.type && !isCdnSupportedImageMimeType(file.type))) {
+      toast.error(t('levelRequests.errors.evidence_type'));
+      return;
+    }
+    const remaining = REPORT_EVIDENCE_MAX_FILES - keptEvidenceUrls.length - evidenceFiles.length;
+    if (remaining <= 0) {
+      toast.error(t('levelRequests.errors.evidence_max', { max: REPORT_EVIDENCE_MAX_FILES }));
+      return;
+    }
+    if (incoming.length > remaining) {
+      toast.error(t('levelRequests.errors.evidence_max', { max: REPORT_EVIDENCE_MAX_FILES }));
+    }
+    const accepted = incoming.slice(0, remaining).map((file) => ({
+      file,
+      preview: URL.createObjectURL(file),
+    }));
+    if (accepted.length > 0) setEvidenceFiles((prev) => [...prev, ...accepted]);
+  };
+
+  const removeKeptEvidence = (index) => {
+    setKeptEvidenceUrls((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const removeNewEvidence = (index) => {
+    setEvidenceFiles((prev) => {
+      const removed = prev[index];
+      if (removed?.preview) URL.revokeObjectURL(removed.preview);
+      return prev.filter((_, i) => i !== index);
+    });
+  };
 
   const reportOptions = useMemo(() => {
     const groups = reportGroups || [];
@@ -672,9 +735,21 @@ const LevelRequestFormPopup = ({
         body.uploadJobId = crypto.randomUUID();
         setUploadProgress({ phase: 'submitting', percent: 100 });
       }
-      const response = request
-        ? await api.patch(routes.database.levelRequests.byId(request.id), body)
-        : await api.post(routes.database.levelRequests.create(levelId), body);
+      let response;
+      if (isReport) {
+        const formData = new FormData();
+        formData.append('meta', JSON.stringify({ ...body, evidences: keptEvidenceUrls }));
+        evidenceFiles.forEach((item) => {
+          formData.append('evidence', item.file);
+        });
+        response = request
+          ? await api.patch(routes.database.levelRequests.byId(request.id), formData)
+          : await api.post(routes.database.levelRequests.create(levelId), formData);
+      } else {
+        response = request
+          ? await api.patch(routes.database.levelRequests.byId(request.id), body)
+          : await api.post(routes.database.levelRequests.create(levelId), body);
+      }
       finishSaved(response.data?.request, response.data);
     } catch (err) {
       if (err?.name === 'AbortError' || err?.name === 'CanceledError') return;
@@ -699,9 +774,11 @@ const LevelRequestFormPopup = ({
     >
       <CloseButton variant="floating" onClick={requestClose} />
       <h2>
-        {request
-          ? t('levelRequests.form.editTitle', { type: t(`levelRequests.types.${type}`) })
-          : t('levelRequests.form.title', { type: t(`levelRequests.types.${type}`) })}
+        {isReport
+          ? t('levelRequests.form.reportTitle')
+          : t(request ? 'levelRequests.form.editTitle' : 'levelRequests.form.title', {
+            type: t(`levelRequests.types.${type}`),
+          })}
       </h2>
       <form
         className="level-requests__form"
@@ -987,6 +1064,66 @@ const LevelRequestFormPopup = ({
             </span>
           )}
         </label>
+        {isReport && (
+          <div className="level-requests__field">
+            <span>{t('levelRequests.form.evidence')}</span>
+            <span className="level-requests__hint">
+              {t('levelRequests.form.evidenceHint', { max: REPORT_EVIDENCE_MAX_FILES, maxMb: REPORT_EVIDENCE_MAX_MB })}
+            </span>
+            {evidenceCount < REPORT_EVIDENCE_MAX_FILES && (
+              <>
+                <input
+                  id={evidenceInputId}
+                  className="level-requests__file-input"
+                  type="file"
+                  accept={CDN_IMAGE_ACCEPT}
+                  multiple
+                  onChange={addEvidenceFiles}
+                />
+                <label htmlFor={evidenceInputId} className="level-requests__button level-requests__evidence-pick">
+                  {t('levelRequests.form.evidenceUpload', { count: evidenceCount, max: REPORT_EVIDENCE_MAX_FILES })}
+                </label>
+              </>
+            )}
+            {evidenceCount >= REPORT_EVIDENCE_MAX_FILES && (
+              <span className="level-requests__hint">
+                {t('levelRequests.form.evidenceUpload', { count: evidenceCount, max: REPORT_EVIDENCE_MAX_FILES })}
+              </span>
+            )}
+            {(keptEvidenceUrls.length > 0 || evidenceFiles.length > 0) && (
+              <div className="level-requests__evidence-list">
+                {keptEvidenceUrls.map((url, index) => (
+                  <div key={`kept-${url}`} className="level-requests__evidence-item">
+                    <img src={url} alt="" />
+                    <button
+                      type="button"
+                      className="level-requests__button level-requests__button--icon"
+                      onClick={() => removeKeptEvidence(index)}
+                      aria-label={t('levelRequests.form.evidenceRemove')}
+                      title={t('levelRequests.form.evidenceRemove')}
+                    >
+                      <TrashIcon size={14} color="currentColor" />
+                    </button>
+                  </div>
+                ))}
+                {evidenceFiles.map((item, index) => (
+                  <div key={item.preview || item.file.name} className="level-requests__evidence-item">
+                    <img src={item.preview} alt="" />
+                    <button
+                      type="button"
+                      className="level-requests__button level-requests__button--icon"
+                      onClick={() => removeNewEvidence(index)}
+                      aria-label={t('levelRequests.form.evidenceRemove')}
+                      title={t('levelRequests.form.evidenceRemove')}
+                    >
+                      <TrashIcon size={14} color="currentColor" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
         <div className="level-requests__actions">
           {uploadProgress.phase !== 'idle' && (
             <span className="level-requests__hint level-requests__upload-progress">{progressLabel()}</span>

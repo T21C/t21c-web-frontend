@@ -15,11 +15,18 @@ export const GalleryInspectPopup = ({
   onDelete = null,
   canDelete = false,
   showTitleHeader = true,
+  initialIndex = 0,
 }) => {
   const { t } = useTranslation(['components', 'common']);
   const imageRef = useRef(null);
   const containerRef = useRef(null);
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const evidenceList = Array.isArray(evidence) ? evidence : [];
+  const [currentIndex, setCurrentIndex] = useState(() => {
+    const length = evidenceList.length;
+    const n = Number(initialIndex);
+    if (!Number.isFinite(n) || length <= 0) return 0;
+    return Math.min(Math.max(Math.trunc(n), 0), length - 1);
+  });
   const [zoom, setZoom] = useState(1);
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
@@ -28,7 +35,6 @@ export const GalleryInspectPopup = ({
   const maxZoom = 5;
   const defaultZoom = 1;
   const minZoom = 0.5;
-  const evidenceList = Array.isArray(evidence) ? evidence : [];
 
   useEffect(() => {
     const handleEscapeKey = (event) => {

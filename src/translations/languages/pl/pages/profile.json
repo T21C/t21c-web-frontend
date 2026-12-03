@@ -95,6 +95,8 @@
   },
   "funFacts": {
     "difficultyHeaderGridCellTooltip": "{{name}} · {{count}} ukończeń",
+    "difficultyFrameCreditPp": "{{count}} PP",
+    "difficultyFrameCreditWf": "{{count}} WF",
     "clearsByTypeTooltip": "{{count}} unikalnych poziomów ukończonych",
     "clearsByTypeTooltipWithReclears": "{{unique}} unikalnych poziomów ukończonych ({{total}} przejść łącznie)"
   },

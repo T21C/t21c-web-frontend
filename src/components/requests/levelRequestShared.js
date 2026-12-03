@@ -4,6 +4,15 @@ export const REQUEST_TYPES = ['rerate', 'info_change', 'tag', 'curation', 'curat
 export const REPORT_REQUEST_TYPES = ['level_report', 'pass_report'];
 export const REPORT_OTHER_SLUG = 'other';
 export const REPORT_REASON_MIN_LENGTH = 10;
+export const REPORT_EVIDENCE_MAX_FILES = 5;
+export const REPORT_EVIDENCE_MAX_MB = 10;
+
+export function reportEvidenceUrls(payload) {
+  if (!Array.isArray(payload?.evidences)) return [];
+  return payload.evidences
+    .filter((url) => typeof url === 'string' && url.trim())
+    .map((url) => url.trim());
+}
 
 export function isReportRequestType(type) {
   return type === 'level_report' || type === 'pass_report';
