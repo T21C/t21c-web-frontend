@@ -222,8 +222,12 @@ const SettingsPlayerPage = () => {
   );
 
   const difficultyPanelAchievementById = useMemo(
-    () => difficultyAchievementKindById(playerBadges, difficulties),
-    [playerBadges, difficulties],
+    () => difficultyAchievementKindById(
+      playerBadges,
+      difficulties,
+      playerData?.funFacts?.worldsFirstAndPpByDifficulty,
+    ),
+    [playerBadges, difficulties, playerData?.funFacts?.worldsFirstAndPpByDifficulty],
   );
 
   const iconSlots = useMemo(

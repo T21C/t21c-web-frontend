@@ -88,16 +88,20 @@ function frameCreditForKind(kind, credit) {
 
 /**
  * Map difficulty id → frame kind plus the WF and PP counts that earned it.
- * GQ/UQ only map to `pp`, and only when a PP (or WF+PP) badge is earned
- * on that Q or on a rated G/U in the same four-rank bucket.
+ * GQ/UQ only take the PP frame, and only for a pass that is both the world's
+ * first and the world's first pure perfect. Separate WF and PP clears, even
+ * on the same rated rank, do not qualify. That pass is counted on the Q tier
+ * of its current G/U rating, or on the GQ/UQ cell while the chart is still unrated.
  * Impossible and Qq use `wf-impossible`, `pp-impossible`, and `pp-qq`.
  * Those badges already resolved the difficulty at clear time.
  *
  * @param {Array<{ slug?: string; earned?: boolean; credit?: number }> | null | undefined} badges
  * @param {Array<{ id?: number | string; name?: string }> | Record<string, { id?: number | string; name?: string }> | null | undefined} difficulties
+ * @param {Record<string, number> | object | null | undefined} [worldsFirstAndPpByDifficulty]
+ *        `funFacts.worldsFirstAndPpByDifficulty`: passes with both flags on one clear.
  * @returns {Record<string, { kind: "wf" | "pp" | "wfpp"; wf: number; pp: number }>}
  */
-export function difficultyAchievementKindById(badges, difficulties) {
+export function difficultyAchievementKindById(badges, difficulties, worldsFirstAndPpByDifficulty) {
   /** @type {Record<string, "wf" | "pp" | "wfpp">} */
   const kindByToken = {};
   /** @type {Record<string, { wf: number; pp: number }>} */
@@ -133,36 +137,61 @@ export function difficultyAchievementKindById(badges, difficulties) {
     }
 
     const token = difficultyNameTokenLower(d.name);
-    let kind = kindByToken[token];
-    if (!kind) continue;
-    // GQ/UQ cells only take the PP frame, never WF or combined.
-    if (qParsed) {
-      if (kind !== "pp" && kind !== "wfpp") continue;
-      kind = "pp";
-    }
+    const kind = kindByToken[token];
+    if (!kind || qParsed) continue;
     const credit = frameCreditForKind(kind, creditByToken[token]);
     byId[String(d.id)] = { kind, ...credit };
   }
 
-  // A Q is rerated after the first clear, so a rated G/U world's-first PP
-  // (e.g. U11) belongs on that letter's Q tier cell (UQ2), not only on U11.
+  applySameClearWfPpToQuantum(byId, list, qIdByTier, worldsFirstAndPpByDifficulty);
+  return byId;
+}
+
+/**
+ * One clear that is both world's first and world's first pure perfect.
+ * Rated G/U counts land on that letter's Q tier. A chart still on GQ/UQ
+ * counts on that cell.
+ *
+ * @param {Record<string, { kind: "wf" | "pp" | "wfpp"; wf: number; pp: number }>} byId
+ * @param {Array<{ id?: number | string; name?: string }>} list
+ * @param {Record<"G" | "U", Record<number, number | string>>} qIdByTier
+ * @param {Record<string, number> | object | null | undefined} worldsFirstAndPpByDifficulty
+ */
+function applySameClearWfPpToQuantum(byId, list, qIdByTier, worldsFirstAndPpByDifficulty) {
+  const counts =
+    worldsFirstAndPpByDifficulty && typeof worldsFirstAndPpByDifficulty === "object"
+      ? worldsFirstAndPpByDifficulty
+      : {};
+  /** @type {Map<string, { id?: number | string; name?: string }>} */
+  const byDiffId = new Map();
   for (const d of list) {
     if (!d || d.id == null) continue;
-    const parsed = parsePguDifficultyName(d.name);
-    if (!parsed || (parsed.letter !== "G" && parsed.letter !== "U")) continue;
-    const token = difficultyNameTokenLower(d.name);
-    if (kindByToken[token] !== "wfpp") continue;
-    const tier = pguNumberToQTier(parsed.n);
-    const qId = tier == null ? null : qIdByTier[parsed.letter][tier];
-    if (qId == null) continue;
-    const key = String(qId);
+    byDiffId.set(String(d.id), d);
+  }
+
+  const addPp = (diffId, count) => {
+    const key = String(diffId);
     const current = byId[key] ?? { kind: "pp", wf: 0, pp: 0 };
     current.kind = "pp";
     current.wf = 0;
-    current.pp += creditByToken[token]?.pp || 0;
+    current.pp += count;
     byId[key] = current;
+  };
+
+  for (const [diffIdKey, raw] of Object.entries(counts)) {
+    const count = Number(raw) || 0;
+    if (count <= 0) continue;
+    const d = byDiffId.get(String(diffIdKey));
+    if (!d) continue;
+    const rated = parsePguDifficultyName(d.name);
+    if (rated && (rated.letter === "G" || rated.letter === "U")) {
+      const tier = pguNumberToQTier(rated.n);
+      const qId = tier == null ? null : qIdByTier[rated.letter][tier];
+      if (qId != null) addPp(qId, count);
+      continue;
+    }
+    if (parseQDifficultyName(d.name)) addPp(d.id, count);
   }
-  return byId;
 }
 
 function emptyQTierState() {

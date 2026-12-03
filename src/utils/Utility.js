@@ -258,13 +258,30 @@ export function sortLevelCredits(credits) {
     .map(({ credit }) => credit);
 }
   
+function trimmedDisplayText(value) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+/**
+ * Team label from any shape the API uses.
+ * A non-empty name always wins over charter/vfx credit formatting.
+ */
+export function creatorTeamLabel(level) {
+  if (!level) return "";
+  const direct = level.team;
+  const fromTeam = typeof direct === "string"
+    ? direct
+    : (direct && typeof direct === "object" ? direct.name : "");
+  return trimmedDisplayText(fromTeam)
+    || trimmedDisplayText(level.teamObject?.name)
+    || trimmedDisplayText(level.teamName);
+}
+
 export function formatCreatorDisplay (level) {
-    // If team exists, it takes priority
     if (!level) return "";
 
-    if (level.team) {
-      return level.team;
-    }
+    const team = creatorTeamLabel(level);
+    if (team) return team;
 
     const sortedCredits = sortLevelCredits(level.levelCredits);
     // If no credits, fall back to creator field

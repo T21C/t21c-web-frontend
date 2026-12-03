@@ -154,10 +154,7 @@ const LevelRequestDetail = ({
         .filter(Boolean)
         .join(' - ');
   const creatorLine = request.type === 'rerate'
-    ? formatCreatorDisplay({
-        team: typeof request.level?.team === 'string' ? request.level.team : '',
-        levelCredits: request.level?.levelCredits,
-      })
+    ? formatCreatorDisplay(request.level)
     : '';
   const showCreators = creatorLine && creatorLine !== 'No credits';
 

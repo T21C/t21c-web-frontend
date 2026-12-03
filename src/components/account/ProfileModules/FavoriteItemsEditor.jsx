@@ -48,12 +48,8 @@ function favoriteEntityFromSearch(kind, row) {
 
 function levelCharterLabel(level) {
   if (!level) return "";
-  if (typeof level.team === "string" && level.team.trim()) return level.team.trim();
-  if (Array.isArray(level.levelCredits) && level.levelCredits.length > 0) {
-    const label = formatCreatorDisplay(level);
-    return label && label !== "No credits" ? label : "";
-  }
-  return "";
+  const label = formatCreatorDisplay(level);
+  return label && label !== "No credits" ? label : "";
 }
 
 function describeFavoriteEntity(item, difficultyDict, t) {

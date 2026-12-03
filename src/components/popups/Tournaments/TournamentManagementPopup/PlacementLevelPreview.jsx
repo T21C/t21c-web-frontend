@@ -35,6 +35,8 @@ const PlacementLevelPreview = ({ linkedLevel, emptyLabel, onEdit, editLabel, rea
     song: linkedLevel.song,
     artist: linkedLevel.artist,
     team: linkedLevel.team,
+    teamName: linkedLevel.teamName,
+    teamObject: linkedLevel.teamObject,
     levelCredits: linkedLevel.levelCredits,
   };
   const diffId = linkedLevel.diffId;
