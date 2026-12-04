@@ -1,6 +1,7 @@
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { loadTranslations } from './utils/loadTranslations';
+import { translationKeyMarkProcessor } from './translationKeyMark';
 
 import { persistAppLanguage, readBootLanguage } from '@/utils/clientPreferences';
 
@@ -62,10 +63,13 @@ const initializeTranslations = async () => {
   const currentLang = normalizeLanguage(readBootLanguage());
 
   await i18next
+    .use(translationKeyMarkProcessor)
     .use(initReactI18next)
     .init({
       lng: currentLang,
       fallbackLng: DEFAULT_LANGUAGE,
+      postProcess: ['translationKeyMark'],
+      postProcessPassResolved: true,
       interpolation: {
         escapeValue: false,
         nestingSeparator: '$',

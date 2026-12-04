@@ -211,6 +211,16 @@ const TranslationsPage = () => {
         <h1 className="translations-page__title">{t('translations.title')}</h1>
 
         <section className="translations-page__section">
+          <h2>{t('translations.helper.entryTitle')}</h2>
+          <p>{t('translations.helper.entryBody')}</p>
+          <div className="translations-page__button-group">
+            <Link to="/translation/helper" className="translations-page__button">
+              {t('translations.helper.entryCta')}
+            </Link>
+          </div>
+        </section>
+
+        <section className="translations-page__section">
           <h2>{t('translations.verifier.title')}</h2>
           <p>{t('translations.verifier.description')}</p>
 

@@ -15,6 +15,7 @@ import { AccessDenied } from "@/components/common/display";
 import { toast } from "react-hot-toast";
 import { toastIfRateLimited, getRateLimitMessage } from "@/utils/rateLimitError";
 import { hasFlag, permissionFlags } from "@/utils/UserPermissions";
+import { isTranslatorViewAll } from "@/utils/translationHelper/translatorViewAll";
 import { formatDate } from "@/utils/Utility";
 import i18next from "i18next";
 
@@ -740,7 +741,7 @@ const BackupPage = () => {
       </div>
       <ScrollButton />
       
-      {showInitialPasswordModal && (
+      {showInitialPasswordModal && !isTranslatorViewAll() && (
         <div className="password-modal">
           <div className="password-modal-content">
             <h3>{t('backup.passwordModal.title')}</h3>

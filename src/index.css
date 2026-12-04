@@ -241,6 +241,15 @@ input {
   pointer-events: none;
 }
 
+.app-notifications > div > div {
+  overflow-wrap: anywhere;
+}
+
+.app-notifications > div > div > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 /* Body-level host for persistent FABs. Created by getFloatChromeRoot(). */
 .tuf-float-chrome {
   position: fixed;
