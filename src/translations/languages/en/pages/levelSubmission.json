@@ -33,6 +33,9 @@
   },
   "tooltip": "Unknown difficulty, will submit but please make sure it's readable by the managers. Correct diff ex.: G13; P7~P13; 21.1+; 19~20.0+",
   "suffixTooltip": "This will be put after the song name, for example, \"<bold>Nerfed</bold>\" here will result in \"Song Name <bold>Nerfed</bold>\"",
+  "tooltips": {
+    "downloadImport": "Will try to download the archive from here"
+  },
   "buttons": {
     "addCharter": "Add Charter",
     "addVfxer": "Add VFX-er",
