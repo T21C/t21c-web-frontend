@@ -1,551 +1,311 @@
 import { routes } from '@/api/routes';
 // tuf-search: #SubmissionCreatorPopup #submissionCreatorPopup #popups #levels #submissionCreator
-import React, { useState, useEffect } from 'react';
+import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SearchField } from '@/components/common/SearchField';
-import { PopupShell } from '@/components/common/PopupShell';
-import { CustomSelect } from '@/components/common/selectors';
 import { CreatorStatusBadge } from '@/components/common/display';
+import { EntityAssignPopup } from '@/components/popups/EntityAssignPopup';
 import api from '@/utils/api';
-import './submissionCreatorPopup.css';
-import { CloseButton } from '@/components/common/buttons';
 
 const CreditRole = {
   CHARTER: 'charter',
   VFXER: 'vfxer',
   SPECIAL_THANKS: 'specialThanks',
-  TEAM: 'team'
+  TEAM: 'team',
 };
 
 const ROLE_LABELS = {
   charter: 'Charter',
-  vfxer: 'Vfxer',
+  vfxer: 'VFXer',
   specialThanks: 'Special Thanks',
   team: 'Team',
 };
 
-const roleOptions = Object.entries(CreditRole).map(([, value]) => ({
-  value,
-  label: ROLE_LABELS[value] || value.charAt(0).toUpperCase() + value.slice(1)
-}));
-
-// Helper function to get unique level count from credits
 const getUniqueLevelCount = (credits) => {
   if (!credits || !Array.isArray(credits)) return 0;
-  
-  // Extract unique level IDs using Set for better performance
-  const uniqueLevelIds = new Set(credits.map(credit => credit.levelId));
-  return uniqueLevelIds.size;
+  return new Set(credits.map((credit) => credit.levelId)).size;
 };
 
-// Helper function to get role-specific credit count
 const getRoleCreditCount = (credits, role) => {
   if (!credits || !Array.isArray(credits)) return 0;
-  return credits.filter(credit => credit.role === role).length;
+  return credits.filter((credit) => credit.role === role).length;
 };
 
-export const SubmissionCreatorPopup = ({ submission, onClose, onUpdate, initialRole, initialRequest }) => {
+function aliasNames(aliases) {
+  if (!Array.isArray(aliases)) return [];
+  return aliases
+    .map((entry) => (typeof entry === 'string' ? entry : entry?.alias || entry?.name))
+    .filter(Boolean);
+}
+
+function EntityRow({ entity, isTeam }) {
+  const aliases = aliasNames(entity?.aliases);
+  return (
+    <>
+      <span className="entity-assign-popup__name">
+        {entity?.name}
+        {entity?.id != null && ` (ID: ${entity.id})`}
+      </span>
+      {aliases.length > 0 && (
+        <span className="entity-assign-popup__aliases">[{aliases.join(', ')}]</span>
+      )}
+      {!isTeam && entity?.user?.username && (
+        <span className="entity-assign-popup__meta">({entity.user.username})</span>
+      )}
+      {isTeam && entity?.members && (
+        <span className="entity-assign-popup__meta">({entity.members.length})</span>
+      )}
+      {!isTeam && entity?.verificationStatus && (
+        <CreatorStatusBadge status={entity.verificationStatus} size="small" />
+      )}
+    </>
+  );
+}
+
+export const SubmissionCreatorPopup = ({
+  submission,
+  onClose,
+  onUpdate,
+  initialRole,
+  initialRequest,
+}) => {
   const { t } = useTranslation(['components', 'common']);
-
-  // Core state
-  const [selectedRole, setSelectedRole] = useState(initialRole || CreditRole.CHARTER);
-  const [selectedCreatorId, setSelectedCreatorId] = useState(initialRequest?.creatorId || null);
-  const [selectedTeamId, setSelectedTeamId] = useState(initialRequest?.teamId || null);
-  const [creatorDetails, setCreatorDetails] = useState(null);
-  const [teamDetails, setTeamDetails] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
-  const [isLoadingDetails, setIsLoadingDetails] = useState(false);
-
-  // Search state
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState([]);
-  const [isSearching, setIsSearching] = useState(false);
-
-  // Create state
-  const [showCreateForm, setShowCreateForm] = useState(false);
-  const [newName, setNewName] = useState('');
-  const [newAliases, setNewAliases] = useState('');
-  const [isCreating, setIsCreating] = useState(false);
-
-  // Track if we're in team mode
+  const selectedRole = initialRole || CreditRole.CHARTER;
   const isTeamMode = selectedRole === CreditRole.TEAM;
+  const initialId = isTeamMode ? initialRequest?.teamId : initialRequest?.creatorId;
+  const initialName = isTeamMode
+    ? (typeof initialRequest?.teamName === 'string' ? initialRequest.teamName : '')
+    : (typeof initialRequest?.creatorName === 'string' ? initialRequest.creatorName : '');
+  const committed = initialId != null ? { id: initialId, name: initialName } : null;
 
-  // Track the request being edited
-  const [editingRequestId, setEditingRequestId] = useState(initialRequest?.id || null);
-
-  // Load initial creator/team details if they exist
-  useEffect(() => {
-    const loadInitialDetails = async () => {
-      if (initialRequest) {
-        setEditingRequestId(initialRequest.id);
-        
-        if (initialRequest.creatorId || initialRequest.teamId) {
-          setIsLoadingDetails(true);
-          try {
-            if (initialRequest.creatorId) {
-              setSelectedCreatorId(initialRequest.creatorId);
-              await fetchCreatorDetails(initialRequest.creatorId);
-            } else if (initialRequest.teamId) {
-              setSelectedTeamId(initialRequest.teamId);
-              await fetchTeamDetails(initialRequest.teamId);
-            }
-          } catch (error) {
-            console.error('Error loading initial details:', error);
-            setError(t('submissionCreator.messages.error.loadDetailsFailed'));
-          } finally {
-            setIsLoadingDetails(false);
-          }
-        } else if (initialRequest.isNewRequest) {
-          setNewName(initialRequest.creatorName || initialRequest.teamName || '');
-          setShowCreateForm(true);
-        }
-      }
-    };
-
-    loadInitialDetails();
-  }, [initialRequest]);
-
-  // Handle search
-  useEffect(() => {
-    const searchEntities = async () => {
-      if (!searchQuery.trim()) {
-        setSearchResults([]);
-        return;
-      }
-
-      setIsSearching(true);
-      try {
-        let response;
-        if (isTeamMode) {
-          response = await api.get(routes.teamsV3.search(), {
-            params: { query: searchQuery },
-          });
-        } else {
-          response = await api.get(`${routes.database.creators.root()}/search/${encodeURIComponent(searchQuery)}`);
-        }
-        const body = response.data;
-        setSearchResults(Array.isArray(body) ? body : (body?.results ?? []));
-      } catch (error) {
-        console.error('Error searching:', error);
-        setError(t('submissionCreator.messages.error.searchFailed'));
-        setSearchResults([]);
-      } finally {
-        setIsSearching(false);
-      }
-    };
-
-    const timeoutId = setTimeout(searchEntities, 300);
-    return () => clearTimeout(timeoutId);
-  }, [searchQuery, isTeamMode]);
-
-  const fetchCreatorDetails = async (creatorId) => {
-    if (!creatorId) return null;
-
-    try {
-      const response = await api.get(`${routes.database.creators.root()}/byId/${creatorId}`);
-      const creator = response.data;
-      
-      if (!creator) {
-        setError(t('submissionCreator.messages.error.creatorNotFound'));
-        return null;
-      }
-
-      setCreatorDetails(creator);
-      return creator;
-    } catch (error) {
-      console.error('Error fetching creator details:', error);
-      setError(t('submissionCreator.messages.error.loadDetailsFailed'));
-      return null;
-    }
-  };
-
-  const fetchTeamDetails = async (teamId) => {
-    if (!teamId) return;
-
-    try {
-      const response = await api.get(routes.teamsV3.byId(teamId));
-      const team = response.data;
-      
-      if (!team) {
-        setError(t('submissionCreator.messages.error.teamNotFound'));
-        return;
-      }
-
-      setTeamDetails(team);
-    } catch (error) {
-      console.error('Error fetching team details:', error);
-      setError(t('submissionCreator.messages.error.teamLoadFailed'));
-    }
-  };
-
-  const handleSelect = async (entity) => {
-    if (isTeamMode) {
-      setSelectedTeamId(entity.id);
-      await fetchTeamDetails(entity.id);
-    } else {
-      setSelectedCreatorId(entity.id);
-      await fetchCreatorDetails(entity.id);
-    }
-    setSearchQuery('');
-    setSearchResults([]);
-    setShowCreateForm(false);
-  };
-
-  const openCreateForm = () => {
-    setSelectedCreatorId(null);
-    setSelectedTeamId(null);
-    setCreatorDetails(null);
-    setTeamDetails(null);
-    setSearchQuery('');
-    setSearchResults([]);
-    setError('');
-    setShowCreateForm(true);
-  };
-
-  const handleCreate = async (e) => {
-    e.preventDefault();
-    if (isCreating) return; // Prevent multiple simultaneous submissions
-    setIsCreating(true);
-    setError('');
-
-    try {
-      // Add loading state to UI
-      setSuccess('');
-      setError('');
-
-      // Wait for any pending state updates
-      await new Promise(resolve => setTimeout(resolve, 100));
-
-      // Ensure we have the credit request ID
-      if (!initialRequest?.id) {
-        throw new Error('Credit request ID is missing');
-      }
-
-      const response = await api.post(
-        `${routes.admin.submissions.root()}/levels/${submission.id}/creators`,
-        {
-          name: newName.trim(),
-          aliases: newAliases
-            .split(',')
-            .map(alias => alias.trim())
-            .filter(alias => alias.length > 0),
-          role: selectedRole,
-          creditRequestId: initialRequest.id // Ensure this is passed correctly
-        }
-      );
-
-      // Wait for response to be fully processed
-      await new Promise(resolve => setTimeout(resolve, 100));
-
-      setShowCreateForm(false);
-      setNewName('');
-      setNewAliases('');
-      setSuccess(isTeamMode
-        ? t('submissionCreator.messages.success.teamCreatedAndAssigned')
-        : t('submissionCreator.messages.success.creatorCreatedAndAssigned'));
-
-      // Notify parent with complete updated data
-      onUpdate(response.data);
-      
-      // Add delay before closing to ensure state is updated
-      await new Promise(resolve => setTimeout(resolve, 500));
-      onClose();
-    } catch (error) {
-      console.error('Error in creation process:', error);
-      if (error.message === 'Credit request ID is missing') {
-        setError(t('submissionCreator.messages.error.creditRequestIdMissing'));
-      } else if (error.response?.status === 409) {
-        setError(error.response?.data?.error ||
-          (isTeamMode
-            ? t('submissionCreator.messages.error.teamNameExists')
-            : t('submissionCreator.messages.error.nameExists')));
+  const search = useCallback(
+    async (query, { signal }) => {
+      let response;
+      if (isTeamMode) {
+        response = await api.get(routes.teamsV3.search(), {
+          params: { query },
+          signal,
+        });
       } else {
-        setError(error.response?.data?.error ||
-          (isTeamMode
-            ? t('submissionCreator.messages.error.teamCreateFailed')
-            : t('submissionCreator.messages.error.createFailed')));
+        response = await api.get(
+          `${routes.database.creators.root()}/search/${encodeURIComponent(query)}`,
+          { signal },
+        );
       }
-    } finally {
-      setIsCreating(false);
-    }
-  };
+      const body = response.data;
+      return Array.isArray(body) ? body : (body?.results ?? []);
+    },
+    [isTeamMode],
+  );
 
-  const handleAssign = async () => {
-    if ((!selectedCreatorId && !isTeamMode) || 
-        (!selectedTeamId && isTeamMode)) return;
-    
-    setIsLoading(true);
-    setError('');
-    setSuccess('');
+  const loadDetails = useCallback(
+    async (entityId, { signal }) => {
+      if (isTeamMode) {
+        const response = await api.get(routes.teamsV3.byId(entityId), { signal });
+        const team = response.data;
+        if (!team) {
+          throw new Error(t('submissionCreator.messages.error.teamNotFound'));
+        }
+        return team;
+      }
+      const response = await api.get(`${routes.database.creators.root()}/byId/${entityId}`, {
+        signal,
+      });
+      const creator = response.data;
+      if (!creator) {
+        throw new Error(t('submissionCreator.messages.error.creatorNotFound'));
+      }
+      return creator;
+    },
+    [isTeamMode, t],
+  );
 
-    try {
-      // Ensure we have the credit request ID for creator assignments
+  const handleAssign = useCallback(
+    async (staged, details) => {
       if (!initialRequest?.id) {
-        throw new Error('Credit request ID is missing');
+        throw new Error(t('submissionCreator.messages.error.creditRequestIdMissing'));
       }
-
-      // Step 1: Update the submission
+      const name = details?.name || staged.name;
       const updateData = isTeamMode
         ? {
             teamRequestData: {
               ...submission.teamRequestData,
-              teamId: selectedTeamId,
-              teamName: teamDetails.name,
-              isNewRequest: false
-            }
+              teamId: staged.id,
+              teamName: name,
+              isNewRequest: false,
+            },
           }
         : {
-            creatorRequests: submission.creatorRequests.map(request => 
+            creatorRequests: submission.creatorRequests.map((request) =>
               request.id === initialRequest.id
                 ? {
                     ...request,
-                    creatorId: selectedCreatorId,
-                    creatorName: creatorDetails.name,
+                    creatorId: staged.id,
+                    creatorName: name,
                     role: selectedRole,
-                    isNewRequest: false
+                    isNewRequest: false,
                   }
-                : request
-            )
+                : request,
+            ),
           };
 
       const finalSubmission = await api.put(
         `${routes.admin.submissions.root()}/levels/${submission.id}/profiles`,
-        updateData
+        updateData,
       );
-
-      setSuccess(isTeamMode 
-        ? t('submissionCreator.messages.success.teamAssigned')
-        : t('submissionCreator.messages.success.creatorAssigned'));
-
-      // Notify parent with complete updated data
       onUpdate(finalSubmission.data);
-      setTimeout(onClose, 1500);
-    } catch (error) {
-      console.error('Error assigning:', error);
-      if (error.message === 'Credit request ID is missing') {
-        setError(t('submissionCreator.messages.error.creditRequestIdMissing'));
-      } else {
-        setError(isTeamMode 
-          ? t('submissionCreator.messages.error.teamAssignFailed')
-          : t('submissionCreator.messages.error.assignFailed'));
+    },
+    [initialRequest, isTeamMode, onUpdate, selectedRole, submission, t],
+  );
+
+  const handleCreate = useCallback(
+    async ({ name, extras }) => {
+      if (!initialRequest?.id) {
+        throw new Error(t('submissionCreator.messages.error.creditRequestIdMissing'));
       }
-    } finally {
-      setIsLoading(false);
-    }
-  };
+      const aliases = String(extras?.aliases || '')
+        .split(',')
+        .map((alias) => alias.trim())
+        .filter((alias) => alias.length > 0);
+      const response = await api.post(
+        `${routes.admin.submissions.root()}/levels/${submission.id}/creators`,
+        {
+          name,
+          aliases,
+          role: selectedRole,
+          creditRequestId: initialRequest.id,
+        },
+      );
+      onUpdate(response.data);
+    },
+    [initialRequest, onUpdate, selectedRole, submission, t],
+  );
 
-  const selectedDetails = isTeamMode ? teamDetails : creatorDetails;
-  
   return (
-    <PopupShell
+    <EntityAssignPopup
+      title={t('submissionCreator.title')}
+      contextLine={ROLE_LABELS[selectedRole] || selectedRole}
       onClose={onClose}
-      overlayClassName="submission-creator-popup-overlay"
-      panelClassName="submission-creator-popup"
-    >
-        <div className="popup-header">
-          <h2>{t('submissionCreator.title')}</h2>
-          <CloseButton
-            variant="inline"
-            onClick={onClose}
-            aria-label={t('buttons.close', { ns: 'common' })}
-          />
-        </div>
-
-        <div className="popup-content">
-          <div className="role-selector">
-            <label>{t('submissionCreator.role.label')}</label>
-            <CustomSelect
-              options={roleOptions}
-              value={roleOptions.find(opt => opt.value === selectedRole)}
-              onChange={(selected) => setSelectedRole(selected.value)}
-              className="role-select"
-              width="100%"
-              isDisabled
-            />
-          </div>
-
-          <div className="creator-selection">
-            <div className="current-creator">
-              <div className="current-creator-header">
-                {isTeamMode ? t('submissionCreator.currentTeam.label') : t('submissionCreator.currentCreator.label')}
-              </div>
-              <div className="current-creator-info">
-                {isLoadingDetails ? (
-                  <div className="current-creator-loading">
-                    {t('submissionCreator.loading')}
-                    <div className="loading-spinner" />
-                  </div>
-                ) : (
-                  <div className="creator-name-display">
-                    {selectedDetails ? (
-                      <>
-                        {selectedDetails.name} (ID: {isTeamMode ? selectedTeamId : selectedCreatorId})
-                        {selectedDetails.aliases?.length > 0 && (
-                          <span className="aliases">
-                            [{selectedDetails.aliases.join(', ')}]
-                          </span>
-                        )}
-                        {!isTeamMode && selectedDetails.user && (
-                          <span className="creator-discord">
-                            ({selectedDetails.user.username})
-                          </span>
-                        )}
-                        {isTeamMode && selectedDetails.members && (
-                          <span className="team-members">
-                            ({selectedDetails.members.length} {t('submissionCreator.teamStats.members')})
-                          </span>
-                        )}
-                        {!isTeamMode && selectedDetails.verificationStatus && (
-                          <CreatorStatusBadge
-                            status={selectedDetails.verificationStatus}
-                            size="small"
-                            className="verified-status"
-                          />
-                        )}
-                      </>
-                    ) : (
-                      isTeamMode ? t('submissionCreator.currentTeam.none') : t('submissionCreator.currentCreator.none')
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="creator-search-section">
-              {!showCreateForm ? (
-                <>
-                  <div className="search-input-wrapper">
-                    <SearchField
-                      type="text"
-                      className="search-input"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder={isTeamMode ? t('submissionCreator.search.teamPlaceholder') : t('submissionCreator.search.placeholder')}
-                    />
-                    <button 
-                      className="create-creator-button"
-                      onClick={openCreateForm}
-                    >
-                      {t('submissionCreator.buttons.createNew')}
-                    </button>
-                  </div>
-                  {isSearching ? (
-                    <div className="search-status">
-                      {t('loading.searching', { ns: 'common' })}
-                    </div>
-                  ) : searchQuery && (!Array.isArray(searchResults) || searchResults.length === 0) ? (
-                    <div className="search-status">
-                      {isTeamMode ? t('submissionCreator.search.noTeamsFound') : t('submissionCreator.search.noResults')}
-                    </div>
-                  ) : (
-                    <div className="search-results">
-                      {Array.isArray(searchResults) && searchResults.map((entity) => (
-                        <div
-                          key={entity.id}
-                          className="creator-result"
-                          onClick={() => handleSelect(entity)}
-                        >
-                          <span className="creator-name">
-                            {entity.name} (ID: {entity.id})
-                          </span>
-                          {entity.aliases?.length > 0 && (
-                            <span className="creator-aliases">
-                              [{entity.aliases.join(', ')}]
-                            </span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </>
-              ) : (
-                <form onSubmit={handleCreate} className="create-creator-form">
-                  <h3>{isTeamMode ? t('submissionCreator.teamForm.title') : t('submissionCreator.createForm.title')}</h3>
-                  <div className="form-group">
-                    <label>{isTeamMode ? t('submissionCreator.teamForm.name') : t('submissionCreator.createForm.name')}</label>
-                    <input
-                      type="text"
-                      value={newName}
-                      onChange={(e) => setNewName(e.target.value)}
-                      placeholder={isTeamMode ? t('submissionCreator.teamForm.namePlaceholder') : t('submissionCreator.createForm.namePlaceholder')}
-                      required
-                      disabled={isCreating}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label>{isTeamMode ? t('submissionCreator.teamForm.aliases') : t('submissionCreator.createForm.aliases')}</label>
-                    <input
-                      type="text"
-                      value={newAliases}
-                      onChange={(e) => setNewAliases(e.target.value)}
-                      placeholder={isTeamMode ? t('submissionCreator.teamForm.aliasesPlaceholder') : t('submissionCreator.createForm.aliasesPlaceholder')}
-                      disabled={isCreating}
-                    />
-                    <small>{isTeamMode ? t('submissionCreator.teamForm.aliasesHelp') : t('submissionCreator.createForm.aliasesHelp')}</small>
-                  </div>
-                  <div className="form-buttons">
-                    <button
-                      type="button"
-                      onClick={() => setShowCreateForm(false)}
-                      className="cancel-button btn-fill-ghost"
-                      disabled={isCreating}
-                    >
-                      {t('buttons.cancel', { ns: 'common' })}
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={isCreating || !newName.trim()}
-                      className={`submit-button btn-fill-primary ${isCreating ? 'loading' : ''}`}
-                    >
-                      {isCreating ? t('loading.creating', { ns: 'common' }) : 
-                        (isTeamMode ? t('submissionCreator.buttons.createTeam') : t('submissionCreator.buttons.create'))}
-                    </button>
-                  </div>
-                </form>
-              )}
-            </div>
-
-            {selectedDetails && !showCreateForm && (
-              <div className="creator-stats">
-                <h3>{isTeamMode ? t('submissionCreator.teamStats.title') : t('submissionCreator.stats.title')}</h3>
-                <div className="stats-content">
-                  {isTeamMode ? (
-                    <>
-                      <p>{t('submissionCreator.teamStats.totalLevels')}: {selectedDetails.levels?.length || 0}</p>
-                      <p>{t('submissionCreator.teamStats.memberCount')}: {selectedDetails.members?.length || 0}</p>
-                    </>
-                  ) : (
-                    <>
-                      <p>{t('submissionCreator.stats.totalLevels')}: {getUniqueLevelCount(selectedDetails.credits)}</p>
-                      <p>{t('submissionCreator.stats.charterCount')}: {getRoleCreditCount(selectedDetails.credits, 'charter')}</p>
-                      <p>{t('submissionCreator.stats.vfxerCount')}: {getRoleCreditCount(selectedDetails.credits, 'vfxer')}</p>
-                    </>
-                  )}
-                </div>
-              </div>
+      committed={committed}
+      allowCreate
+      startInCreate={Boolean(initialRequest?.isNewRequest) && initialId == null}
+      searchPlaceholder={
+        isTeamMode
+          ? t('submissionCreator.search.teamPlaceholder')
+          : t('submissionCreator.search.placeholder')
+      }
+      noResultsText={
+        isTeamMode
+          ? t('submissionCreator.search.noTeamsFound')
+          : t('submissionCreator.search.noResults')
+      }
+      currentLabel={
+        isTeamMode
+          ? t('submissionCreator.currentTeam.label')
+          : t('submissionCreator.currentCreator.label')
+      }
+      requestNewLabel={t('submissionCreator.buttons.createNew')}
+      assignLabel={
+        isTeamMode
+          ? t('submissionCreator.buttons.assignTeam')
+          : t('submissionCreator.buttons.assign')
+      }
+      createTitle={
+        isTeamMode ? t('submissionCreator.teamForm.title') : t('submissionCreator.createForm.title')
+      }
+      createNameLabel={
+        isTeamMode ? t('submissionCreator.teamForm.name') : t('submissionCreator.createForm.name')
+      }
+      createNamePlaceholder={
+        isTeamMode
+          ? t('submissionCreator.teamForm.namePlaceholder')
+          : t('submissionCreator.createForm.namePlaceholder')
+      }
+      createSubmitLabel={
+        isTeamMode ? t('submissionCreator.buttons.createTeam') : t('submissionCreator.buttons.create')
+      }
+      successAssign={
+        isTeamMode
+          ? t('submissionCreator.messages.success.teamAssigned')
+          : t('submissionCreator.messages.success.creatorAssigned')
+      }
+      successCreate={
+        isTeamMode
+          ? t('submissionCreator.messages.success.teamCreatedAndAssigned')
+          : t('submissionCreator.messages.success.creatorCreatedAndAssigned')
+      }
+      search={search}
+      loadDetails={loadDetails}
+      initialDraft={{
+        name: initialId == null ? initialName : '',
+        extras: { aliases: '' },
+      }}
+      renderResult={(row) => <EntityRow entity={row} isTeam={isTeamMode} />}
+      renderCurrent={(row, details) => <EntityRow entity={details || row} isTeam={isTeamMode} />}
+      renderDetails={(details) => (
+        <div className="entity-assign-popup__stats">
+          <h3>
+            {isTeamMode
+              ? t('submissionCreator.teamStats.title')
+              : t('submissionCreator.stats.title')}
+          </h3>
+          <div className="entity-assign-popup__stats-list">
+            {isTeamMode ? (
+              <>
+                <span>
+                  {t('submissionCreator.teamStats.totalLevels')}: {details.levels?.length || 0}
+                </span>
+                <span>
+                  {t('submissionCreator.teamStats.memberCount')}: {details.members?.length || 0}
+                </span>
+              </>
+            ) : (
+              <>
+                <span>
+                  {t('submissionCreator.stats.totalLevels')}: {getUniqueLevelCount(details.credits)}
+                </span>
+                <span>
+                  {t('submissionCreator.stats.charterCount')}:{' '}
+                  {getRoleCreditCount(details.credits, 'charter')}
+                </span>
+                <span>
+                  {t('submissionCreator.stats.vfxerCount')}:{' '}
+                  {getRoleCreditCount(details.credits, 'vfxer')}
+                </span>
+              </>
             )}
           </div>
-
-          {!showCreateForm && (
-            <div className="action-buttons">
-              <button
-                className={`btn-fill-success action-button ${isLoading || isLoadingDetails ? 'loading' : ''}`}
-                onClick={handleAssign}
-                disabled={(!selectedCreatorId && !isTeamMode) || (!selectedTeamId && isTeamMode) || isLoading || isLoadingDetails}
-              >
-                {isTeamMode ? t('submissionCreator.buttons.assignTeam') : t('submissionCreator.buttons.assign')}
-                {(isLoading || isLoadingDetails) && <div className="loading-spinner" />}
-              </button>
-            </div>
-          )}
-
-          {error && <div className="error-message">{error}</div>}
-          {success && <div className="success-message">{success}</div>}
         </div>
-    </PopupShell>
+      )}
+      renderCreateExtra={({ extras, setExtras, disabled }) => (
+        <div className="entity-assign-popup__field">
+          <label htmlFor="entity-assign-aliases">
+            {isTeamMode
+              ? t('submissionCreator.teamForm.aliases')
+              : t('submissionCreator.createForm.aliases')}
+          </label>
+          <input
+            id="entity-assign-aliases"
+            type="text"
+            value={extras.aliases || ''}
+            onChange={(event) => setExtras({ ...extras, aliases: event.target.value })}
+            placeholder={
+              isTeamMode
+                ? t('submissionCreator.teamForm.aliasesPlaceholder')
+                : t('submissionCreator.createForm.aliasesPlaceholder')
+            }
+            disabled={disabled}
+          />
+          <small>
+            {isTeamMode
+              ? t('submissionCreator.teamForm.aliasesHelp')
+              : t('submissionCreator.createForm.aliasesHelp')}
+          </small>
+        </div>
+      )}
+      onAssign={handleAssign}
+      onCreate={handleCreate}
+    />
   );
 };
 
-export default SubmissionCreatorPopup; 
+export default SubmissionCreatorPopup;

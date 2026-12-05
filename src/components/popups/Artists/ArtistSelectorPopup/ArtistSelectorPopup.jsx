@@ -1,406 +1,161 @@
 import { routes } from '@/api/routes';
 // tuf-search: #ArtistSelectorPopup #artistSelectorPopup #popups #artists #artistSelector
-import React, { useState, useEffect } from 'react';
+import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import api from '@/utils/api';
-import { SearchField } from '@/components/common/SearchField';
 import { CustomSelect } from '@/components/common/selectors';
-import './artistSelectorPopup.css';
-import { CloseButton } from '@/components/common/buttons';
-import { PopupShell } from '@/components/common/PopupShell';
+import { EntityAssignPopup } from '@/components/popups/EntityAssignPopup';
 import { normalizeArtistSearchQuery } from '@/utils/normalizeEntitySearchQuery';
 import { artistVerificationSelectOptions } from '@/utils/verificationStates';
+import { getVerificationClass } from '@/utils/Utility';
 
-export const ArtistSelectorPopup = ({ onClose, onSelect, initialArtist = null, allowCreate = true }) => {
+function aliasNames(aliases) {
+  if (!Array.isArray(aliases)) return [];
+  return aliases
+    .map((entry) => (typeof entry === 'string' ? entry : entry?.alias))
+    .filter(Boolean);
+}
+
+function ArtistRow({ artist }) {
   const { t } = useTranslation(['components', 'common']);
+  const aliases = aliasNames(artist?.aliases);
+  return (
+    <>
+      {artist?.avatarUrl && (
+        <img src={artist.avatarUrl} alt="" className="entity-assign-popup__avatar" />
+      )}
+      <span className="entity-assign-popup__name">{artist?.name}</span>
+      {aliases.length > 0 && (
+        <span className="entity-assign-popup__aliases">[{aliases.join(', ')}]</span>
+      )}
+      {artist?.verificationState && (
+        <span className={getVerificationClass(artist.verificationState)}>
+          {t(`verification.${artist.verificationState}`, { ns: 'common' })}
+        </span>
+      )}
+      {artist?.tufVerified && (
+        <span className={getVerificationClass('tuf_verified')}>
+          {t('verification.tuf_verified', { ns: 'common' })}
+        </span>
+      )}
+    </>
+  );
+}
 
+export const ArtistSelectorPopup = ({
+  onClose,
+  onSelect,
+  initialArtist = null,
+  allowCreate = true,
+}) => {
+  const { t } = useTranslation(['components', 'common']);
   const verificationStateOptions = artistVerificationSelectOptions(t);
+  const initialId = initialArtist?.id ?? null;
+  const initialName = typeof initialArtist?.name === 'string' ? initialArtist.name : '';
+  const committed = initialId != null ? { id: initialId, name: initialName } : null;
+  const initialVerification = initialArtist?.verificationState || 'unverified';
 
-  // Core state
-  const [selectedArtistId, setSelectedArtistId] = useState(initialArtist?.id || null);
-  const [artistDetails, setArtistDetails] = useState(initialArtist || null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
-  const [isLoadingDetails, setIsLoadingDetails] = useState(false);
+  const search = useCallback(async (query, { signal }) => {
+    const response = await api.get(routes.database.artists.root(), {
+      params: { search: query, page: 1, limit: 20 },
+      signal,
+    });
+    const data = response.data;
+    return Array.isArray(data) ? data : (data.artists || data.data || []);
+  }, []);
 
-  // Search state
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState([]);
-  const [isSearching, setIsSearching] = useState(false);
-
-  // Create state
-  const [showCreateForm, setShowCreateForm] = useState(false);
-  const [newName, setNewName] = useState('');
-  const [isCreating, setIsCreating] = useState(false);
-  const [verificationState, setVerificationState] = useState('unverified');
-
-  // Reset create form state when popup opens
-  useEffect(() => {
-    // Only show create form if we have an explicit new request (name but no id)
-    // Otherwise, reset the create form state
-    if (!allowCreate || !initialArtist || initialArtist.id || !initialArtist.name) {
-      setShowCreateForm(false);
-      setNewName('');
-      setVerificationState('unverified');
-    } else {
-      setVerificationState(initialArtist.verificationState || 'unverified');
+  const loadDetails = useCallback(async (artistId, { signal }) => {
+    const response = await api.get(routes.database.artists.byId(artistId), { signal });
+    const artist = response.data;
+    if (!artist) {
+      throw new Error(t('artistSelector.messages.error.artistNotFound'));
     }
-  }, [allowCreate, initialArtist]);
+    return artist;
+  }, [t]);
 
-  // Load initial artist details if they exist
-  useEffect(() => {
-    const loadInitialDetails = async () => {
-      if (initialArtist?.id) {
-        setSelectedArtistId(initialArtist.id);
-        setIsLoadingDetails(true);
-        try {
-          await fetchArtistDetails(initialArtist.id);
-        } catch (error) {
-          console.error('Error loading initial details:', error);
-          setError(t('artistSelector.messages.error.loadDetailsFailed'));
-        } finally {
-          setIsLoadingDetails(false);
-        }
-      }
-    };
-
-    loadInitialDetails();
-  }, [initialArtist]);
-
-  const handleCreateClick = () => {
-    setShowCreateForm(true);
-    setNewName(initialArtist.name);
-    setVerificationState(initialArtist?.verificationState || 'unverified');
-  };
-
-  // Handle search with pagination
-  useEffect(() => {
-    const searchArtists = async () => {
-      if (!searchQuery.trim()) {
-        setSearchResults([]);
-        return;
-      }
-
-      setIsSearching(true);
-      try {
-        const response = await api.get(routes.database.artists.root(), {
-          params: {
-            search: searchQuery,
-            page: 1,
-            limit: 20
-          }
-        });
-        
-        const data = response.data;
-        const artists = Array.isArray(data) ? data : (data.artists || data.data || []);
-        setSearchResults(artists);
-      } catch (error) {
-        console.error('Error searching artists:', error);
-        setError(t('artistSelector.messages.error.searchFailed'));
-        setSearchResults([]);
-      } finally {
-        setIsSearching(false);
-      }
-    };
-
-    const timeoutId = setTimeout(searchArtists, 300);
-    return () => clearTimeout(timeoutId);
-  }, [searchQuery]);
-
-  const fetchArtistDetails = async (artistId) => {
-    if (!artistId) return null;
-
-    try {
-      const response = await api.get(routes.database.artists.byId(artistId));
-      const artist = response.data;
-      
-      if (!artist) {
-        setError(t('artistSelector.messages.error.artistNotFound'));
-        return null;
-      }
-
-      setArtistDetails(artist);
-      return artist;
-    } catch (error) {
-      console.error('Error fetching artist details:', error);
-      setError(t('artistSelector.messages.error.loadDetailsFailed'));
-      return null;
-    }
-  };
-
-  const handleSelect = async (artist) => {
-    setSelectedArtistId(artist.id);
-    await fetchArtistDetails(artist.id);
-    setSearchQuery('');
-    setSearchResults([]);
-    setShowCreateForm(false);
-  };
-
-  const handleCreate = async (e) => {
-    e.preventDefault();
-    if (isCreating) return;
-    setIsCreating(true);
-    setError('');
-
-    try {
-      setSuccess('');
-      setError('');
-
-      // Return new artist request data
-      const newArtistData = {
-        artistName: newName.trim(),
-        isNewRequest: true,
-        verificationState: verificationState,
-      };
-
-      onSelect(newArtistData);
-      setSuccess(t('artistSelector.messages.success.artistCreated'));
-      
-      await new Promise(resolve => setTimeout(resolve, 500));
-      onClose();
-    } catch (error) {
-      console.error('Error creating artist:', error);
-      setError(error.response?.data?.error || t('artistSelector.messages.error.createFailed'));
-    } finally {
-      setIsCreating(false);
-    }
-  };
-
-  const handleAssign = async () => {
-    if (!selectedArtistId) return;
-    
-    setIsLoading(true);
-    setError('');
-    setSuccess('');
-
-    try {
-      const artistData = {
-        artistId: selectedArtistId,
-        artistName: artistDetails.name,
+  const handleAssign = useCallback(
+    async (staged, details) => {
+      const artist = details || staged;
+      await onSelect({
+        artistId: staged.id,
+        artistName: artist?.name || staged.name,
         isNewRequest: false,
-        verificationState: artistDetails.verificationState || null
-      };
+        verificationState: artist?.verificationState || null,
+      });
+    },
+    [onSelect],
+  );
 
-      onSelect(artistData);
-      setSuccess(t('artistSelector.messages.success.artistAssigned'));
-      setTimeout(onClose, 1500);
-    } catch (error) {
-      console.error('Error assigning artist:', error);
-      setError(t('artistSelector.messages.error.assignFailed'));
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const handleCreate = useCallback(
+    async ({ name, extras }) => {
+      await onSelect({
+        artistName: name,
+        isNewRequest: true,
+        verificationState: extras?.verificationState || 'unverified',
+      });
+    },
+    [onSelect],
+  );
 
   return (
-    <PopupShell
+    <EntityAssignPopup
+      title={t('artistSelector.title')}
       onClose={onClose}
-      overlayClassName="artist-selector-popup-overlay"
-      panelClassName="artist-selector-popup"
-    >
-        <div className="popup-header">
-          <h2>{t('artistSelector.title')}</h2>
-          <CloseButton
-            variant="inline"
-            onClick={onClose}
-            aria-label={t('buttons.close', { ns: 'common' })}
-          />
-        </div>
-
-        <div className="popup-content">
-          <div className="artist-selection">
-            <div className="current-artist">
-              <div className="current-artist-header">
-                {t('artistSelector.currentArtist.label')}
-              </div>
-              <div className="current-artist-info">
-                {isLoadingDetails ? (
-                  <div className="current-artist-loading">
-                    {t('loading.generic', { ns: 'common' })}
-                    <div className="loading-spinner" />
-                  </div>
-                ) : (
-                  <div className="artist-name-display">
-                    {artistDetails ? (
-                      <>
-                        {artistDetails.avatarUrl && (
-                          <img
-                            src={artistDetails.avatarUrl}
-                            alt={artistDetails.name}
-                            className="artist-avatar-small"
-                          />
-                        )}
-                        <span>{artistDetails.name}</span>
-                        {artistDetails.aliases?.length > 0 && (
-                          <span className="aliases">
-                            [{artistDetails.aliases.map(a => a.alias).join(', ')}]
-                          </span>
-                        )}
-                        {artistDetails.verificationState && (
-                          <span className={`verification-status ${artistDetails.verificationState}`}>
-                            {t(`verification.${artistDetails.verificationState}`, { ns: 'common' })}
-                          </span>
-                        )}
-                        {artistDetails.tufVerified && (
-                          <span className="verification-status tuf_verified">
-                            {t('verification.tuf_verified', { ns: 'common' })}
-                          </span>
-                        )}
-                      </>
-                    ) : (
-                      t('artistSelector.currentArtist.none')
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="artist-search-section">
-              {!showCreateForm ? (
-                <>
-                  <div className="search-input-wrapper">
-                    <SearchField
-                      type="text"
-                      autoComplete='off'
-                      className="search-input"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(normalizeArtistSearchQuery(e.target.value))}
-                      placeholder={t('artistSelector.search.placeholder')}
-                    />
-                    {allowCreate && (
-                      <button
-                        className="create-artist-button"
-                        onClick={handleCreateClick}
-                      >
-                        {t('artistSelector.buttons.createNew')}
-                      </button>
-                    )}
-                  </div>
-                  {isSearching ? (
-                    <div className="search-status">
-                      {t('loading.searching', { ns: 'common' })}
-                    </div>
-                  ) : searchQuery && (!Array.isArray(searchResults) || searchResults.length === 0) ? (
-                    <div className="search-status">
-                      {t('artistSelector.search.noResults')}
-                    </div>
-                  ) : (
-                    <div className="search-results">
-                      {Array.isArray(searchResults) && searchResults.map((artist) => (
-                        <div
-                          key={artist.id}
-                          className="artist-result"
-                          onClick={() => handleSelect(artist)}
-                        >
-                          {artist.avatarUrl && (
-                            <img
-                              src={artist.avatarUrl}
-                              alt={artist.name}
-                              className="artist-avatar-small"
-                            />
-                          )}
-                          <span className="artist-name">
-                            {artist.name}
-                          </span>
-                          {artist.aliases?.length > 0 && (
-                            <span className="artist-aliases">
-                              [{artist.aliases.map(a => a.alias).join(', ')}]
-                            </span>
-                          )}
-                          {artist.verificationState && (
-                            <span className={`verification-badge ${artist.verificationState}`}>
-                              {t(`verification.${artist.verificationState}`, { ns: 'common' })}
-                            </span>
-                          )}
-                          {artist.tufVerified && (
-                            <span className="verification-badge tuf_verified">
-                              {t('verification.tuf_verified', { ns: 'common' })}
-                            </span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </>
-              ) : (
-                <form onSubmit={handleCreate} className="create-artist-form">
-                  <h3>{t('artistSelector.createForm.title')}</h3>
-                  <div className="form-group">
-                    <label>{t('artistSelector.createForm.name')}</label>
-                    <input
-                      type="text"
-                      autoComplete='off'
-                      value={newName}
-                      onChange={(e) => setNewName(e.target.value)}
-                      placeholder={t('artistSelector.createForm.namePlaceholder')}
-                      required
-                      disabled={isCreating}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <CustomSelect
-                      label={t('artistSelector.createForm.verificationState')}
-                      options={verificationStateOptions}
-                      value={verificationStateOptions.find(opt => opt.value === verificationState) || verificationStateOptions[0]}
-                      onChange={(option) => setVerificationState(option?.value || 'unverified')}
-                      isDisabled={isCreating}
-                      width="100%"
-                    />
-                  </div>
-                  <div className="form-buttons">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowCreateForm(false);
-                        setNewName('');
-                        setVerificationState('unverified');
-                      }}
-                      className="cancel-button btn-fill-ghost"
-                      disabled={isCreating}
-                    >
-                      {t('buttons.cancel', { ns: 'common' })}
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={isCreating || !newName.trim()}
-                      className={`submit-button btn-fill-primary ${isCreating ? 'loading' : ''}`}
-                    >
-                      {isCreating ? t('loading.creating', { ns: 'common' }) : t('artistSelector.buttons.create')}
-                    </button>
-                  </div>
-                </form>
-              )}
-            </div>
-
-            {artistDetails && (
-              <div className="artist-stats">
-                <h3>{t('artistSelector.stats.title')}</h3>
-                <div className="stats-content">
-                  <p>{t('artistSelector.stats.levels')}: {artistDetails.levels?.length || 0}</p>
-                  {artistDetails.songCredits && artistDetails.songCredits.length > 0 && (
-                    <p>{t('artistSelector.stats.songs')}: {artistDetails.songCredits.length}</p>
-                  )}
-                </div>
-              </div>
+      committed={committed}
+      allowCreate={allowCreate}
+      searchPlaceholder={t('artistSelector.search.placeholder')}
+      noResultsText={t('artistSelector.search.noResults')}
+      currentLabel={t('artistSelector.currentArtist.label')}
+      requestNewLabel={t('artistSelector.buttons.createNew')}
+      assignLabel={t('artistSelector.buttons.assign')}
+      createTitle={t('artistSelector.createForm.title')}
+      createNameLabel={t('artistSelector.createForm.name')}
+      createNamePlaceholder={t('artistSelector.createForm.namePlaceholder')}
+      createSubmitLabel={t('artistSelector.buttons.create')}
+      successAssign={t('artistSelector.messages.success.artistAssigned')}
+      successCreate={t('artistSelector.messages.success.artistCreated')}
+      search={search}
+      loadDetails={loadDetails}
+      normalizeQuery={normalizeArtistSearchQuery}
+      initialDraft={{
+        name: initialId ? '' : initialName,
+        extras: { verificationState: initialVerification },
+      }}
+      renderResult={(row) => <ArtistRow artist={row} />}
+      renderCurrent={(row, details) => <ArtistRow artist={details || row} />}
+      renderDetails={(details) => (
+        <div className="entity-assign-popup__stats">
+          <h3>{t('artistSelector.stats.title')}</h3>
+          <div className="entity-assign-popup__stats-list">
+            <span>
+              {t('artistSelector.stats.levels')}: {details.levels?.length || 0}
+            </span>
+            {details.songCredits && details.songCredits.length > 0 && (
+              <span>
+                {t('artistSelector.stats.songs')}: {details.songCredits.length}
+              </span>
             )}
           </div>
-
-          <div className="action-buttons">
-            <button
-              className={`action-button btn-fill-success ${isLoading || isLoadingDetails ? 'loading' : ''}`}
-              onClick={handleAssign}
-              disabled={!selectedArtistId || isLoading || isLoadingDetails}
-            >
-              {t('artistSelector.buttons.assign')}
-              {(isLoading || isLoadingDetails) && <div className="loading-spinner" />}
-            </button>
-          </div>
-
-          {error && <div className="error-message">{error}</div>}
-          {success && <div className="success-message">{success}</div>}
         </div>
-    </PopupShell>
+      )}
+      renderCreateExtra={({ extras, setExtras, disabled }) => (
+        <CustomSelect
+          label={t('artistSelector.createForm.verificationState')}
+          options={verificationStateOptions}
+          value={
+            verificationStateOptions.find((opt) => opt.value === extras.verificationState) ||
+            verificationStateOptions[0]
+          }
+          onChange={(option) =>
+            setExtras({ ...extras, verificationState: option?.value || 'unverified' })
+          }
+          isDisabled={disabled}
+          width="100%"
+        />
+      )}
+      onAssign={handleAssign}
+      onCreate={handleCreate}
+    />
   );
 };
 

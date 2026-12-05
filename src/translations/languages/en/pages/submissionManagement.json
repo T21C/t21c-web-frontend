@@ -75,6 +75,7 @@
   },
   "lock": {
     "lock": "Lock submission",
+    "confirm": "Lock this submission? It cannot be allowed or declined while locked.",
     "unlock": "Unlock submission",
     "lockedHint": "Locked — cannot allow or decline",
     "failed": "Failed to update submission lock"
