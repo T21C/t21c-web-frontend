@@ -68,7 +68,7 @@ import {
   ReferenceIcon,
 } from "@/components/common/icons";
 import { CreatorIcon } from "@/components/common/icons/CreatorIcon";
-import { createEventSystem, formatBaseScore, formatCreatorDisplay, formatDate, formatPassDate, ICON_SIZE, isCdnUrl, normalizeKeyCount, selectIconSize, sortLevelCredits } from "@/utils/Utility";
+import { createEventSystem, creatorTeamLabel, formatBaseScore, formatDate, formatPassDate, ICON_SIZE, isCdnUrl, normalizeKeyCount, selectIconSize, sortLevelCredits } from "@/utils/Utility";
 import { formatAccuracyRatio } from "@/utils/statFormatters";
 import {
   formatAutoTilecountTooltip,
@@ -1374,7 +1374,8 @@ const LevelDetailPageContent = ({ mockData = null }) => {
 
   const renderCreatorHeaderDisplay = (level) => {
     if (!level) return null;
-    if (level.team) return <span className="level-creator-text">{level.team}</span>;
+    const teamName = creatorTeamLabel(level);
+    if (teamName) return <span className="level-creator-text">{teamName}</span>;
 
     const credits = sortLevelCredits(level.levelCredits);
     if (credits.length === 0) {

@@ -20,11 +20,18 @@ import { CloseButton, ReferencesButton } from '@/components/common/buttons';
 import { CheckmarkIcon, ChartIcon, EyeIcon, MetronomeIcon, SkipIcon, TimeIcon } from '@/components/common/icons';
 import { WebAdofaiViewerButton } from '@/components/popups/Levels';
 import { Tooltip } from '@/components/common/display/Tooltip';
+import TagConfidenceBar from '@/components/common/display/TagConfidenceBar/TagConfidenceBar';
+import { PpBasescoreEditTooltip } from '@/components/common/display/PpDifficultyIcon/PpDifficultyIcon';
 import { CommentFormatter, LevelMentionField } from '@/components/misc';
 import api from '@/utils/api';
 import { getLocalVideoPreview, getVideoEmbedModifierClass, getVideoIframeReferrerPolicy, getVideoIframeScrolling } from '@/utils/videoLink';
 import { formatCreatorDisplay, ICON_SIZE, selectIconSize } from '@/utils/Utility';
 import { formatAutoTilecountTooltip, formatDuration, getSongDisplayName } from '@/utils/levelHelpers';
+import {
+  COMMUNITY_TAG_CARD_CAP,
+  communityTagHoverTitle,
+  selectLevelCardDisplayTags,
+} from '@/utils/communityTags';
 import { canModerateCuration, canUseCurationZen, hasAnyFlag, hasFlag, permissionFlags } from '@/utils/UserPermissions';
 import toast from 'react-hot-toast';
 import { createViewDurationTracker } from '@/utils/viewDurationTracker';
@@ -102,7 +109,7 @@ const RatingZenPage = ({ mode = 'difficulty' }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
-  const { difficulties, difficultyDict, curationTypesDict } = useDifficultyContext();
+  const { difficulties, difficultyDict, curationTypesDict, tagsDict } = useDifficultyContext();
   const isCurationMode = mode === 'curation';
   const listPath = isCurationMode ? '/admin/curations/rating' : '/rating';
   const zenAllowed = isCurationMode ? canUseCurationZen(user) : Boolean(user?.id);
@@ -272,6 +279,27 @@ const RatingZenPage = ({ mode = 'difficulty' }) => {
   );
 
   const current = cards[index] || null;
+  const displayTags = useMemo(() => {
+    const assignedList = current?.level?.tags || [];
+    const merged = assignedList
+      .map((assigned) => {
+        if (!assigned || assigned.id == null) return null;
+        const catalog = tagsDict[assigned.id];
+        const source = catalog || assigned;
+        if (typeof source.name !== 'string' || source.name.length === 0) return null;
+        return {
+          ...source,
+          pinned: Boolean(assigned.pinned),
+          score: assigned.score ?? null,
+          isCommunity: Boolean(catalog?.isCommunity ?? assigned.isCommunity),
+          sortOrder: catalog?.sortOrder ?? assigned.sortOrder,
+          groupSortOrder: catalog?.groupSortOrder ?? assigned.groupSortOrder,
+          group: catalog?.group ?? assigned.group,
+        };
+      })
+      .filter(Boolean);
+    return selectLevelCardDisplayTags(merged, COMMUNITY_TAG_CARD_CAP);
+  }, [tagsDict, current?.level?.tags]);
   const isVoteCard = isCurationMode
     ? Boolean(current?.isDiscordVote)
     : isVoteRatingCard(current, linkedRequest);
@@ -1383,53 +1411,90 @@ const RatingZenPage = ({ mode = 'difficulty' }) => {
                     <p className="rating-zen-page__creator">{formatCreatorDisplay(current.level)}</p>
                   </a>
                 </div>
-                {(current.level?.tilecount || current.level?.bpm || current.level?.levelLengthInMs) && (
-                  <div className="rating-zen-page__metadata">
-                    {!!current.level?.levelLengthInMs && (
-                      <div className="rating-zen-page__metadata-item">
-                        <TimeIcon size={18} />
-                        <span className="rating-zen-page__metadata-value">
-                          {formatDuration(current.level.levelLengthInMs)}
-                        </span>
+                {(displayTags.length > 0 || current.level?.tilecount || current.level?.bpm || current.level?.levelLengthInMs) && (
+                  <div className="rating-zen-page__underline">
+                    {displayTags.length > 0 && (
+                      <div className="rating-zen-page__tags">
+                        {displayTags.map((tag) => (
+                          <PpBasescoreEditTooltip
+                            key={tag.id}
+                            tag={tag}
+                            level={current.level}
+                            difficultyDict={difficultyDict}
+                          >
+                            <div
+                              className="rating-zen-page__tag"
+                              data-letter-only={!tag.icon}
+                              style={{
+                                '--tag-bg-color': `${tag.color}50`,
+                                '--tag-border-color': tag.color,
+                                '--tag-text-color': tag.color,
+                              }}
+                              title={communityTagHoverTitle(tag)}
+                            >
+                              <TagConfidenceBar score={tag.score} show={Boolean(tag.isCommunity)}>
+                                {tag.icon ? (
+                                  <img src={selectIconSize(tag.icon, ICON_SIZE.SMALL)} alt={tag.name} />
+                                ) : (
+                                  <span className="rating-zen-page__tag-letter">
+                                    {tag.name.charAt(0).toUpperCase()}
+                                  </span>
+                                )}
+                              </TagConfidenceBar>
+                            </div>
+                          </PpBasescoreEditTooltip>
+                        ))}
                       </div>
                     )}
-                    {!!current.level?.tilecount && (() => {
-                      const autoTilecountTooltip = formatAutoTilecountTooltip(
-                        current.level.tilecount,
-                        current.level.autoTileCount,
-                        current.level.midspinCount,
-                      );
-                      const tilecountTooltipId = `rating-zen-tilecount-${current.level.id}`;
-                      return (
-                        <div
-                          className="rating-zen-page__metadata-item"
-                          {...(autoTilecountTooltip
-                            ? {
-                                'data-tooltip-id': tilecountTooltipId,
-                                'data-tooltip-content': autoTilecountTooltip,
-                              }
-                            : {})}
-                        >
-                          <ChartIcon size={18} />
-                          <span className="rating-zen-page__metadata-value">
-                            {current.level.tilecount}
-                          </span>
-                          {autoTilecountTooltip && (
-                            <Tooltip
-                              style={{ zIndex: 10, fontSize: '0.85rem', fontWeight: 500 }}
-                              id={tilecountTooltipId}
-                              place="bottom"
-                            />
-                          )}
-                        </div>
-                      );
-                    })()}
-                    {!!current.level?.bpm && (
-                      <div className="rating-zen-page__metadata-item">
-                        <MetronomeIcon size={18} />
-                        <span className="rating-zen-page__metadata-value">
-                          {current.level.bpm}
-                        </span>
+                    {(current.level?.tilecount || current.level?.bpm || current.level?.levelLengthInMs) && (
+                      <div className={`rating-zen-page__metadata${displayTags.length > 0 ? ' rating-zen-page__metadata--end' : ''}`}>
+                        {!!current.level?.levelLengthInMs && (
+                          <div className="rating-zen-page__metadata-item">
+                            <TimeIcon size={18} />
+                            <span className="rating-zen-page__metadata-value">
+                              {formatDuration(current.level.levelLengthInMs)}
+                            </span>
+                          </div>
+                        )}
+                        {!!current.level?.tilecount && (() => {
+                          const autoTilecountTooltip = formatAutoTilecountTooltip(
+                            current.level.tilecount,
+                            current.level.autoTileCount,
+                            current.level.midspinCount,
+                          );
+                          const tilecountTooltipId = `rating-zen-tilecount-${current.level.id}`;
+                          return (
+                            <div
+                              className="rating-zen-page__metadata-item"
+                              {...(autoTilecountTooltip
+                                ? {
+                                    'data-tooltip-id': tilecountTooltipId,
+                                    'data-tooltip-content': autoTilecountTooltip,
+                                  }
+                                : {})}
+                            >
+                              <ChartIcon size={18} />
+                              <span className="rating-zen-page__metadata-value">
+                                {current.level.tilecount}
+                              </span>
+                              {autoTilecountTooltip && (
+                                <Tooltip
+                                  style={{ zIndex: 10, fontSize: '0.85rem', fontWeight: 500 }}
+                                  id={tilecountTooltipId}
+                                  place="bottom"
+                                />
+                              )}
+                            </div>
+                          );
+                        })()}
+                        {!!current.level?.bpm && (
+                          <div className="rating-zen-page__metadata-item">
+                            <MetronomeIcon size={18} />
+                            <span className="rating-zen-page__metadata-value">
+                              {current.level.bpm}
+                            </span>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
