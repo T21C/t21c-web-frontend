@@ -75,6 +75,7 @@
   },
   "lock": {
     "lock": "Verrouiller la soumission",
+    "confirm": "Verrouiller cette soumission ? Elle ne pourra plus être approuvée ni refusée tant qu'elle est verrouillée.",
     "unlock": "Déverrouiller la soumission",
     "lockedHint": "Verrouillée — impossible d'approuver ou de refuser",
     "failed": "Échec de la mise à jour du verrouillage"

@@ -15,6 +15,8 @@ export const LEVEL_SUBMISSION_ZIP_MAX_BYTES = 1024 * 1024 * 1024;
  *   2. If a zip was attached, run the chunked upload against /v2/upload with
  *      kind `level-zip`. Submissions pass meta `{ forSubmission: true }`.
  *      Download change requests pass meta `{ forLevelRequest: true }`.
+ *      If the user submitted a download or Workshop link instead, skip this
+ *      step; `/submit` imports the archive from that URL as the zip step.
  *   3. POST /v2/form/level/submit — multipart: { meta: JSON, evidence[]: File }.
  *
  * Each step is its own method so callers can render per-step UI (validation
@@ -60,8 +62,9 @@ export async function uploadLevelZip(file, { onProgress, signal, meta } = {}) {
 
 /**
  * Finalise the submission. `payload` is the sanitised form; `uploadSessionId`
- * is the id of the assembled upload session (or null for a directDL-only
- * submission). `evidenceFiles` is an array of up to 10 File objects.
+ * is the id of the assembled upload session, or null when the server should
+ * import the zip from `directDL` / `wsLink`. `evidenceFiles` is an array of
+ * up to 10 File objects.
  */
 export async function submitLevel({
   payload,

@@ -188,6 +188,8 @@ const LevelSubmissionPage = () => {
   const [uploadProgress, setUploadProgress] = useState({ phase: 'idle', percent: 0 });
   const [cdnJobId, setCdnJobId] = useState(null);
   const uploadAbortRef = useRef(null);
+  const pendingLinkSubmitRef = useRef(false);
+  const acceptedCdnTosThisVisitRef = useRef(false);
   const formDomRef = useRef(null);
   const formValueRef = useRef(form);
   formValueRef.current = form;
@@ -393,6 +395,8 @@ const LevelSubmissionPage = () => {
     setLevelZipInfo(null);
     setPendingZipFile(null);
     setShowCdnTos(false);
+    pendingLinkSubmitRef.current = false;
+    acceptedCdnTosThisVisitRef.current = false;
     setIsDragOver(false);
     setUploadProgress({ phase: 'idle', percent: 0 });
     setCdnJobId(null);
@@ -452,6 +456,16 @@ const LevelSubmissionPage = () => {
         remainingCount > 0 ? ` ${t('levelSubmission.alert.more', { count: remainingCount })}` : '';
 
       toast.error(`${t('levelSubmission.alert.form')}: ${invalidFieldsText}${moreText}`);
+      return;
+    }
+
+    const importFromLink = Boolean(
+      !submittedForm.levelZip &&
+        (submittedForm.dlLink?.trim() || submittedForm.workshopLink?.trim()),
+    );
+    if (importFromLink && !hasAgreedToCdnTos() && !acceptedCdnTosThisVisitRef.current) {
+      pendingLinkSubmitRef.current = true;
+      setShowCdnTos(true);
       return;
     }
 
@@ -555,15 +569,15 @@ const LevelSubmissionPage = () => {
         uploadSessionId = session?.id ?? null;
       }
 
-      setUploadProgress({ phase: 'submitting', percent: 100 });
-
-      // Subscribe to the CDN's own progress stream so the "finalising" phase
-      // can show the server-side zip ingest (hash, processing, caching, etc.)
-      // starting from 0. Only relevant when a zip was actually uploaded.
-      const cdnUploadJobId = uploadSessionId ? crypto.randomUUID() : null;
+      const needsCdnIngest = Boolean(uploadSessionId) || importFromLink;
+      const cdnUploadJobId = needsCdnIngest ? crypto.randomUUID() : null;
       if (cdnUploadJobId) {
         setCdnJobId(cdnUploadJobId);
       }
+      setUploadProgress({
+        phase: importFromLink ? 'importing' : 'submitting',
+        percent: importFromLink ? 0 : 100,
+      });
 
       const response = await submitLevel({
         payload,
@@ -804,15 +818,23 @@ const LevelSubmissionPage = () => {
 
   const handleCdnTosAgree = () => {
     setShowCdnTos(false);
+    acceptedCdnTosThisVisitRef.current = true;
     if (pendingZipFile) {
       processZipUpload(pendingZipFile);
       setPendingZipFile(null);
+    }
+    if (pendingLinkSubmitRef.current) {
+      pendingLinkSubmitRef.current = false;
+      queueMicrotask(() => {
+        handleSubmit({ preventDefault() {} });
+      });
     }
   };
 
   const handleCdnTosDecline = () => {
     setShowCdnTos(false);
     setPendingZipFile(null);
+    pendingLinkSubmitRef.current = false;
   };
 
   const processZipUpload = async (file) => {
@@ -1424,6 +1446,8 @@ const LevelSubmissionPage = () => {
                 name="dlLink"
                 value={form.dlLink}
                 onChange={handleInputChange}
+                data-tooltip-id="dl-link-import-tooltip"
+                data-tooltip-place="bottom"
                 style={{ 
                   borderColor: isFormValidDisplay.directLink ? "" : "red",
                   opacity: form.levelZip ? 0.5 : 1,
@@ -1439,10 +1463,15 @@ const LevelSubmissionPage = () => {
                 name="workshopLink"
                 value={form.workshopLink}
                 onChange={handleInputChange}
+                data-tooltip-id="dl-link-import-tooltip"
+                data-tooltip-place="bottom"
                 style={{ 
                   borderColor: isFormValidDisplay.directLink ? "" : "red",
                 }}
               />
+              <Tooltip id="dl-link-import-tooltip" style={{ maxWidth: '280px', zIndex: 100 }}>
+                {t('levelSubmission.tooltips.downloadImport')}
+              </Tooltip>
             </div>
 
 
@@ -1601,6 +1630,13 @@ const LevelSubmissionPage = () => {
                 {uploadProgress.phase === 'validating' && 'Validating…'}
                 {uploadProgress.phase === 'uploading' && `Uploading zip… ${uploadProgress.percent}%`}
                 {uploadProgress.phase === 'assembling' && 'Assembling upload…'}
+                {uploadProgress.phase === 'importing' && (
+                  cdnJob
+                    ? `${cdnJob.message || 'Downloading archive'}${
+                        typeof cdnJob.percent === 'number' ? ` · ${cdnJob.percent}%` : ''
+                      }`
+                    : 'Downloading archive…'
+                )}
                 {uploadProgress.phase === 'submitting' && (
                   cdnJob
                     ? `${cdnJob.message || cdnJob.phase || 'Processing on CDN'}${
@@ -1610,7 +1646,7 @@ const LevelSubmissionPage = () => {
                       ? 'Processing on CDN… 0%'
                       : 'Finalising submission…'
                 )}
-                {!['validating', 'uploading', 'assembling', 'submitting'].includes(uploadProgress.phase) && 'Working…'}
+                {!['validating', 'uploading', 'assembling', 'importing', 'submitting'].includes(uploadProgress.phase) && 'Working…'}
               </p>
             )}
 

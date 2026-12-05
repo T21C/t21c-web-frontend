@@ -75,6 +75,7 @@
   },
   "lock": {
     "lock": "Zablokuj zgłoszenie",
+    "confirm": "Zablokować to zgłoszenie? Zablokowanego zgłoszenia nie można zaakceptować ani odrzucić.",
     "unlock": "Odblokuj zgłoszenie",
     "lockedHint": "Zablokowane — nie można zaakceptować ani odrzucić",
     "failed": "Nie udało się zaktualizować blokady zgłoszenia"

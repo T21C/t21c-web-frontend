@@ -542,12 +542,19 @@ const LevelSubmissions = ({ searchQuery = '', sort = 'submitted', dir = 'desc' }
         }));
       }
       
-      toast.success(t('levelSubmissions.messages.songUpdated'));
       setShowSongSelector(false);
       setSelectedSongSubmission(null);
     } catch (error) {
       console.error('Error updating song:', error);
-      toast.error(error.response?.data?.error || t('levelSubmissions.errors.updateSongFailed'));
+      const apiMessage = error?.response?.data?.error;
+      if (typeof apiMessage !== 'string' || !apiMessage) {
+        if (error && typeof error === 'object') {
+          error.message = t('levelSubmissions.errors.updateSongFailed');
+        } else {
+          throw new Error(t('levelSubmissions.errors.updateSongFailed'));
+        }
+      }
+      throw error;
     }
   };
 
@@ -625,11 +632,18 @@ const LevelSubmissions = ({ searchQuery = '', sort = 'submitted', dir = 'desc' }
         return submission;
       }));
       
-      toast.success(t('levelSubmissions.messages.artistUpdated'));
       handleArtistSelectorClose();
     } catch (error) {
       console.error('Error updating artist:', error);
-      toast.error(error.response?.data?.error || t('levelSubmissions.errors.updateArtistFailed'));
+      const apiMessage = error?.response?.data?.error;
+      if (typeof apiMessage !== 'string' || !apiMessage) {
+        if (error && typeof error === 'object') {
+          error.message = t('levelSubmissions.errors.updateArtistFailed');
+        } else {
+          throw new Error(t('levelSubmissions.errors.updateArtistFailed'));
+        }
+      }
+      throw error;
     }
   };
 

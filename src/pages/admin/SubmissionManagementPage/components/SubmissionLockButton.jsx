@@ -10,6 +10,7 @@ export default function SubmissionLockButton({ isLocked, onToggle }) {
 
   const handleClick = async () => {
     if (busy) return;
+    if (!locked && !window.confirm(t('submissionManagement.lock.confirm'))) return;
     setBusy(true);
     try {
       await onToggle();
