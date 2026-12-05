@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import i18next, { changeAppLanguage, normalizeLanguage } from '@/translations/config';
 import { useClientPreference } from '@/hooks/useClientPreference';
+import { getTranslationHighlight } from '@/utils/translationHelper/highlightState';
 import {
   CLIENT_PREF_KEYS,
   setAccountPreferencesListener,
@@ -32,6 +33,7 @@ export function ClientPreferencesProvider({ children }) {
       ? savedLanguage
       : suggestedLanguage;
     if (typeof lang !== 'string' || !lang) return;
+    if (getTranslationHighlight().preview) return;
     const current = normalizeLanguage(i18next.resolvedLanguage || i18next.language);
     if (current === normalizeLanguage(lang)) return;
     void changeAppLanguage(lang, { persist: false });

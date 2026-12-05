@@ -4,6 +4,9 @@ import { routes } from '@/api/routes';
 import ChunkedUploadClient from '@/utils/upload/ChunkedUploadClient';
 import { throwFromError } from '@/utils/submissions/formErrors';
 
+/** Same ceiling as server `LEVEL_SUBMISSION_ZIP_MAX_BYTES`. */
+export const LEVEL_SUBMISSION_ZIP_MAX_BYTES = 1024 * 1024 * 1024;
+
 /**
  * Level submission client: orchestrates the three-step flow introduced by the
  * form monolith split:

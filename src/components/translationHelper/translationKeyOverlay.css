@@ -1,0 +1,74 @@
+/* tuf-search: #TranslationKeyOverlay #translationHelper */
+
+.translation-key-mark {
+  cursor: copy;
+  text-decoration: underline dotted var(--color-purple-1);
+  text-underline-offset: 0.15em;
+}
+
+.translation-key-mark--missing {
+  text-decoration: underline wavy #ffb020;
+  background: rgba(255, 176, 32, 0.16);
+  border-radius: 2px;
+}
+
+.translation-key-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-float);
+  pointer-events: none;
+}
+
+.translation-key-layer .translation-key-tooltip {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  max-width: min(22rem, calc(100vw - 1rem));
+  padding: 0.4rem 0.55rem;
+  color: var(--color-white);
+  background: rgba(18, 14, 43, 0.96);
+  border: 1px solid var(--color-white-t20);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px var(--color-black-t60);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.translation-key-layer .translation-key-tooltip__key,
+.translation-key-layer .translation-key-editor__key {
+  overflow-wrap: anywhere;
+  color: var(--color-purple-1);
+  font-size: 0.75rem;
+}
+
+.translation-key-layer .translation-key-editor {
+  position: absolute;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  color: var(--color-white);
+  background: rgba(18, 14, 43, 0.98);
+  border: 1px solid var(--color-white-t20);
+  border-radius: 8px;
+  box-shadow: 0 14px 36px var(--color-black-t60);
+}
+
+.translation-key-layer .translation-key-editor__input {
+  width: 100%;
+  min-height: 5.5rem;
+  padding: 0.55rem 0.65rem;
+  color: var(--color-white);
+  background: var(--color-black-t40);
+  border: 1px solid var(--color-white-t20);
+  border-radius: 6px;
+  font: inherit;
+  resize: vertical;
+}
+
+.translation-key-layer .translation-key-editor__actions {
+  display: flex;
+  gap: 0.6rem;
+}

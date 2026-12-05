@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-hot-toast';
 import api from '@/utils/api';
 import { routes } from '@/api/routes';
 import { LargeTextarea } from '@/components/common/LargeTextarea';
+import { CustomSelect } from '@/components/common/selectors';
+import { CrossIcon } from '@/components/common/icons';
 import './passRuleModeration.css';
 
 function apiError(error, fallback) {
@@ -36,6 +38,28 @@ const PassRuleModeration = ({ playerId }) => {
       cancelled = true;
     };
   }, [load]);
+
+  const allRules = useMemo(
+    () => groups.flatMap((group) => group.rules || []),
+    [groups],
+  );
+
+  const ruleById = useMemo(() => {
+    const map = new Map();
+    allRules.forEach((rule) => map.set(rule.id, rule));
+    return map;
+  }, [allRules]);
+
+  const pickOptions = useMemo(
+    () => allRules
+      .filter((rule) => !selected.includes(rule.id))
+      .map((rule) => ({ value: rule.id, label: rule.title })),
+    [allRules, selected],
+  );
+
+  const removeRule = (ruleId) => {
+    setSelected((current) => current.filter((id) => id !== ruleId));
+  };
 
   const apply = async () => {
     try {
@@ -72,6 +96,8 @@ const PassRuleModeration = ({ playerId }) => {
     }
   };
 
+  const showAppeal = history && !history.appealUsed && history.isBanned && !history.bannedUntil;
+
   return (
     <section className="pass-rule-moderation">
       <h3>{tt('player.clearRules.title')}</h3>
@@ -85,35 +111,67 @@ const PassRuleModeration = ({ playerId }) => {
           })}
         </p>
       )}
-      <div className="pass-rule-moderation__rules">
-        {groups.flatMap((group) => group.rules || []).map((rule) => (
-          <button
-            key={rule.id}
-            type="button"
-            className="pass-rule-moderation__rule"
-            aria-pressed={selected.includes(rule.id)}
-            onClick={() => setSelected((current) => (
-              current.includes(rule.id)
-                ? current.filter((id) => id !== rule.id)
-                : [...current, rule.id]
-            ))}
-          >
-            {rule.title}
-          </button>
-        ))}
+      <div className="pass-rule-moderation__pick">
+        {pickOptions.length > 0 && (
+          <CustomSelect
+            options={pickOptions}
+            value={null}
+            onChange={(option) => {
+              if (!option?.value) return;
+              setSelected((current) => (
+                current.includes(option.value) ? current : [...current, option.value]
+              ));
+            }}
+            placeholder={tt('player.clearRules.pickPlaceholder')}
+            width="100%"
+            wrapOptions
+            direction="auto"
+            isSearchable
+            isClearable={false}
+          />
+        )}
+        {selected.length > 0 && (
+          <div className="pass-rule-moderation__selected">
+            {selected.map((id) => {
+              const rule = ruleById.get(id);
+              if (!rule) return null;
+              return (
+                <div key={id} className="pass-rule-moderation__chip">
+                  <span className="pass-rule-moderation__chip-label">{rule.title}</span>
+                  <button
+                    type="button"
+                    className="pass-rule-moderation__chip-remove"
+                    onClick={() => removeRule(id)}
+                    aria-label={tt('player.clearRules.removeRule', { title: rule.title })}
+                  >
+                    <CrossIcon size={12} color="currentColor" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
       <LargeTextarea
+        className="pass-rule-moderation__note"
         rows={2}
         value={note}
         onChange={(event) => setNote(event.target.value)}
         placeholder={tt('player.clearRules.note')}
       />
-      <div className="pass-rule-moderation__actions">
-        <button type="button" disabled={!selected.length} onClick={apply}>
+      <div className="pass-rule-moderation__actions popup-btn-grid">
+        <button
+          type="button"
+          className="action-button"
+          disabled={!selected.length}
+          onClick={apply}
+        >
           {tt('player.clearRules.apply')}
         </button>
-        {history && !history.appealUsed && history.isBanned && !history.bannedUntil && (
-          <button type="button" onClick={appeal}>{tt('player.clearRules.appeal')}</button>
+        {showAppeal && (
+          <button type="button" className="mode-btn" onClick={appeal}>
+            {tt('player.clearRules.appeal')}
+          </button>
         )}
       </div>
       <div className="pass-rule-moderation__history">
@@ -121,7 +179,7 @@ const PassRuleModeration = ({ playerId }) => {
           <div key={incident.id} className="pass-rule-moderation__incident">
             <span>{incident.title} · {incident.status} · {incident.pointsApplied}</span>
             {(incident.status === 'pending' || incident.status === 'active') && (
-              <button type="button" onClick={() => withdraw(incident)}>
+              <button type="button" className="mode-btn" onClick={() => withdraw(incident)}>
                 {tt('player.clearRules.withdraw')}
               </button>
             )}

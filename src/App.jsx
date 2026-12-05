@@ -1,6 +1,6 @@
 // tuf-search: #App #root — application shell
 import { Navigate, Route, useLocation, useSearchParams } from "react-router-dom";
-import { Suspense, useEffect, useLayoutEffect } from "react";
+import { Suspense, useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Navigation } from "@/components/layout";
 import { PrivateRoute } from "@/components/auth";
@@ -14,10 +14,17 @@ import * as Pages from '@/pages/index';
 import { Toaster } from "react-hot-toast";
 import { TufStellarRoute } from "@/components/routing/TufStellarRoute";
 import { TufHelperLiteConnectBanner } from "@/components/common/TufHelperLiteConnectBanner";
+import { TranslationHelperBridge } from "@/components/translationHelper/TranslationHelperBridge";
+import { TranslationKeyOverlay } from "@/components/translationHelper/TranslationKeyOverlay";
 import { SentryRoutes } from "@/hooks/useSentry";
-import { ensureAppNotificationsOnBody, getPopupStackRoot } from "@/utils/portalRoot";
+import { ensureAppNotificationsOnBody, getFloatChromeRoot, getPopupStackRoot } from "@/utils/portalRoot";
+import {
+  isTranslatorViewAll,
+  subscribeTranslatorViewAll,
+} from "@/utils/translationHelper/translatorViewAll";
 
 function App() {
+  useSyncExternalStore(subscribeTranslatorViewAll, isTranslatorViewAll, isTranslatorViewAll);
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const isEmbedded = searchParams.get("embed") === "true";
@@ -26,6 +33,7 @@ function App() {
 
   useLayoutEffect(() => {
     getPopupStackRoot();
+    getFloatChromeRoot();
     ensureAppNotificationsOnBody();
   }, []);
 
@@ -64,6 +72,8 @@ function App() {
         )
         : null}
       {!hideChrome && <TufHelperLiteConnectBanner />}
+      <TranslationKeyOverlay />
+      <TranslationHelperBridge />
       <div className={`body${hideChrome ? " body--chrome-free" : ""}`}>
       {!hideChrome && <div className="nav-spacer" />}
       <ChunkLoadErrorBoundary>
@@ -214,6 +224,7 @@ function App() {
           <Route path='terms-of-service' element={<Pages.TermsOfServicePage />} />
           <Route path='health' element={<Pages.HealthCheckPage />} />
           <Route path='translation' element={<Pages.TranslationsPage />} />
+          <Route path='translation/helper' element={<Pages.TranslationHelperPage />} />
           <Route path='asset-list' element={<Pages.AssetsCatalogPage />} />
           <Route path='admin/curations/rating/zen' element={<Pages.RatingZenPage mode="curation" />} />
           <Route path='admin/curations/rating/:levelId?' element={<Pages.RatingPage mode="curation" />} />

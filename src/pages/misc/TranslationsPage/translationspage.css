@@ -120,18 +120,20 @@
 }
 
 .translations-page .translations-page__result {
-  white-space: pre-wrap;
+  white-space: pre;
+  overflow: auto;
   background: var(--color-black-t40);
   padding: 1.25rem;
   border-radius: 8px;
   margin: 0;
-  font-family: monospace;
-  line-height: 1.4;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.85rem;
+  line-height: 1.35;
   color: var(--color-white);
 }
 
 .translations-page .translations-page__result.error {
-  color: var(--btn-danger);
+  color: #ff4336;
 }
 
 .translations-page .translations-page__result.success {

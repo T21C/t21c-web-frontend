@@ -96,6 +96,7 @@ const ModTagsEditPage = lazy(() => import('./misc/ModsPage/ModTagsEditPage'));
 const BotModsEditPage = lazy(() => import('./misc/ModsPage/BotModsEditPage'));
 const ModDetailPage = lazy(() => import('./misc/ModsPage/ModDetailPage'));
 const TranslationsPage = lazy(() => import('./misc/TranslationsPage/TranslationsPage'));
+const TranslationHelperPage = lazy(() => import('./misc/TranslationHelperPage/TranslationHelperPage'));
 
 export {
     // Common pages
@@ -187,5 +188,6 @@ export {
     ModTagsEditPage,
     BotModsEditPage,
     ModDetailPage,
-    TranslationsPage
+    TranslationsPage,
+    TranslationHelperPage
 };
