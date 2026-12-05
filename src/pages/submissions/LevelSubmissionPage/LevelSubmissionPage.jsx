@@ -26,7 +26,6 @@ import { YoutubeVideoPicker } from "@/components/common/cores/YoutubeVideoPicker
 import api from "@/utils/api";
 import {
   prepareZipForUpload,
-  validateZipSize,
   isAcceptedArchiveFile,
   ARCHIVE_ACCEPT_ATTR,
 } from '@/utils/zipUtils';
@@ -39,6 +38,7 @@ import toast from "react-hot-toast";
 import { CDN_IMAGE_ACCEPT } from '@/config/constants/cdnImageAccept';
 import {
   validateLevel,
+  LEVEL_SUBMISSION_ZIP_MAX_BYTES,
   uploadLevelZip,
   submitLevel,
   selectLevelChart,
@@ -818,8 +818,8 @@ const LevelSubmissionPage = () => {
   const processZipUpload = async (file) => {
     try {
       // Validate file type and size
-      if (!validateZipSize(file)) {
-        toast.error(t('levelSubmission.alert.invalidZipSize', { maxSize: 140 }));
+      if (file.size > LEVEL_SUBMISSION_ZIP_MAX_BYTES) {
+        toast.error(t('levelSubmission.alert.invalidZipSize', { maxSize: 1024 }));
         return;
       }
 

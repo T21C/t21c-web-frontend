@@ -134,20 +134,6 @@ export const prepareArchiveForUpload = (file) => {
 export const prepareZipForUpload = prepareArchiveForUpload;
 
 /**
- * Validates an archive file's size.
- * @param {File} file
- * @param {number} [maxSizeMB]
- * @returns {boolean}
- */
-export const validateArchiveSize = (file, maxSizeMB = 100) => {
-  const maxSizeBytes = maxSizeMB * 1024 * 1024;
-  return file.size <= maxSizeBytes;
-};
-
-/** @deprecated Use {@link validateArchiveSize}. */
-export const validateZipSize = validateArchiveSize;
-
-/**
  * Formats file size for display.
  * @param {number} bytes - Size in bytes
  * @returns {string} Formatted size string
