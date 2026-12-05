@@ -23,6 +23,7 @@ import { useTranslation } from 'react-i18next';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
 import { RatingInput, CustomSelect, StateDisplay } from '@/components/common/selectors';
 import { hasFlag, permissionFlags } from '@/utils/UserPermissions';
+import { isTranslatorViewAll } from '@/utils/translationHelper/translatorViewAll';
 import { ICON_SIZE, selectIconSize } from '@/utils/Utility';
 import { CDN_IMAGE_ACCEPT } from '@/config/constants/cdnImageAccept';
 import {
@@ -699,13 +700,14 @@ const DifficultyPage = () => {
   };
 
 
+  const translatorViewAll = isTranslatorViewAll();
   const anyModalOpen = useMemo(
     () =>
       isCreating ||
       editingDifficulty !== null ||
       deletingDifficulty !== null ||
       showPasswordPrompt ||
-      showInitialPasswordPrompt ||
+      (showInitialPasswordPrompt && !translatorViewAll) ||
       isCreatingTag ||
       editingTag !== null ||
       deletingTag !== null ||
@@ -719,6 +721,7 @@ const DifficultyPage = () => {
       deletingDifficulty,
       showPasswordPrompt,
       showInitialPasswordPrompt,
+      translatorViewAll,
       isCreatingTag,
       editingTag,
       deletingTag,
@@ -2154,7 +2157,7 @@ const DifficultyPage = () => {
             </PopupShell>
           )}
 
-          {showInitialPasswordPrompt && (
+          {showInitialPasswordPrompt && !translatorViewAll && (
             <PopupShell
               onClose={noopClose}
               dismissOnOverlay={false}

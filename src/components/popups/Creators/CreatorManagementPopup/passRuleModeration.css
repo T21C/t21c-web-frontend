@@ -1,42 +1,129 @@
+/* tuf-search: #PassRuleModeration #passRuleModeration #creatorManagement */
 .pass-rule-moderation {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  margin-top: 0.5rem;
-}
-
-.pass-rule-moderation .pass-rule-moderation__rules,
-.pass-rule-moderation .pass-rule-moderation__actions,
-.pass-rule-moderation .pass-rule-moderation__history {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.pass-rule-moderation .pass-rule-moderation__rules {
-  flex-direction: row;
-  flex-wrap: wrap;
-}
-
-.pass-rule-moderation .pass-rule-moderation__rule,
-.pass-rule-moderation .pass-rule-moderation__incident {
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 8px;
-  padding: 0.35rem 0.6rem;
-  background: transparent;
-  color: inherit;
-}
-
-.pass-rule-moderation .pass-rule-moderation__rule[aria-pressed="true"] {
-  background: rgba(255, 80, 80, 0.22);
-}
-
-.pass-rule-moderation .pass-rule-moderation__actions {
-  flex-direction: row;
-  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 6px;
+  background-color: var(--btn-neutral-dark);
+  border: 1px solid var(--color-white-t12);
 }
 
 .pass-rule-moderation h3,
 .pass-rule-moderation p {
   margin: 0;
+}
+
+.pass-rule-moderation h3 {
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.pass-rule-moderation p {
+  color: var(--color-white-t60);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.pass-rule-moderation .pass-rule-moderation__pick,
+.pass-rule-moderation .pass-rule-moderation__history {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pass-rule-moderation .custom-select-container {
+  width: 100%;
+}
+
+.pass-rule-moderation .custom-select-wrapper {
+  z-index: 1;
+}
+
+.pass-rule-moderation .pass-rule-moderation__selected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.pass-rule-moderation .pass-rule-moderation__chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px 8px 6px 10px;
+  background-color: var(--color-black-t30);
+  border: 1px solid var(--color-white-t12);
+  border-radius: 4px;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.pass-rule-moderation .pass-rule-moderation__chip-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pass-rule-moderation .pass-rule-moderation__chip-remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 2px;
+  color: #a0a0a0;
+  background: none;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.pass-rule-moderation .pass-rule-moderation__chip-remove:hover {
+  background-color: var(--danger-color-tint);
+  color: var(--danger-color);
+}
+
+.pass-rule-moderation .pass-rule-moderation__note {
+  width: 100%;
+  min-height: 4.5rem;
+  padding: 10px 12px;
+  border: 1px solid var(--btn-neutral-disabled-fill);
+  border-radius: 4px;
+  background-color: var(--color-black-t30);
+  color: var(--color-white);
+  box-sizing: border-box;
+  resize: vertical;
+  font: inherit;
+}
+
+.pass-rule-moderation .pass-rule-moderation__note:focus {
+  outline: none;
+  border-color: var(--btn-primary);
+}
+
+.pass-rule-moderation .pass-rule-moderation__actions {
+  width: 100%;
+}
+
+.pass-rule-moderation .pass-rule-moderation__incident {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-white-t12);
+  border-radius: 4px;
+  background: var(--color-black-t30);
+  color: var(--color-white-t80);
+  font-size: 0.85rem;
+}
+
+.pass-rule-moderation .pass-rule-moderation__incident .mode-btn {
+  width: auto;
+  min-width: 0;
+  padding: 6px 12px;
 }

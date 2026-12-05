@@ -1,4 +1,6 @@
 // tuf-search: #UserPermissions #userPermissions
+import { isTranslatorViewAll } from '@/utils/translationHelper/translatorViewAll';
+
 export const permissionFlags = {
   SUPER_ADMIN: 1n << 62n,        
   RATER: 1n << 61n,              
@@ -9,9 +11,19 @@ export const permissionFlags = {
   RERATE_REQUEST_BANNED: 1n << 56n, 
   HEAD_CURATOR: 1n << 32n,
   SUBMISSION_MANAGER: 1n << 33n,
+  TRANSLATOR: 1n << 34n,
   CURATOR: 1n << 31n,
   EMAIL_VERIFIED: 1n << 0n,
 };
+
+/** Staff capabilities the translator helper can open in view-all mode. */
+const STAFF_VIEW_FLAGS = new Set([
+  permissionFlags.SUPER_ADMIN,
+  permissionFlags.RATER,
+  permissionFlags.CURATOR,
+  permissionFlags.HEAD_CURATOR,
+  permissionFlags.SUBMISSION_MANAGER,
+]);
 
 const toPermissionFlags = (userOrFlags) => {
   if (userOrFlags == null) return 0n;
@@ -30,9 +42,25 @@ const toPermissionFlags = (userOrFlags) => {
   return 0n;
 };
 
+/** Stored flags only — never the translator view-all spoof. */
+export const hasRealFlag = (user, permission) => {
+  if (!user || permission == null) return false;
+  const flags = toPermissionFlags(user);
+  const perm = BigInt(permission);
+  return (flags & perm) === perm;
+};
+
 export const hasFlag = (user, permission) => {
   if (!user || permission == null) return false;
-  return (toPermissionFlags(user) & BigInt(permission)) === BigInt(permission);
+  const perm = BigInt(permission);
+  if (
+    isTranslatorViewAll()
+    && STAFF_VIEW_FLAGS.has(perm)
+    && hasRealFlag(user, permissionFlags.TRANSLATOR)
+  ) {
+    return true;
+  }
+  return hasRealFlag(user, permission);
 };
 
 /** Flow 1 exact-match settle. Swap the body when a rating-manager flag exists. */

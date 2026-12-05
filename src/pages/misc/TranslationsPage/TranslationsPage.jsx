@@ -10,6 +10,7 @@ import toast from 'react-hot-toast';
 import api from '@/utils/api';
 import { routes } from '@/api/routes';
 import { toastDurationForMessage } from '@/utils/toastMessage';
+import { formatTranslationKeyTree } from '@/utils/translationHelper/keyTree';
 import ContributorEditor from './ContributorEditor';
 import './translationspage.css';
 
@@ -50,7 +51,12 @@ function formatVerifyResult(data, t) {
 
   if (data.missingFiles?.length > 0) {
     lines.push(t('translations.results.missingFiles'));
-    lines.push(...data.missingFiles);
+    lines.push(
+      ...formatTranslationKeyTree(data.missingFiles, {
+        includeValues: false,
+        separator: '/',
+      }),
+    );
     lines.push('');
   }
 
@@ -58,7 +64,7 @@ function formatVerifyResult(data, t) {
     lines.push(t('translations.results.missingKeys'));
     for (const [file, keys] of Object.entries(data.missingKeys)) {
       lines.push('');
-      lines.push(file + ':');
+      lines.push(file);
       lines.push(...keys);
     }
   }
@@ -68,7 +74,7 @@ function formatVerifyResult(data, t) {
     lines.push(t('translations.results.extraKeys'));
     for (const [file, keys] of Object.entries(data.extraKeys)) {
       lines.push('');
-      lines.push(file + ':');
+      lines.push(file);
       lines.push(...keys);
     }
   }
@@ -209,6 +215,16 @@ const TranslationsPage = () => {
       <MetaTags meta={pageMeta} />
       <div className="translations-page__container">
         <h1 className="translations-page__title">{t('translations.title')}</h1>
+
+        <section className="translations-page__section">
+          <h2>{t('translations.helper.entryTitle')}</h2>
+          <p>{t('translations.helper.entryBody')}</p>
+          <div className="translations-page__button-group">
+            <Link to="/translation/helper" className="translations-page__button">
+              {t('translations.helper.entryCta')}
+            </Link>
+          </div>
+        </section>
 
         <section className="translations-page__section">
           <h2>{t('translations.verifier.title')}</h2>

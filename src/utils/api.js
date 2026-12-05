@@ -12,6 +12,9 @@ import { getPendingAuthBoot } from '@/utils/authBoot';
 import { isUnauthorizedError } from '@/utils/authErrors';
 import { createSuperAdminProof } from '@/utils/superAdminProof';
 import { getSuperAdminProofActor } from '@/utils/superAdminProofActor';
+import { isTranslatorViewAll } from '@/utils/translationHelper/translatorViewAll';
+import toast from 'react-hot-toast';
+import i18next from '@/translations/config';
 
 const baseURL = API_BASE;
 
@@ -123,6 +126,23 @@ api.interceptors.request.use(
     const method = (config.method || 'get').toLowerCase();
     const url = String(config.url || '');
     const isCsrfBootstrap = url.includes('/auth/csrf');
+    if (
+      isTranslatorViewAll()
+      && method !== 'get'
+      && method !== 'head'
+      && method !== 'options'
+      && !url.includes('/auth/refresh')
+    ) {
+      const message = i18next.t('translations.helper.viewOnlyToast', {
+        ns: 'pages',
+        applyPostProcessor: false,
+      });
+      toast.error(message);
+      const error = new Error(message);
+      error.response = { status: 403, data: { error: message, code: 'TRANSLATOR_VIEW_ONLY' } };
+      error.code = 'TRANSLATOR_VIEW_ONLY';
+      return Promise.reject(error);
+    }
     if (method !== 'get' && method !== 'head' && method !== 'options' && !isCsrfBootstrap) {
       let csrf = getCsrfToken();
       if (!csrf) {

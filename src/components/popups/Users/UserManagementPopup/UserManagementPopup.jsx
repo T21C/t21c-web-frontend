@@ -45,6 +45,12 @@ const STAFF_ROLES = [
     labelKey: 'userManagement.roles.submissionManager',
     requires: 'superAdmin',
   },
+  {
+    name: 'translator',
+    flag: permissionFlags.TRANSLATOR,
+    labelKey: 'userManagement.roles.translator',
+    requires: 'superAdmin',
+  },
 ];
 
 const isOnlyHeadCurator = (user) => {
