@@ -10,6 +10,7 @@ import toast from 'react-hot-toast';
 import api from '@/utils/api';
 import { routes } from '@/api/routes';
 import { toastDurationForMessage } from '@/utils/toastMessage';
+import { formatTranslationKeyTree } from '@/utils/translationHelper/keyTree';
 import ContributorEditor from './ContributorEditor';
 import './translationspage.css';
 
@@ -50,7 +51,12 @@ function formatVerifyResult(data, t) {
 
   if (data.missingFiles?.length > 0) {
     lines.push(t('translations.results.missingFiles'));
-    lines.push(...data.missingFiles);
+    lines.push(
+      ...formatTranslationKeyTree(data.missingFiles, {
+        includeValues: false,
+        separator: '/',
+      }),
+    );
     lines.push('');
   }
 
@@ -58,7 +64,7 @@ function formatVerifyResult(data, t) {
     lines.push(t('translations.results.missingKeys'));
     for (const [file, keys] of Object.entries(data.missingKeys)) {
       lines.push('');
-      lines.push(file + ':');
+      lines.push(file);
       lines.push(...keys);
     }
   }
@@ -68,7 +74,7 @@ function formatVerifyResult(data, t) {
     lines.push(t('translations.results.extraKeys'));
     for (const [file, keys] of Object.entries(data.extraKeys)) {
       lines.push('');
-      lines.push(file + ':');
+      lines.push(file);
       lines.push(...keys);
     }
   }

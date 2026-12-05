@@ -19,12 +19,28 @@ import {
   setTranslationHelperEnabled,
 } from '@/utils/translationHelper/channel';
 import {
+  clearTranslationFolderHandle,
+  getFolderPermission,
+  loadTranslationFolderHandle,
+  pickTranslationFolder,
+  requestFolderPermission,
+  saveTranslationFolderHandle,
+} from '@/utils/translationHelper/folderMemory';
+import {
   createLanguageFile,
   initializeEmptyLanguageFolder,
+  loadEnglishTranslationCatalog,
   readLanguageFolder,
   writeLanguageFile,
 } from '@/utils/translationHelper/languageFolder';
-import { locateTranslationKey, setNestedValue } from '@/utils/translationHelper/translationFiles';
+import { previewTranslationKeyTree } from '@/utils/translationHelper/keyTree';
+import {
+  diffTranslationFile,
+  locateTranslationKey,
+  parseTranslationRelativePath,
+  setNestedValue,
+} from '@/utils/translationHelper/translationFiles';
+import TranslationNotepad from './TranslationNotepad';
 import './translationHelperPage.css';
 
 const TranslationHelperPage = () => {
@@ -38,11 +54,21 @@ const TranslationHelperPage = () => {
   const revisionRef = useRef(0);
   const languageRef = useRef('');
   const publishBundleRef = useRef(() => {});
+  const catalogRef = useRef([]);
+  const englishByPathRef = useRef(new Map());
+  const refreshFileProgressRef = useRef(() => {});
+  const attachFolderRef = useRef(async () => false);
+  const rememberedHandleRef = useRef(null);
   const [active, setActive] = useState(true);
   const [unsupported, setUnsupported] = useState(false);
   const [pages, setPages] = useState({});
   const [folderLanguage, setFolderLanguage] = useState('');
+  const [rememberedName, setRememberedName] = useState('');
   const [openingFolder, setOpeningFolder] = useState(false);
+  const [fileProgress, setFileProgress] = useState([]);
+  const [selectedFile, setSelectedFile] = useState('');
+  const [notepad, setNotepad] = useState(null);
+  const [savingNotepad, setSavingNotepad] = useState(false);
 
   const pageMeta = useMemo(
     () => buildStaticPageMeta({
@@ -63,6 +89,18 @@ const TranslationHelperPage = () => {
     [pages],
   );
 
+  const overall = useMemo(() => {
+    const total = fileProgress.reduce((sum, row) => sum + row.total, 0);
+    const present = fileProgress.reduce((sum, row) => sum + row.present, 0);
+    const percent = total === 0 ? 0 : present >= total ? 100 : Math.floor((present / total) * 100);
+    return { total, present, percent };
+  }, [fileProgress]);
+
+  const selectedProgress = useMemo(
+    () => fileProgress.find((row) => row.relativePath === selectedFile) || null,
+    [fileProgress, selectedFile],
+  );
+
   publishBundleRef.current = () => {
     const channel = channelRef.current;
     if (!channel || !languageRef.current) return;
@@ -73,6 +111,60 @@ const TranslationHelperPage = () => {
       resources: resourcesRef.current,
     }));
   };
+
+  refreshFileProgressRef.current = (relativePath, json) => {
+    const englishJson = englishByPathRef.current.get(relativePath);
+    if (!englishJson) return;
+    const diff = diffTranslationFile(englishJson, json);
+    setFileProgress((current) => current.map((row) => (
+      row.relativePath === relativePath ? { relativePath, ...diff } : row
+    )));
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    loadEnglishTranslationCatalog()
+      .then((catalog) => {
+        if (cancelled) return;
+        catalogRef.current = catalog;
+        englishByPathRef.current = new Map(catalog.map((doc) => [doc.relativePath, doc.json]));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (typeof window.showDirectoryPicker !== 'function') return undefined;
+    let cancelled = false;
+    (async () => {
+      const handle = await loadTranslationFolderHandle();
+      if (cancelled || !handle) return;
+      rememberedHandleRef.current = handle;
+      const permission = await getFolderPermission(handle);
+      if (cancelled) return;
+      if (permission === 'granted') {
+        setOpeningFolder(true);
+        try {
+          await attachFolderRef.current(handle, { silent: true, skipEmptyConfirm: true });
+        } finally {
+          if (!cancelled) setOpeningFolder(false);
+        }
+        return;
+      }
+      if (permission === 'denied') {
+        rememberedHandleRef.current = null;
+        setRememberedName('');
+        await clearTranslationFolderHandle();
+        return;
+      }
+      setRememberedName(handle.name);
+    })().catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!active) return undefined;
@@ -149,6 +241,7 @@ const TranslationHelperPage = () => {
         await writeLanguageFile(record);
         revisionRef.current += 1;
         publishBundleRef.current();
+        refreshFileProgressRef.current(located.relativePath, record.json);
         replySaved(incoming.tabId, incoming.fullKey, true);
       } catch {
         replySaved(incoming.tabId, incoming.fullKey, false, 'write');
@@ -212,24 +305,34 @@ const TranslationHelperPage = () => {
     setActive(true);
   };
 
-  const openFolder = async () => {
-    if (typeof window.showDirectoryPicker !== 'function') {
-      toast.error(t('translations.helper.folderUnsupported'));
-      return;
-    }
-    setOpeningFolder(true);
+  const applyFolderProgress = (files) => {
+    setFileProgress(catalogRef.current.map((doc) => ({
+      relativePath: doc.relativePath,
+      ...diffTranslationFile(doc.json, files.get(doc.relativePath)?.json),
+    })));
+  };
+
+  const forgetRememberedFolder = async () => {
+    rememberedHandleRef.current = null;
+    setRememberedName('');
+    await clearTranslationFolderHandle();
+  };
+
+  attachFolderRef.current = async (root, { silent = false, skipEmptyConfirm = false } = {}) => {
     try {
-      const root = await window.showDirectoryPicker({
-        id: 'tuf-translation-folder',
-        mode: 'readwrite',
-      });
+      await root.entries().next();
+      if (!catalogRef.current.length) {
+        const catalog = await loadEnglishTranslationCatalog();
+        catalogRef.current = catalog;
+        englishByPathRef.current = new Map(catalog.map((doc) => [doc.relativePath, doc.json]));
+      }
       let loaded = await readLanguageFolder(root);
       let initialized = false;
-      if (!loaded.fileCount) {
+      if (!loaded.fileCount && !skipEmptyConfirm) {
         const proceed = window.confirm(t('translations.helper.folderInitializeConfirm', {
           language: root.name,
         }));
-        if (!proceed) return;
+        if (!proceed) return false;
         await initializeEmptyLanguageFolder(root);
         loaded = await readLanguageFolder(root);
         initialized = true;
@@ -239,19 +342,133 @@ const TranslationHelperPage = () => {
       resourcesRef.current = loaded.resources;
       languageRef.current = root.name;
       revisionRef.current += 1;
+      rememberedHandleRef.current = root;
+      setRememberedName('');
       setFolderLanguage(root.name);
+      setSelectedFile('');
+      setNotepad(null);
+      applyFolderProgress(loaded.files);
       publishBundleRef.current();
-      toast.success(initialized
-        ? t('translations.helper.folderInitialized', { language: root.name })
-        : t('translations.helper.folderReady', { language: root.name }));
+      if (!silent) {
+        toast.success(initialized
+          ? t('translations.helper.folderInitialized', { language: root.name })
+          : t('translations.helper.folderReady', { language: root.name }));
+      }
+      return true;
     } catch (error) {
-      if (error?.name === 'AbortError') return;
+      if (error?.name === 'AbortError') return false;
+      if (error?.name === 'NotFoundError') await forgetRememberedFolder();
       const detail = error instanceof Error && error.message.includes('/') ? error.message : '';
       toast.error(detail
         ? t('translations.helper.folderErrorFile', { file: detail })
         : t('translations.helper.folderError'));
+      return false;
+    }
+  };
+
+  const openFolder = async () => {
+    if (typeof window.showDirectoryPicker !== 'function') {
+      toast.error(t('translations.helper.folderUnsupported'));
+      return;
+    }
+    setOpeningFolder(true);
+    try {
+      const root = await pickTranslationFolder(folderRef.current || rememberedHandleRef.current);
+      const attached = await attachFolderRef.current(root);
+      if (attached) await saveTranslationFolderHandle(root);
+    } catch (error) {
+      if (error?.name === 'AbortError') return;
+      if (error?.name === 'NotSupportedError') {
+        toast.error(t('translations.helper.folderUnsupported'));
+        return;
+      }
+      toast.error(t('translations.helper.folderError'));
     } finally {
       setOpeningFolder(false);
+    }
+  };
+
+  const reconnectFolder = async () => {
+    const handle = rememberedHandleRef.current;
+    if (!handle) return;
+    setOpeningFolder(true);
+    try {
+      const permission = await requestFolderPermission(handle);
+      if (permission !== 'granted') {
+        toast.error(t('translations.helper.folderReconnectFailed'));
+        return;
+      }
+      const attached = await attachFolderRef.current(handle, { skipEmptyConfirm: true });
+      if (attached) await saveTranslationFolderHandle(handle);
+    } finally {
+      setOpeningFolder(false);
+    }
+  };
+
+  const toggleFile = (relativePath) => {
+    setSelectedFile((current) => (current === relativePath ? '' : relativePath));
+  };
+
+  const applyFileToResources = (relativePath, json) => {
+    const parsed = parseTranslationRelativePath(relativePath);
+    if (!parsed) return;
+    if (parsed.ns === 'common') {
+      resourcesRef.current.common = json;
+      return;
+    }
+    resourcesRef.current[parsed.ns][parsed.fileName] = json;
+  };
+
+  const openNotepad = async (relativePath) => {
+    const parsed = parseTranslationRelativePath(relativePath);
+    if (!parsed || !folderRef.current) {
+      toast.error(t('translations.helper.notepadError'));
+      return;
+    }
+    try {
+      if (!catalogRef.current.length) {
+        const catalog = await loadEnglishTranslationCatalog();
+        catalogRef.current = catalog;
+        englishByPathRef.current = new Map(catalog.map((doc) => [doc.relativePath, doc.json]));
+      }
+      let record = filesRef.current.get(relativePath);
+      if (!record) {
+        record = await createLanguageFile(folderRef.current, parsed);
+        filesRef.current.set(relativePath, record);
+        applyFileToResources(relativePath, record.json);
+      }
+      setSelectedFile(relativePath);
+      setNotepad({ relativePath, json: record.json });
+    } catch {
+      toast.error(t('translations.helper.notepadError'));
+    }
+  };
+
+  const saveNotepad = async (json) => {
+    if (!notepad) return;
+    const record = filesRef.current.get(notepad.relativePath);
+    if (!record || !json || typeof json !== 'object' || Array.isArray(json)) {
+      toast.error(t('translations.helper.notepadError'));
+      return;
+    }
+    setSavingNotepad(true);
+    try {
+      record.json = json;
+      applyFileToResources(notepad.relativePath, json);
+      await writeLanguageFile(record);
+      revisionRef.current += 1;
+      publishBundleRef.current();
+      refreshFileProgressRef.current(notepad.relativePath, json);
+      setNotepad((current) => (
+        current && current.relativePath === notepad.relativePath
+          ? { ...current, json }
+          : current
+      ));
+      toast.success(t('translations.helper.notepadSaved', { file: notepad.relativePath }));
+    } catch {
+      toast.error(t('translations.helper.saveFailed', { key: notepad.relativePath }));
+    } finally {
+      setSavingNotepad(false);
     }
   };
 
@@ -270,20 +487,126 @@ const TranslationHelperPage = () => {
               {t('translations.helper.folderReady', { language: folderLanguage })}
             </p>
           )}
-          {!folderLanguage && (
+          {!folderLanguage && rememberedName && (
+            <p className="translation-helper__waiting">
+              {t('translations.helper.folderRemembered', { language: rememberedName })}
+            </p>
+          )}
+          {!folderLanguage && !rememberedName && (
             <p className="translation-helper__waiting">{t('translations.helper.folderWaiting')}</p>
           )}
           <div className="translation-helper__actions">
+            {rememberedName && !folderLanguage && (
+              <button
+                type="button"
+                className="btn-fill-primary btn-sm"
+                onClick={reconnectFolder}
+                disabled={openingFolder}
+              >
+                {t('translations.helper.reconnectFolder', { language: rememberedName })}
+              </button>
+            )}
             <button
               type="button"
-              className="btn-fill-primary btn-sm"
+              className={rememberedName && !folderLanguage
+                ? 'btn-fill-secondary btn-sm'
+                : 'btn-fill-primary btn-sm'}
               onClick={openFolder}
               disabled={openingFolder}
             >
-              {t('translations.helper.openFolder')}
+              {folderLanguage || rememberedName
+                ? t('translations.helper.changeFolder')
+                : t('translations.helper.openFolder')}
             </button>
           </div>
         </section>
+
+        {folderLanguage && (
+          <section className="translation-helper__section">
+            <h2>{t('translations.helper.progressTitle')}</h2>
+            <p className="translation-helper__waiting">
+              {t('translations.helper.progressOverall', {
+                present: overall.present,
+                total: overall.total,
+                percent: overall.percent,
+              })}
+            </p>
+            <div className="translation-helper__overall" aria-hidden>
+              <span style={{ width: `${overall.percent}%` }} />
+            </div>
+            <ul className="translation-helper__files">
+              {fileProgress.map((row) => {
+                const open = selectedFile === row.relativePath;
+                const missingPreview = open && selectedProgress?.missing?.length
+                  ? previewTranslationKeyTree(selectedProgress.missing)
+                  : null;
+                return (
+                  <li key={row.relativePath} className="translation-helper__file">
+                    <div className="translation-helper__file-row">
+                      <button
+                        type="button"
+                        className="translation-helper__file-main"
+                        aria-expanded={open}
+                        onClick={() => toggleFile(row.relativePath)}
+                      >
+                        <code className="translation-helper__path">{row.relativePath}</code>
+                        <span className="translation-helper__bar" aria-hidden>
+                          <span style={{ width: `${row.percent}%` }} />
+                        </span>
+                        <span className="translation-helper__percent">{row.percent}%</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-fill-secondary btn-sm"
+                        onClick={() => openNotepad(row.relativePath)}
+                      >
+                        {t('translations.helper.openNotepad')}
+                      </button>
+                    </div>
+                    {open && selectedProgress && (
+                      <div className="translation-helper__missing">
+                        <p className="translation-helper__missing-title">
+                          {t('translations.helper.missingTitle', { file: row.relativePath })}
+                        </p>
+                        {selectedProgress.missing.length === 0 && (
+                          <p className="translation-helper__waiting">
+                            {t('translations.helper.missingEmpty')}
+                          </p>
+                        )}
+                        {missingPreview && (
+                          <div className="translation-helper__tree-box">
+                            <pre className="translation-helper__tree">
+                              {missingPreview.lines.join('\n')}
+                            </pre>
+                            {missingPreview.remainingKeys > 0 && (
+                              <p className="translation-helper__tree-more">
+                                {t('translations.helper.missingMore', {
+                                  count: missingPreview.remainingKeys,
+                                })}
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
+        {notepad && (
+          <TranslationNotepad
+            key={notepad.relativePath}
+            relativePath={notepad.relativePath}
+            sourceJson={englishByPathRef.current.get(notepad.relativePath)}
+            initialJson={notepad.json}
+            saving={savingNotepad}
+            onSave={saveNotepad}
+            onClose={() => setNotepad(null)}
+          />
+        )}
 
         {unsupported && (
           <p className="translation-helper__warning">{t('translations.helper.unsupported')}</p>

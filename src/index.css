@@ -10,7 +10,8 @@
      Overlay classNames must not set z-index (they share the .popup-shell node).
      Dropdowns, select menus, and tooltips mount in a popover slot after the
      owning shell via getPopoverRoot() / usePopoverRoot().
-     Persistent FABs (ReferencesButton) portal into #tuf-float-chrome at --z-float.
+     Persistent FABs (ReferencesButton) and translator overlay/chip portal into
+     #tuf-float-chrome at --z-float so they paint above every PopupShell.
      Toaster renders under #app-notifications, portaled onto document.body above --z-popup. */
   --z-nav: 100;
   --z-popup: 1100;
@@ -250,7 +251,7 @@ input {
   overflow-wrap: anywhere;
 }
 
-/* Body-level host for persistent FABs. Created by getFloatChromeRoot(). */
+/* Body-level host for persistent FABs and translator overlay. Created by getFloatChromeRoot(). */
 .tuf-float-chrome {
   position: fixed;
   inset: 0;

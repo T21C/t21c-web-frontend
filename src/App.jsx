@@ -17,7 +17,7 @@ import { TufHelperLiteConnectBanner } from "@/components/common/TufHelperLiteCon
 import { TranslationHelperBridge } from "@/components/translationHelper/TranslationHelperBridge";
 import { TranslationKeyOverlay } from "@/components/translationHelper/TranslationKeyOverlay";
 import { SentryRoutes } from "@/hooks/useSentry";
-import { ensureAppNotificationsOnBody, getPopupStackRoot } from "@/utils/portalRoot";
+import { ensureAppNotificationsOnBody, getFloatChromeRoot, getPopupStackRoot } from "@/utils/portalRoot";
 import {
   isTranslatorViewAll,
   subscribeTranslatorViewAll,
@@ -33,6 +33,7 @@ function App() {
 
   useLayoutEffect(() => {
     getPopupStackRoot();
+    getFloatChromeRoot();
     ensureAppNotificationsOnBody();
   }, []);
 
@@ -71,8 +72,8 @@ function App() {
         )
         : null}
       {!hideChrome && <TufHelperLiteConnectBanner />}
-      <TranslationHelperBridge />
       <TranslationKeyOverlay />
+      <TranslationHelperBridge />
       <div className={`body${hideChrome ? " body--chrome-free" : ""}`}>
       {!hideChrome && <div className="nav-spacer" />}
       <ChunkLoadErrorBoundary>

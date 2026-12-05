@@ -15,6 +15,7 @@ import {
 } from '@/utils/translationHelper/highlightState';
 import { splitTranslationMarks } from '@/utils/translationHelper/keyMark';
 import { subscribeTranslationSaved } from '@/utils/translationHelper/previewBundle';
+import { TranslationChromePortal } from './TranslationChromePortal';
 import './translationKeyOverlay.css';
 
 const MARK_CHAR = '\u2063';
@@ -295,8 +296,7 @@ export const TranslationKeyOverlay = () => {
   const showLayer = highlight.enabled && (tooltip || editor);
 
   return (
-    <>
-      {showLayer && (
+    <TranslationChromePortal when={showLayer}>
         <div className="translation-key-layer" data-tl-skip>
           {tooltip && !editor && (
             <div
@@ -362,7 +362,6 @@ export const TranslationKeyOverlay = () => {
             </form>
           )}
         </div>
-      )}
-    </>
+    </TranslationChromePortal>
   );
 };

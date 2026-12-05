@@ -3,6 +3,7 @@
 .translation-helper-bridge {
   position: fixed;
   z-index: var(--z-float);
+  pointer-events: auto;
   top: calc(var(--navbar-height, 2rem) + 0.75rem);
   right: 1rem;
   max-width: min(22rem, calc(100vw - 2rem));
@@ -58,6 +59,7 @@
 .translation-helper-bridge__launcher {
   position: fixed;
   z-index: var(--z-float);
+  pointer-events: auto;
   top: calc(var(--navbar-height, 2rem) + 0.75rem);
   right: 1rem;
   width: 2rem;

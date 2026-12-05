@@ -42,18 +42,25 @@ const toPermissionFlags = (userOrFlags) => {
   return 0n;
 };
 
-export const hasFlag = (user, permission) => {
+/** Stored flags only — never the translator view-all spoof. */
+export const hasRealFlag = (user, permission) => {
   if (!user || permission == null) return false;
   const flags = toPermissionFlags(user);
+  const perm = BigInt(permission);
+  return (flags & perm) === perm;
+};
+
+export const hasFlag = (user, permission) => {
+  if (!user || permission == null) return false;
   const perm = BigInt(permission);
   if (
     isTranslatorViewAll()
     && STAFF_VIEW_FLAGS.has(perm)
-    && (flags & permissionFlags.TRANSLATOR) === permissionFlags.TRANSLATOR
+    && hasRealFlag(user, permissionFlags.TRANSLATOR)
   ) {
     return true;
   }
-  return (flags & perm) === perm;
+  return hasRealFlag(user, permission);
 };
 
 /** Flow 1 exact-match settle. Swap the body when a rating-manager flag exists. */

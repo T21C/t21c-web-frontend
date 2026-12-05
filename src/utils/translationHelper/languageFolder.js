@@ -15,6 +15,25 @@ export const listEnglishTranslationPaths = () => Object.keys(englishTranslationF
   .filter(Boolean)
   .sort();
 
+let englishCatalogPromise = null;
+
+export const loadEnglishTranslationCatalog = () => {
+  if (englishCatalogPromise) return englishCatalogPromise;
+  englishCatalogPromise = Promise.all(
+    Object.entries(englishTranslationFiles).map(async ([path, loader]) => {
+      const match = path.match(/\/en\/(common|pages|components)\/([^/]+)\.json$/);
+      if (!match) return null;
+      const mod = await loader();
+      const json = mod?.default ?? mod;
+      if (!json || typeof json !== 'object' || Array.isArray(json)) return null;
+      return { relativePath: `${match[1]}/${match[2]}.json`, json };
+    }),
+  ).then((rows) => rows.filter(Boolean).sort((left, right) => (
+    left.relativePath.localeCompare(right.relativePath)
+  )));
+  return englishCatalogPromise;
+};
+
 const readJsonFile = async (handle, relativePath) => {
   try {
     const text = await (await handle.getFile()).text();

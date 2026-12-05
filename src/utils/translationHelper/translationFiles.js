@@ -35,6 +35,53 @@ export const locateTranslationKey = (fullKey) => {
   };
 };
 
+export const parseTranslationRelativePath = (relativePath) => {
+  const match = String(relativePath || '').match(/^(common|pages|components)\/([A-Za-z0-9_-]+)\.json$/);
+  if (!match) return null;
+  return {
+    ns: match[1],
+    fileName: match[2],
+    relativePath: `${match[1]}/${match[2]}.json`,
+  };
+};
+
+export const isTranslationBranch = (value) => Boolean(value) && typeof value === 'object';
+
+export const flattenTranslationLeaves = (obj, prefix = '') => {
+  if (!isTranslationBranch(obj)) return [];
+  const leaves = [];
+  Object.keys(obj).forEach((key) => {
+    const path = prefix ? `${prefix}.${key}` : key;
+    const value = obj[key];
+    if (isTranslationBranch(value)) {
+      leaves.push(...flattenTranslationLeaves(value, path));
+      return;
+    }
+    leaves.push({ path, value: value == null ? '' : String(value) });
+  });
+  return leaves;
+};
+
+export const isFilledTranslation = (value) => {
+  if (value == null || typeof value === 'object') return false;
+  return String(value).trim() !== '';
+};
+
+export const diffTranslationFile = (englishJson, targetJson) => {
+  const englishLeaves = flattenTranslationLeaves(englishJson);
+  const targetLeaves = flattenTranslationLeaves(targetJson);
+  const filledPaths = new Set(
+    targetLeaves.filter((leaf) => isFilledTranslation(leaf.value)).map((leaf) => leaf.path),
+  );
+  const englishPaths = new Set(englishLeaves.map((leaf) => leaf.path));
+  const missing = englishLeaves.filter((leaf) => !filledPaths.has(leaf.path));
+  const extra = targetLeaves.filter((leaf) => !englishPaths.has(leaf.path));
+  const total = englishLeaves.length;
+  const present = total - missing.length;
+  const percent = total === 0 ? 100 : present >= total ? 100 : Math.floor((present / total) * 100);
+  return { total, present, percent, missing, extra };
+};
+
 export const setNestedValue = (root, path, value) => {
   const parts = path.split('.');
   let cursor = root;

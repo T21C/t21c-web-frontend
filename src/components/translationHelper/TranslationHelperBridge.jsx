@@ -36,6 +36,7 @@ import {
   notifyTranslationSaved,
 } from '@/utils/translationHelper/previewBundle';
 import { ReferenceIcon } from '@/components/common/icons';
+import { TranslationChromePortal } from './TranslationChromePortal';
 import './translationHelperBridge.css';
 
 const currentPath = (location) => `${location.pathname}${location.search}`;
@@ -184,20 +185,23 @@ export const TranslationHelperBridge = () => {
 
   if (collapsed) {
     return (
-      <button
-        type="button"
-        className="translation-helper-bridge__launcher"
-        data-tl-skip
-        aria-label={t('translations.helper.expand', { applyPostProcessor: false })}
-        onClick={() => setCollapsed(false)}
-      >
-        <ReferenceIcon size={18} color="currentColor" />
-      </button>
+      <TranslationChromePortal>
+        <button
+          type="button"
+          className="translation-helper-bridge__launcher"
+          data-tl-skip
+          aria-label={t('translations.helper.expand', { applyPostProcessor: false })}
+          onClick={() => setCollapsed(false)}
+        >
+          <ReferenceIcon size={18} color="currentColor" />
+        </button>
+      </TranslationChromePortal>
     );
   }
 
   return (
-    <div className="translation-helper-bridge" role="status" data-tl-skip>
+    <TranslationChromePortal>
+      <div className="translation-helper-bridge" role="status" data-tl-skip>
       <div className="translation-helper-bridge__header">
         <div className="translation-helper-bridge__copy">
           {helperConnected && (
@@ -256,6 +260,7 @@ export const TranslationHelperBridge = () => {
           )}
         </div>
       )}
-    </div>
+      </div>
+    </TranslationChromePortal>
   );
 };
