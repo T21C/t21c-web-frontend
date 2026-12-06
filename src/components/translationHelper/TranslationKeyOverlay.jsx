@@ -13,48 +13,42 @@ import {
   subscribeTranslationHighlight,
   TRANSLATION_PREVIEW_LANGUAGE,
 } from '@/utils/translationHelper/highlightState';
-import { splitTranslationMarks } from '@/utils/translationHelper/keyMark';
+import {
+  locateTranslationMarks,
+  splitTranslationMarks,
+  translationMarkAtOffset,
+} from '@/utils/translationHelper/keyMark';
 import { subscribeTranslationSaved } from '@/utils/translationHelper/previewBundle';
 import { TranslationChromePortal } from './TranslationChromePortal';
 import './translationKeyOverlay.css';
 
 const MARK_CHAR = '\u2063';
+const KEY_HIGHLIGHT = 'tuf-tl-key';
+const MISSING_HIGHLIGHT = 'tuf-tl-missing';
+
+const HighlightAPI = typeof window !== 'undefined' ? window.Highlight : undefined;
+
+const highlightsSupported = () => Boolean(
+  typeof CSS !== 'undefined' && CSS.highlights && HighlightAPI,
+);
 
 const skippedParent = (node) => {
   const parent = node.parentElement;
   if (!parent) return true;
-  if (parent.closest('[data-tl-skip], .translation-key-mark')) return true;
+  if (parent.closest('[data-tl-skip]')) return true;
   const tag = parent.tagName;
   if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'INPUT') return true;
   if (parent.closest('[contenteditable="true"]')) return true;
   return false;
 };
 
-const decorateTextNode = (node) => {
-  const parts = splitTranslationMarks(node.nodeValue || '');
-  if (!parts.some((part) => part.kind === 'mark')) return;
-  const fragment = document.createDocumentFragment();
-  parts.forEach((part) => {
-    if (part.kind === 'text') {
-      if (part.text) fragment.append(document.createTextNode(part.text));
-      return;
-    }
-    const mark = document.createElement('span');
-    mark.className = `translation-key-mark${part.missing ? ' translation-key-mark--missing' : ''}`;
-    mark.dataset.tlKey = part.fullKey;
-    mark.dataset.tlMissing = part.missing ? '1' : '0';
-    mark.textContent = part.text;
-    fragment.append(mark);
-  });
-  node.replaceWith(fragment);
+const stripTitleMarks = () => {
+  if (!document.title.includes(MARK_CHAR)) return;
+  document.title = splitTranslationMarks(document.title).map((part) => part.text).join('');
 };
 
-const decorateRoot = (root) => {
+const walkMarkedText = (root, visit) => {
   if (!root) return;
-  if (document.title.includes(MARK_CHAR)) {
-    const parts = splitTranslationMarks(document.title);
-    document.title = parts.map((part) => part.text).join('');
-  }
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
       if (!node.nodeValue || !node.nodeValue.includes(MARK_CHAR)) return NodeFilter.FILTER_REJECT;
@@ -62,15 +56,100 @@ const decorateRoot = (root) => {
       return NodeFilter.FILTER_ACCEPT;
     },
   });
-  const nodes = [];
-  while (walker.nextNode()) nodes.push(walker.currentNode);
-  nodes.forEach(decorateTextNode);
+  while (walker.nextNode()) visit(walker.currentNode);
 };
 
-const unwrapMarks = () => {
+const clearKeyHighlights = () => {
+  if (!highlightsSupported()) return;
+  CSS.highlights.delete(KEY_HIGHLIGHT);
+  CSS.highlights.delete(MISSING_HIGHLIGHT);
+};
+
+const applyKeyHighlights = (root) => {
+  if (!highlightsSupported()) return;
+  const present = new HighlightAPI();
+  const missing = new HighlightAPI();
+  walkMarkedText(root, (node) => {
+    locateTranslationMarks(node.nodeValue || '').forEach((mark) => {
+      if (mark.visibleEnd <= mark.visibleStart) return;
+      try {
+        const range = document.createRange();
+        range.setStart(node, mark.visibleStart);
+        range.setEnd(node, mark.visibleEnd);
+        (mark.missing ? missing : present).add(range);
+      } catch {
+        // Text node was replaced while scanning.
+      }
+    });
+  });
+  CSS.highlights.set(KEY_HIGHLIGHT, present);
+  CSS.highlights.set(MISSING_HIGHLIGHT, missing);
+};
+
+const unwrapLegacyMarks = () => {
   document.querySelectorAll('.translation-key-mark').forEach((mark) => {
     mark.replaceWith(document.createTextNode(mark.textContent || ''));
   });
+};
+
+const refreshMarks = () => {
+  stripTitleMarks();
+  if (document.querySelector('.translation-key-mark')) unwrapLegacyMarks();
+  if (!getTranslationHighlight().enabled) {
+    clearKeyHighlights();
+    document.documentElement.classList.remove('translation-helper-mark-hover');
+    return;
+  }
+  applyKeyHighlights(document.body);
+};
+
+const readCaret = (x, y) => {
+  if (typeof document.caretPositionFromPoint === 'function') {
+    const pos = document.caretPositionFromPoint(x, y);
+    if (pos) return { node: pos.offsetNode, offset: pos.offset };
+  }
+  if (typeof document.caretRangeFromPoint === 'function') {
+    const range = document.caretRangeFromPoint(x, y);
+    if (range) return { node: range.startContainer, offset: range.startOffset };
+  }
+  return null;
+};
+
+const rectForOffsets = (node, start, end) => {
+  try {
+    const range = document.createRange();
+    range.setStart(node, start);
+    range.setEnd(node, Math.max(start, end));
+    return range.getBoundingClientRect();
+  } catch {
+    return null;
+  }
+};
+
+const hitTranslationMark = (x, y) => {
+  const caret = readCaret(x, y);
+  let node = caret?.node || null;
+  let offset = caret?.offset || 0;
+  if (node && node.nodeType === Node.ELEMENT_NODE && typeof offset === 'number') {
+    node = node.childNodes[offset] || node;
+    offset = 0;
+  }
+  if (node?.nodeType === Node.TEXT_NODE && !skippedParent(node)) {
+    const located = translationMarkAtOffset(node.nodeValue || '', offset);
+    if (located) {
+      return {
+        fullKey: located.fullKey,
+        missing: located.missing,
+        text: located.text,
+        rect: rectForOffsets(node, located.visibleStart, located.visibleEnd),
+      };
+    }
+  }
+  const el = document.elementFromPoint(x, y);
+  if (!(el instanceof Element) || el.closest('[data-tl-skip]')) return null;
+  const fromNode = markFromNode(el);
+  if (!fromNode) return null;
+  return { ...fromNode, rect: el.getBoundingClientRect() };
 };
 
 const rawTranslation = (fullKey) => {
@@ -163,16 +242,9 @@ export const TranslationKeyOverlay = () => {
 
   useEffect(() => {
     let frame = 0;
-    const apply = () => {
-      if (!getTranslationHighlight().enabled) {
-        unwrapMarks();
-        return;
-      }
-      decorateRoot(document.body);
-    };
     const schedule = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(apply);
+      frame = requestAnimationFrame(refreshMarks);
     };
     const observer = new MutationObserver(schedule);
     observer.observe(document.body, { subtree: true, childList: true, characterData: true });
@@ -182,22 +254,31 @@ export const TranslationKeyOverlay = () => {
       unsubscribe();
       cancelAnimationFrame(frame);
       observer.disconnect();
+      clearKeyHighlights();
+      document.documentElement.classList.remove('translation-helper-mark-hover');
     };
   }, []);
 
   useEffect(() => {
     const onMouseOver = (event) => {
       const target = event.target;
-      if (!(target instanceof Element) || target.closest('[data-tl-skip]')) return;
-      const mark = target.closest('.translation-key-mark');
+      if (!(target instanceof Element) || target.closest('[data-tl-skip]')) {
+        document.documentElement.classList.remove('translation-helper-mark-hover');
+        return;
+      }
+      const mark = hitTranslationMark(event.clientX, event.clientY);
       const linked = findLinkedTooltipMark(target);
-      if (!mark && !linked) return;
-      const rect = (mark || target).getBoundingClientRect();
-      const fullKey = mark?.dataset.tlKey || linked?.fullKey || '';
+      document.documentElement.classList.toggle('translation-helper-mark-hover', Boolean(mark));
+      if (!mark && !linked) {
+        setTooltip(null);
+        return;
+      }
+      const rect = mark?.rect || clickRect(target);
+      const fullKey = mark?.fullKey || linked?.fullKey || '';
       const linkedKey = mark && linked && linked.fullKey !== fullKey ? linked.fullKey : '';
       setTooltip({
         fullKey,
-        missing: mark ? mark.dataset.tlMissing === '1' : !!linked?.missing,
+        missing: mark ? !!mark.missing : !!linked?.missing,
         linkedKey: mark ? linkedKey : '',
         linkedOnly: !mark && !!linked,
         top: rect.top,
@@ -207,12 +288,14 @@ export const TranslationKeyOverlay = () => {
     const onMouseOut = (event) => {
       const target = event.target;
       if (!(target instanceof Element)) return;
-      const mark = target.closest('.translation-key-mark');
-      const host = target.closest('[data-tooltip-content], [data-tooltip-html], [data-tooltip-id], [title]');
-      if (!mark && !host) return;
       const next = event.relatedTarget instanceof Element ? event.relatedTarget : null;
-      if (mark && next?.closest('.translation-key-mark') === mark) return;
-      if (host && next?.closest('[data-tooltip-content], [data-tooltip-html], [data-tooltip-id], [title]') === host) return;
+      if (next?.closest('[data-tl-skip]')) {
+        document.documentElement.classList.remove('translation-helper-mark-hover');
+        setTooltip(null);
+        return;
+      }
+      if (next) return;
+      document.documentElement.classList.remove('translation-helper-mark-hover');
       setTooltip(null);
     };
     const openEditor = (mark, rect) => {
@@ -224,7 +307,7 @@ export const TranslationKeyOverlay = () => {
         fullKey,
         missing,
         draft: rawTranslation(fullKey) || text,
-        ...editorPosition(rect || mark.getBoundingClientRect()),
+        ...editorPosition(rect && Number.isFinite(rect.top) ? rect : { top: 12, left: 12, bottom: 12 }),
       });
     };
     const onDoubleClick = (event) => {
@@ -239,11 +322,11 @@ export const TranslationKeyOverlay = () => {
           return;
         }
       }
-      const mark = target.closest('.translation-key-mark');
+      const mark = hitTranslationMark(event.clientX, event.clientY);
       if (!mark) return;
       event.preventDefault();
       event.stopPropagation();
-      openEditor(mark);
+      openEditor(mark, mark.rect);
     };
     const swallowClick = (event) => {
       const target = event.target;
@@ -261,13 +344,12 @@ export const TranslationKeyOverlay = () => {
       }
 
       if (!getTranslationHighlight().interceptClicks) return;
+      const mark = hitTranslationMark(event.clientX, event.clientY);
+      if (!mark) return;
       event.preventDefault();
       event.stopPropagation();
       if (event.type !== 'pointerdown' || event.button !== 0) return;
-      const mark = target.closest('.translation-key-mark')
-        || target.closest('a, button, [role="button"]')?.querySelector('.translation-key-mark');
-      if (!mark) return;
-      openEditor(mark);
+      openEditor(mark, mark.rect);
     };
     document.addEventListener('mouseover', onMouseOver);
     document.addEventListener('mouseout', onMouseOut);
