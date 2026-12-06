@@ -34,7 +34,9 @@
     "resources": "リソース",
     "resourcesDesc": "Notionやドキュメントの役立つリンクを追加、編集、並び替えする",
     "badges": "バッジ",
-    "badgesDesc": "収集できるプレイヤーとクリエイターのバッジを定義する"
+    "badgesDesc": "収集できるプレイヤーとクリエイターのバッジを定義する",
+    "rules": "ルール",
+    "rulesDesc": "クリアのルール、検閲条件、警告の段階的な仕組みを編集します"
   },
   "oauthClients": {
     "meta": {

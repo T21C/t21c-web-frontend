@@ -29,7 +29,7 @@
   "creditRoles": {
     "charter": "譜面制作者",
     "vfxer": "VFX担当",
-    "specialThanks": "Special thanks"
+    "specialThanks": "Special Thanks"
   },
   "kinds": {
     "song": "曲",
@@ -111,11 +111,17 @@
     "rule": "ルールを選択してください",
     "pass": "報告するクリアを選択してください",
     "pass_level": "そのクリアはこのレベルのものではありません",
-    "missing_pass": "クリアが見つかりません"
+    "missing_pass": "クリアが見つかりません",
+    "evidence": "証拠画像をアップロードできませんでした",
+    "evidence_max": "画像は最大{{max}}枚まで添付できます",
+    "evidence_size": "証拠画像は1枚あたり{{maxMb}} MB未満にしてください",
+    "evidence_type": "JPEG、PNG、WebP、GIF形式の画像のみ使用できます",
+    "meta": "報告を送信できませんでした"
   },
   "form": {
     "title": "変更をリクエスト",
     "editTitle": "変更のリクエストを編集",
+    "reportTitle": "報告",
     "reason": "理由",
     "reasonOptional": "理由（任意）",
     "reasonPlaceholder": "リクエストの理由を説明してください。レベルは #123 の形式で指定してください。",
@@ -186,7 +192,11 @@
     "submitted": "リクエストを提出しました",
     "save": "保存",
     "cancel": "キャンセル",
-    "submitting": "提出中…"
+    "submitting": "提出中…",
+    "evidence": "証拠（任意）",
+    "evidenceHint": "最大{{max}}枚、1枚あたり{{maxMb}} MBまで添付できます。",
+    "evidenceUpload": "画像を追加（{{count}}/{{max}}）",
+    "evidenceRemove": "画像を削除"
   },
   "detail": {
     "levelMissing": "レベルが見つかりません",
@@ -230,6 +240,7 @@
     "completeConfirm": "このリクエストを完了にしますか？",
     "rule": "報告されたルール",
     "reportedPass": "報告されたクリア",
+    "evidence": "証拠",
     "deleteDiscordConfirm": "このリクエストのDiscord投稿を削除しますか？",
     "closeDiscordConfirm": "このリクエストのDiscordスレッドを閉じますか？議論はDiscord上に残ります。",
     "ban": "再レートリクエストを制限",

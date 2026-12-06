@@ -67,6 +67,10 @@
       "value": "{{count}}",
       "tooltip": "合計{{total}}回のクリア、ユニークプレイヤー{{unique}}人"
     },
+    "lowestKeyCount": {
+      "label": "最小キー数",
+      "value": "{{player}} | {{count}}K"
+    },
     "waiting": "読み込み中..."
   },
   "info": {
@@ -173,6 +177,13 @@
     "judgementPerfect": "P",
     "judgementLPerfect": "LP",
     "judgementLate": "Late"
+  },
+  "toCurationPending": {
+    "header": "キュレーション処理中...",
+    "number": "キュレーション番号",
+    "message": "キュレーションメッセージ",
+    "noDetails": "キュレーションの詳細は提供されていません。",
+    "open": "キュレーションを表示"
   },
   "toRatePending": {
     "header": "レーティング中...",

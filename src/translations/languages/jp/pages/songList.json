@@ -7,6 +7,33 @@
   "search": {
     "placeholder": "曲を検索..."
   },
+  "buttons": {
+    "searchHelp": "検索ヘルプ"
+  },
+  "toolTip": {
+    "search": "曲の検索方法を見る",
+    "filter": "曲を絞り込む",
+    "sort": "曲を並べ替える",
+    "reset": "検索・フィルター・並べ替えをリセット",
+    "orderAsc": "昇順",
+    "orderDesc": "降順"
+  },
+  "settings": {
+    "filter": {
+      "title": "フィルター"
+    },
+    "sort": {
+      "title": "並べ替え",
+      "header": "並べ替え項目",
+      "order": "順序",
+      "name": "名前",
+      "id": "ID",
+      "duration": "長さ"
+    }
+  },
+  "duration": {
+    "aria": "長さ：{{duration}}"
+  },
   "filter": {
     "verificationState": "認証状態",
     "tufVerified": "TUF認証済み"
@@ -16,7 +43,78 @@
     "nameAsc": "名前（A-Z）",
     "nameDesc": "名前（Z-A）",
     "idAsc": "ID（小さい順）",
-    "idDesc": "ID（大きい順）"
+    "idDesc": "ID（大きい順）",
+    "durationAsc": "長さ（短い順）",
+    "durationDesc": "長さ（長い順）"
+  },
+  "helpPopup": {
+    "title": "検索ヘルプ",
+    "closeButton": "閉じる",
+    "v2": {
+      "subtitle": "曲名で検索するか、レベルの譜面時間と同じ方法で曲の長さを指定して一覧を絞り込めます。",
+      "examplesTitle": "例",
+      "groups": {
+        "basics": {
+          "title": "曲名検索",
+          "intro": "通常のテキストは曲名と別名に一致します。カンマで条件を組み合わせられます。",
+          "examples": {
+            "name": "<b><code>coma</code></b>は、その文字列を含む曲名と別名に一致します。",
+            "id": "<b><code>#203</code></b>は、そのIDの曲を開きます。",
+            "and": "<b><code>coma, time:>2m</code></b> — 曲名と長さの両方が条件に一致する必要があります。"
+          }
+        },
+        "length": {
+          "title": "曲の長さ",
+          "intro": "<code>time:</code>にはレベル検索の譜面の長さと同じ単位を使用します。長さが計測されていない曲は除外されます。長さ順に並べ替えるには「並べ替え」を開いてください。",
+          "examples": {
+            "longer": "<b><code>time:>3m</code></b> — 3分より長い曲。",
+            "shorter": "<b><code>time:<50s</code></b> — 50秒より短い曲。",
+            "range": "<b><code>time:>=2m, time:<5m</code></b> — 2分以上5分未満の曲。",
+            "withName": "<b><code>camellia, time:>4m</code></b> — 曲名検索と最小の長さを組み合わせた条件。",
+            "plainMs": "<b><code>time:>180000</code></b> — 単位を付けない数値はミリ秒として扱われます。"
+          }
+        },
+        "artists": {
+          "title": "アーティスト数",
+          "intro": "<code>artists:</code>は、その曲にクレジットされているアーティストの人数で絞り込みます。",
+          "examples": {
+            "exact": "<b><code>artists:2</code></b> — アーティストがちょうど2人の曲。",
+            "min": "<b><code>artists:2+</code></b> — アーティストが2人以上の曲。",
+            "range": "<b><code>artists:2-4</code></b> — アーティストが2人、3人、または4人の曲。"
+          }
+        }
+      },
+      "fields": {
+        "operatorColon": {
+          "title": "フィールド指定",
+          "desc": "<code>field:value</code>の形式で入力します。長さの場合は、<code>>3m</code>のような比較演算子を値に含められます。"
+        },
+        "operatorComma": {
+          "title": "AND",
+          "desc": "カンマは、入力欄内のすべての条件に一致する必要があることを意味します。"
+        },
+        "hashtag": {
+          "title": "曲ID",
+          "desc": "<code>#123</code>は、その曲IDを検索します。曲のページリンクを貼り付けた場合も同じです。"
+        },
+        "time": {
+          "title": "曲の長さ",
+          "desc": "計測された曲の長さで絞り込みます。<code>h</code>、<code>m</code>、<code>s</code>、<code>ms</code>、またはミリ秒を表す数値を使用してください。"
+        },
+        "opGt": {
+          "title": "比較演算子",
+          "desc": "<code>></code>、<code><</code>、<code>>=</code>、<code><=</code>で範囲を指定します。符号を付けずに<code>time:3m</code>と入力すると、ちょうどその長さを指定します。"
+        },
+        "operatorNot": {
+          "title": "除外",
+          "desc": "<code>\\!time:>10m</code>は、10分以下の曲を残します。長さが不明な曲は引き続き非表示になります。"
+        },
+        "artists": {
+          "title": "アーティスト数",
+          "desc": "数値だけの場合はその人数に一致します。<code>2+</code>は2人以上、<code>2-4</code>は2～4人の範囲を表します。"
+        }
+      }
+    }
   },
   "infScroll": {
     "end": "最後まで到達しました！"
