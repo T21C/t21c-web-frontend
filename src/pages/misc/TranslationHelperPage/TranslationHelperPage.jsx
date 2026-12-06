@@ -26,6 +26,7 @@ import {
   requestFolderPermission,
   saveTranslationFolderHandle,
 } from '@/utils/translationHelper/folderMemory';
+import { watchLanguageFolder } from '@/utils/translationHelper/folderWatch';
 import {
   createLanguageFile,
   initializeEmptyLanguageFolder,
@@ -59,6 +60,9 @@ const TranslationHelperPage = () => {
   const refreshFileProgressRef = useRef(() => {});
   const attachFolderRef = useRef(async () => false);
   const rememberedHandleRef = useRef(null);
+  const ownWriteUntilRef = useRef(0);
+  const reloadFromDiskRef = useRef(async () => {});
+  const [folderEpoch, setFolderEpoch] = useState(0);
   const [active, setActive] = useState(true);
   const [unsupported, setUnsupported] = useState(false);
   const [pages, setPages] = useState({});
@@ -110,6 +114,10 @@ const TranslationHelperPage = () => {
       language: languageRef.current,
       resources: resourcesRef.current,
     }));
+  };
+
+  const markOwnWrite = () => {
+    ownWriteUntilRef.current = Date.now() + 2000;
   };
 
   refreshFileProgressRef.current = (relativePath, json) => {
@@ -231,6 +239,7 @@ const TranslationHelperPage = () => {
       try {
         let record = filesRef.current.get(located.relativePath);
         if (!record) {
+          markOwnWrite();
           record = await createLanguageFile(folderRef.current, located);
           filesRef.current.set(located.relativePath, record);
           if (located.ns === 'common') Object.assign(resourcesRef.current.common, record.json);
@@ -238,6 +247,7 @@ const TranslationHelperPage = () => {
         }
         setNestedValue(record.json, located.innerPath, incoming.value);
         setNestedValue(resourcesRef.current[located.ns], located.resourcePath, incoming.value);
+        markOwnWrite();
         await writeLanguageFile(record);
         revisionRef.current += 1;
         publishBundleRef.current();
@@ -312,6 +322,50 @@ const TranslationHelperPage = () => {
     })));
   };
 
+  reloadFromDiskRef.current = async () => {
+    const root = folderRef.current;
+    if (!root || Date.now() < ownWriteUntilRef.current) return;
+    try {
+      const loaded = await readLanguageFolder(root, filesRef.current);
+      let changed = loaded.files.size !== filesRef.current.size;
+      if (!changed) {
+        loaded.files.forEach((record, path) => {
+          const previous = filesRef.current.get(path);
+          if (!previous || JSON.stringify(previous.json) !== JSON.stringify(record.json)) {
+            changed = true;
+          }
+        });
+      }
+      if (!changed) return;
+      filesRef.current = loaded.files;
+      resourcesRef.current = loaded.resources;
+      revisionRef.current += 1;
+      applyFolderProgress(loaded.files);
+      publishBundleRef.current();
+      setNotepad((current) => {
+        if (!current) return current;
+        const next = loaded.files.get(current.relativePath);
+        if (!next || JSON.stringify(next.json) === JSON.stringify(current.json)) return current;
+        return { ...current, json: next.json, stamp: Date.now() };
+      });
+      toast.success(t('translations.helper.folderDiskReload'));
+    } catch {
+      // Ignore transient invalid JSON while an editor is saving.
+    }
+  };
+
+  useEffect(() => {
+    if (!folderLanguage || !folderRef.current) return undefined;
+    return watchLanguageFolder({
+      root: folderRef.current,
+      getFiles: () => filesRef.current,
+      isOwnWrite: () => Date.now() < ownWriteUntilRef.current,
+      onExternalChange: () => {
+        reloadFromDiskRef.current();
+      },
+    });
+  }, [folderLanguage, folderEpoch]);
+
   const forgetRememberedFolder = async () => {
     rememberedHandleRef.current = null;
     setRememberedName('');
@@ -349,6 +403,7 @@ const TranslationHelperPage = () => {
       setNotepad(null);
       applyFolderProgress(loaded.files);
       publishBundleRef.current();
+      setFolderEpoch((current) => current + 1);
       if (!silent) {
         toast.success(initialized
           ? t('translations.helper.folderInitialized', { language: root.name })
@@ -433,6 +488,7 @@ const TranslationHelperPage = () => {
       }
       let record = filesRef.current.get(relativePath);
       if (!record) {
+        markOwnWrite();
         record = await createLanguageFile(folderRef.current, parsed);
         filesRef.current.set(relativePath, record);
         applyFileToResources(relativePath, record.json);
@@ -455,6 +511,7 @@ const TranslationHelperPage = () => {
     try {
       record.json = json;
       applyFileToResources(notepad.relativePath, json);
+      markOwnWrite();
       await writeLanguageFile(record);
       revisionRef.current += 1;
       publishBundleRef.current();
@@ -598,7 +655,7 @@ const TranslationHelperPage = () => {
 
         {notepad && (
           <TranslationNotepad
-            key={notepad.relativePath}
+            key={`${notepad.relativePath}:${notepad.stamp || 0}`}
             relativePath={notepad.relativePath}
             sourceJson={englishByPathRef.current.get(notepad.relativePath)}
             initialJson={notepad.json}
