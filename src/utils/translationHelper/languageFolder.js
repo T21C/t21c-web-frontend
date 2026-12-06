@@ -48,7 +48,7 @@ const readJsonFile = async (handle, relativePath) => {
   }
 };
 
-export const readLanguageFolder = async (root) => {
+export const readLanguageFolder = async (root, previousFiles = new Map()) => {
   const resources = { common: {}, pages: {}, components: {} };
   const files = new Map();
 
@@ -64,7 +64,14 @@ export const readLanguageFolder = async (root) => {
     for await (const [name, handle] of directory.entries()) {
       if (handle.kind !== 'file' || !name.endsWith('.json')) continue;
       const relativePath = `${ns}/${name}`;
-      const json = await readJsonFile(handle, relativePath);
+      let json;
+      try {
+        json = await readJsonFile(handle, relativePath);
+      } catch (error) {
+        const previous = previousFiles.get(relativePath);
+        if (!previous) throw error;
+        json = previous.json;
+      }
       files.set(relativePath, { handle, json });
       if (ns === 'common') Object.assign(resources.common, json);
       else resources[ns][name.slice(0, -'.json'.length)] = json;
