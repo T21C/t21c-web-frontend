@@ -12,6 +12,20 @@
   border-radius: 2px;
 }
 
+::highlight(tuf-tl-key) {
+  text-decoration: underline dotted var(--color-purple-1);
+}
+
+::highlight(tuf-tl-missing) {
+  text-decoration: underline wavy #ffb020;
+  background-color: rgba(255, 176, 32, 0.16);
+}
+
+html.translation-helper-mark-hover,
+html.translation-helper-mark-hover * {
+  cursor: copy;
+}
+
 .translation-key-layer {
   position: fixed;
   inset: 0;

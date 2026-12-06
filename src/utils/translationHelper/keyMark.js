@@ -34,6 +34,50 @@ export const encodeTranslationMark = (fullKey, missing) => {
   return `${MARK}${payload}${missing ? ONE : ZERO}${MARK}`;
 };
 
+export const locateTranslationMarks = (text) => {
+  const marks = [];
+  let cursor = 0;
+
+  while (cursor < text.length) {
+    const start = text.indexOf(MARK, cursor);
+    if (start < 0) break;
+    const end = text.indexOf(MARK, start + 1);
+    if (end < 0) break;
+
+    const encoded = text.slice(start + 1, end);
+    const missingBit = encoded.slice(-1);
+    const decoded = decodeBits(encoded.slice(0, -1));
+    const fullKey = decoded ? new TextDecoder().decode(decoded) : '';
+    if (!decoded || (missingBit !== ONE && missingBit !== ZERO) || !fullKey.includes(':')) {
+      cursor = end + 1;
+      continue;
+    }
+
+    marks.push({
+      fullKey,
+      missing: missingBit === ONE,
+      text: text.slice(cursor, start),
+      visibleStart: cursor,
+      visibleEnd: start,
+      rawStart: cursor,
+      rawEnd: end + 1,
+    });
+    cursor = end + 1;
+  }
+
+  return marks;
+};
+
+export const translationMarkAtOffset = (text, offset) => {
+  const marks = locateTranslationMarks(text);
+  for (let index = 0; index < marks.length; index += 1) {
+    const mark = marks[index];
+    if (offset >= mark.visibleStart && offset < mark.rawEnd) return mark;
+    if (offset === text.length && mark.rawEnd === text.length) return mark;
+  }
+  return null;
+};
+
 export const splitTranslationMarks = (text) => {
   const parts = [];
   let cursor = 0;
