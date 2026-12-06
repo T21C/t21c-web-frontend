@@ -1,0 +1,34 @@
+{
+  "title": "ルール",
+  "tabs": {
+    "pass": "クリアのルール",
+    "censor": "検閲条件"
+  },
+  "loading": "ルールを読み込み中…",
+  "groupNav": "条件グループ",
+  "loadError": "ルールを読み込めませんでした。",
+  "censorLink": "検閲条件",
+  "censorTitle": "検閲条件",
+  "censorIntro": "これらは、譜面のレーティングがCensoredに設定された場合にレーティングマネージャーが使用する条件です。譜面ごとに異なる制限は、それぞれの条件の本文に記載されています。",
+  "censorMetaTitle": "検閲条件",
+  "censorMetaDescription": "TUFの譜面がCensoredにレーティングされた場合に適用される検閲条件です。",
+  "passMetaTitle": "クリアのルール",
+  "passMetaDescription": "警告の累積方法を含む、TUFのクリア記録の提出ルールです。",
+  "censorOnLevel": "検閲理由",
+  "warningPoints_one": "+{{count}}件の警告",
+  "warningPoints_other": "警告 +{{count}}",
+  "permanent": "永久BAN",
+  "declineOnly": "クリアの拒否のみ",
+  "policy": {
+    "title": "警告がどのように積み重なるか",
+    "cap": "警告が{{count}}件に達するとBANになります。各警告は{{grace}}の猶予期間後に加算され、その後{{months}}か月間有効です。",
+    "ladder": "BAN期間：{{steps}}。",
+    "permanent": "永久",
+    "months_one": "{{count}}か月",
+    "months_other": "{{count}}ヶ月",
+    "days_one": "{{count}}日",
+    "days_other": "{{count}}日",
+    "hours_one": "{{count}}時間",
+    "hours_other": "{{count}}時間"
+  }
+}

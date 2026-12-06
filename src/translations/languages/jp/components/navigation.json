@@ -50,9 +50,9 @@
       "tools": {
         "scoreCalculator": "スコア計算機",
         "adofaiModManager": "ADOFAI Mod Manager",
-        "webAdofai": "WebADOFAI",
         "tufReplay": "TUFReplay",
-        "tufReplayDownload": "TUFReplayをダウンロード"
+        "tufReplayDownload": "TUFReplayをダウンロード",
+        "webAdofai": "WebADOFAI"
       },
       "more": {
         "passes": "クリア",
@@ -64,6 +64,7 @@
         "privacyPolicy": "プライバシーポリシー",
         "aboutUs": "私たちについて",
         "resources": "リソース",
+        "rules": "ルール",
         "mods": "MOD",
         "apiDocs": "APIドキュメント",
         "assets": "資産",
@@ -93,7 +94,8 @@
         "artists": "アーティスト",
         "keyboards": "キーボード",
         "resources": "リソース",
-        "badges": "バッジ"
+        "badges": "バッジ",
+        "rules": "ルール"
       }
     },
     "badges": {

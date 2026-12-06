@@ -241,6 +241,23 @@
       "noAccount": "このプレイヤーには通知を送信できるアカウントがありません。",
       "sendButton": "通知を送信"
     },
+    "clearRules": {
+      "title": "クリアのルール",
+      "standing": "有効な警告は{{active}}件、保留中の警告は{{pending}}件です（上限：{{cap}}件）。これまでの段階的なBAN回数：{{bans}}回。",
+      "pickPlaceholder": "ルールを選択",
+      "removeRule": "「{{title}}」を削除",
+      "note": "この操作とともに保存する任意のメモ",
+      "apply": "選択したルールを適用",
+      "applied": "ルールを適用しました",
+      "applyError": "ルールを適用できませんでした",
+      "withdraw": "取り下げ",
+      "withdrawn": "警告を取り消しました",
+      "withdrawError": "警告を取り消せませんでした",
+      "appeal": "永久BANに異議を申し立てる",
+      "appealed": "永久BANへの異議申し立てが行われました。警告の段階は最初から再開されます。",
+      "appealError": "BANへの異議申し立てができませんでした",
+      "loadError": "クリアのルールを読み込めませんでした"
+    },
     "errors": {
       "updateFailed": "プレイヤーの更新に失敗しました",
       "banUpdate": "BANステータスの更新に失敗しました",

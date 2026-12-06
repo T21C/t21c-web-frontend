@@ -12,6 +12,9 @@
     "evidence": "証拠",
     "levels": "レベル"
   },
+  "duration": {
+    "aria": "長さ：{{duration}}"
+  },
   "backToList": "曲一覧に戻る",
   "errors": {
     "notFound": "曲が見つかりません",

@@ -9,6 +9,7 @@
   "emailVerification": "すべての機能を利用するには、メールアドレスを認証してください",
   "emailMissing": "すべての機能を利用するには、メールアドレスを登録してください",
   "banned": "アカウントはBANされています",
+  "passWarnings": "有効な警告は{{active}}件、猶予期間中の警告は{{pending}}件です。警告が{{cap}}件に達するとBANになります。",
   "bannedUntil": "アカウントは{{date}}までBANされています",
   "accountScheduledDeletion": "アカウントは{{date}}に削除される予定です。それまでの間はプロフィール編集から削除を取り消せます。",
   "accountScheduledDeletionWithCreator": "クリエイタープロフィールを含むアカウントは{{date}}に削除される予定です（クレジットは削除され、ソロ譜面は論理削除されます）。それまでの間はプロフィール編集から削除を取り消せます。",
@@ -65,7 +66,7 @@
     "highestRank": "最高順位：#{{rank}}",
     "highestRankAt": "{{date}}時点",
     "highestRankNow": "現在、最高順位です！",
-    "youtubeChannel": "YouTube: {{name}}",
+    "youtubeChannel": "YouTubeチャンネル：{{name}}",
     "youtubeMore": "その他のYouTubeチャンネル",
     "note": {
       "open": "メモ",

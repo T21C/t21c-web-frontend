@@ -1,0 +1,62 @@
+{
+  "metaTitle": "ルール — 管理",
+  "metaDescription": "クリアのルール、検閲条件、警告の段階的な仕組みを編集します",
+  "title": "ルール",
+  "back": "管理画面に戻る",
+  "scope": "カタログ",
+  "language": "言語",
+  "enabled": "表示",
+  "edit": "編集",
+  "editRule": "ルール設定",
+  "editGroup": "グループ設定",
+  "editPolicy": "警告ポリシー",
+  "tabs": {
+    "rules": "ルール",
+    "groups": "グループ"
+  },
+  "ruleCount_one": "{{count}}件のルール",
+  "ruleCount_other": "{{count}}件のルール",
+  "noRules": "このカタログにはまだルールがありません。",
+  "noGroups": "このカタログにはまだグループがありません。",
+  "save": "ルールを保存",
+  "savePolicy": "ポリシーを保存",
+  "saved": "保存しました",
+  "saveError": "保存できませんでした",
+  "loadError": "カタログを読み込めませんでした",
+  "close": "閉じる",
+  "up": "上へ",
+  "down": "下へ",
+  "create": "作成",
+  "newGroup": "新しいグループ",
+  "newRule": "新しいルール",
+  "scopes": {
+    "pass": "クリア記録",
+    "level": "検閲条件"
+  },
+  "roles": {
+    "prose": "説明",
+    "offense": "違反内容"
+  },
+  "punishments": {
+    "inherit": "グループから継承",
+    "none": "なし",
+    "decline": "拒否のみ",
+    "warnings": "警告",
+    "permanent": "永久BAN"
+  },
+  "fields": {
+    "title": "タイトル",
+    "body": "本文",
+    "punishment": "処分",
+    "points": "警告ポイント",
+    "role": "種別",
+    "group": "グループ",
+    "summary": "概要"
+  },
+  "policy": {
+    "cap": "BANまでの警告回数",
+    "ttl": "警告の有効期間（月）",
+    "grace": "猶予期間（時間）",
+    "ladder": "BAN期間の段階（月単位、または永久）"
+  }
+}

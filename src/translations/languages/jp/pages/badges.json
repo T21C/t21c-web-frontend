@@ -10,11 +10,35 @@
   "locked": "未獲得",
   "earned": "獲得済み",
   "tier": "ティア {{tier}}",
+  "maxTier": "最大ティア",
   "credit": "{{credit}} / {{next}}",
   "creditUnit": "{{credit}} {{unit}}",
   "creditNextUnit": "{{credit}} / {{next}} {{unit}}",
   "creditChart": "譜面 {{credit}}",
   "reviewHint": "審査担当者がこのバッジを付与します。クリア動画にはウェブカメラが写っている必要があります。",
+  "request": {
+    "action": "リクエストを提出",
+    "title": "{{name}}をリクエスト",
+    "hint": "クリア記録、別途用意した動画、またはその両方を選択してください。クリア動画にはWebカメラの映像を含める必要があります。",
+    "pass": "クリア記録",
+    "noPass": "クリア記録なし",
+    "video": "動画URL",
+    "reason": "理由",
+    "reasonRequired": "理由を入力してください",
+    "evidenceRequired": "クリア記録、動画、またはその両方を選択してください",
+    "confirm": "このバッジリクエストを提出しますか？",
+    "submit": "リクエストを提出",
+    "save": "リクエストを保存",
+    "submitted": "リクエストを提出しました",
+    "updated": "リクエストを更新しました",
+    "failed": "リクエストを提出できませんでした",
+    "edit": "リクエストを編集",
+    "editFailed": "リクエストを開けませんでした",
+    "withdraw": "取り下げ",
+    "withdrawConfirm": "このリクエストを取り下げますか？",
+    "withdrawn": "リクエストを取り下げました",
+    "withdrawFailed": "リクエストを取り下げられませんでした"
+  },
   "units": {
     "day": "日",
     "days": "日",
@@ -58,7 +82,32 @@
       "outputTitle": "返すもの",
       "output": "管理者がバッジ編集画面に貼れる付与式を返してください。identity・grant・curve も変える必要があるときだけ短い注記を付けます。関数・フィールド・構文は発明しないでください。",
       "rulesTitle": "エンジンの規則",
-      "rules": "- パーサーは WYSIWYG です。保存した式がそのままレーティングされます。\n- JavaScript の形ですが、任意の JavaScript ではありません。行・ブロックコメントは可。モジュール、代入、オブジェクト内部は不可です。\n- 同じリストへの `.filter` や `.map` の入れ子は必要なときだけにし、`maxCount` や `maxGroup` を使ってください。\n- `familyAt` はクリア提出時の難易度ファミリーであり、現在の譜面難易度ではありません。\n- `curve(...)`、`result(...)`、または数値を返してください。"
+      "rules": "- パーサーは WYSIWYG です。保存した式がそのままレーティングされます。\n- JavaScript の形ですが、任意の JavaScript ではありません。行・ブロックコメントは可。モジュール、代入、オブジェクト内部は不可です。\n- 同じリストへの `.filter` や `.map` の入れ子は必要なときだけにし、`maxCount` や `maxGroup` を使ってください。\n- `familyAt` はクリア提出時の難易度ファミリーであり、現在の譜面難易度ではありません。\n- `curve(...)`、`result(...)`、または数値を返してください。",
+      "cheapTitle": "処理を軽く保つ",
+      "cheapIntro": "`levels`と`clears`を入れ子にして走査すると、バッジの処理が遅くなることがよくあります。ホスト関数または1回の走査で済むヘルパーを優先し、その後で`curve`または`result`で包んでください。バッジの処理にカタログが本当に必要な場合に限り、`levels`を使用してください。",
+      "cheapPreferTitle": "こちらの書き方を推奨",
+      "cheapAvoidTitle": "避けるべき書き方",
+      "cheapNotesTitle": "エンジンに関する注意",
+      "cheap": {
+        "prefer": {
+          "difficulty": "<b>特定の難易度の達成率：</b> <code>result(difficulty(\"U6\").total &gt;= 8 &amp;&amp; difficulty(\"U6\").ratio &gt;= 0.75 ? 1 : 0, difficulty(\"U6\").cleared, 0, difficulty(\"U6\").total)</code> — <code>levels.filter</code>と<code>clears.some</code>を組み合わせる方法は避けてください。",
+          "reclears": "<b>1つの譜面での最多再クリア数：</b> <code>maxCount(clears.filter(clear =&gt; clear.familyAt == \"G\" || clear.familyAt == \"U\"), \"identity\")</code> — 同じリストに対して<code>map</code>や<code>filter</code>を入れ子にする方法は避けてください。",
+          "distinct": "<b>重複のない譜面数：</b> <code>count(distinct(clears.filter(...), \"identity\"))</code> — <code>clear =&gt; clear.identity</code>ではなく、フィールド名<code>\"identity\"</code>を渡してください。",
+          "chase": "<b>未クリアの譜面のうち最小のID：</b> <code>chase(\"Impossible\", \"Censored\")</code> — <code>min(levels.filter(level =&gt; !clears.some(...)))</code>を使う方法は避けてください。",
+          "blocks": "<b>IDブロックの全件チェック：</b> <code>blocks(10, \"Impossible\", \"Censored\")</code> — 自分で<code>levels</code>を走査しないでください。",
+          "world": "<b>n人目のクリア者、首位、世界初、共有精度：</b> <code>nth(100)</code>、<code>lead(level, \"accuracy\")</code>、<code>first(level)</code>、<code>shared()</code>を使用します。<code>lead</code> / <code>first</code>のために<code>levels</code>を絞り込むのは問題ありませんが、さらに<code>clears</code>を走査しないでください。",
+          "sets": "<b>パックと名前付きセット：</b> <code>pack()</code>、<code>complete(\"end-to-end\")</code>、<code>inSet(clear.difficultyAt, \"planetary\")</code>、<code>prefix(\"planetary\")</code>、<code>maxGroup(mine, \"artistIds\", \"songId\")</code>を使用します。"
+        },
+        "avoid": {
+          "completeScan": "<code>levels.filter(...).every(level =&gt; clears.some(clear =&gt; clear.levelId == level.levelId))</code>のように書かないでください。これはO(譜面数 × クリア数)の処理になります。<code>difficulty(\"G10\")</code>などのホスト関数を使用してください。",
+          "nested": "同じIDを数えるために、<code>clears</code>に対して<code>.filter</code> / <code>.map</code> / <code>.some</code>を入れ子にしないでください。<code>maxCount</code>または<code>distinct(..., \"identity\")</code>を使用してください。",
+          "levels": "バッジの処理にカタログが必要な場合（<code>lead</code>、<code>first</code>、または譜面ごとの判定が本当に必要な場合）を除き、<code>levels</code>に言及しないでください。<code>levels</code>は公開されているすべての譜面の行を作成します。"
+        },
+        "notes": {
+          "familyAt": "<code>familyAt</code>はクリア記録が提出された時点の難易度区分です。<code>family</code>は現在の譜面の難易度区分です。",
+          "lower": "コンパイラーは<code>difficulty</code>、<code>chase</code>、<code>maxCount</code>、<code>maxGroup</code>、<code>count(distinct(..., \"identity\"))</code>を1つの共有パスにまとめられます。カタログを入れ子にしたスクリプトではできません。"
+        }
+      }
     },
     "sections": {
       "lists": {
@@ -152,15 +201,15 @@
             "desc": "小数 3 桁に固定したスコアです。例: 100.000。"
           },
           "worldsFirst": {
-            "title": "1.0× World First",
-            "desc": "速度がちょうど 1 で、現在のWorld First旗が立っているときだけ真です。"
+            "title": "1.0× 世界初",
+            "desc": "速度がちょうど 1 で、現在の世界初旗が立っているときだけ真です。"
           },
           "isWorldsFirst": {
-            "title": "World First旗",
+            "title": "世界初旗",
             "desc": "どの速度でも使える生の旗です。速度 1 は不要です。"
           },
           "worldsFirstPP": {
-            "title": "PP World First",
+            "title": "PP世界初",
             "desc": "このクリアが世界初のPure Perfectを持っているとき真です。"
           },
           "ancient": {
@@ -213,7 +262,7 @@
           }
         },
         "examples": {
-          "worldsFirst": "<b><code>clear.worldsFirst == true</code></b> は 1.0× のWorld Firstファーストです。<b><code>clear.isWorldsFirst</code></b> はどの速度でも使える旗です。",
+          "worldsFirst": "<b><code>clear.worldsFirst == true</code></b> は 1.0× の世界初です。<b><code>clear.isWorldsFirst</code></b> はどの速度でも使える旗です。",
           "accuracyText": "<b><code>clear.accuracyText.endsWith(\"31\")</code></b> は生の比率ではなく、表示精度に一致します。"
         }
       },
@@ -562,6 +611,11 @@
             "desc": "<code>blocks(10, \"Impossible\", \"Censored\")</code> はその大きさの完了した ID ブロック数を返し、それらの難易度は飛ばします。",
             "example": "<code>blocks(10, \"Impossible\", \"Censored\")</code> は ID 1–10 のほかの譜面がすべてクリアされていれば 1 です。最初の未完了ブロックで止まります。"
           },
+          "chase": {
+            "title": "未クリアの最小ID",
+            "desc": "<code>chase(\"Impossible\", \"Censored\")</code>は指定された難易度を除外し、残っている譜面のうち最小のIDをクリアすると1を付与して、次の未クリアIDを保存します。",
+            "example": "<code>chase(\"Impossible\", \"Censored\")</code>を使うと、<code>levels</code>と<code>clears</code>を入れ子にして走査する必要がありません。クレジットは次の未クリアIDになります。"
+          },
           "prefix": {
             "title": "先頭の集合",
             "desc": "<code>prefix(\"planetary\")</code> は名前付き難易度集合が先頭からどこまでクリアされたかを、提出時の難易度で数えます。",
@@ -593,9 +647,9 @@
             "example": "<code>lead(level, \"score\")</code> はその譜面でこのプレイヤーのスコアが最高なら真です。"
           },
           "first": {
-            "title": "どの速度でもWorld First",
-            "desc": "<code>first(level)</code> はこのプレイヤーがその譜面の生のWorld First旗を持っていれば真です。",
-            "example": "<code>first(level)</code> は 1.0× 以外でも、その譜面のWorld First旗を持っていれば真です。"
+            "title": "どの速度でも世界初",
+            "desc": "<code>first(level)</code> はこのプレイヤーがその譜面の生の世界初旗を持っていれば真です。",
+            "example": "<code>first(level)</code> は 1.0× 以外でも、その譜面の世界初旗を持っていれば真です。"
           },
           "shared": {
             "title": "共有された精度",
@@ -624,7 +678,7 @@
         "bullets": {
           "visible": "非表示と削除済みのクリアと譜面は飛ばされます。誤判定のクリアは残ります。",
           "buckets": "欠けた判定枠は 0 です。",
-          "worldsFirst": "World Firstの確認は速度がちょうど 1 であることも求め、その後は現在の旗に従います。より早い 1.0x 提出が受理されると旗は移ります。",
+          "worldsFirst": "世界初の確認は速度がちょうど 1 であることも求め、その後は現在の旗に従います。より早い 1.0x 提出が受理されると旗は移ります。",
           "placeholder": "5/40/5 のプレースホルダー譜面は、判定・精度・スコアを読む処理では飛ばされます。全ゼロの譜面も同じです。",
           "unknownTime": "提出時刻 2023-01-01 07:27:27 と 2023-07-27 07:27:27 は不明です。gap、sequence、nth、獲得時刻の並びはそれらを飛ばします。"
         }
@@ -661,7 +715,7 @@
         "bullets": {
           "walk": "エンジンは提出時刻に対して再レート履歴をたどります。最初の記録された変更より前は、その行の以前の難易度です。",
           "fallback": "履歴がなければクリア時のスナップショット、次に譜面の現在の難易度です。",
-          "snapshot": "クリアが受理されたとき、またはWorld First旗が更新されたときにスナップショットが書かれます。難易度、基礎スコア、PP 基礎スコア、キュレーション種別 ID、譜師と VFXer の ID を保存します。",
+          "snapshot": "クリアが受理されたとき、または世界初旗が更新されたときにスナップショットが書かれます。難易度、基礎スコア、PP 基礎スコア、キュレーション種別 ID、譜師と VFXer の ID を保存します。",
           "older": "古いクリアは、何かが書き換えるまで現在の難易度のままです。"
         }
       },
@@ -779,8 +833,50 @@
     "reviewSaved": "審査を保存しました",
     "reviewFailed": "審査を保存できませんでした",
     "videoRequired": "承認する前に動画 URL を追加してください",
+    "reviewStatus": "ステータス",
+    "statusAll": "すべて",
+    "statusPending": "保留中",
+    "statusApproved": "承認済み",
+    "statusRejected": "拒否済み",
+    "statusWithdrawn": "取り下げ済み",
+    "sectionAward": "付与",
+    "sectionEvidence": "証拠",
+    "sectionDecision": "判定",
+    "grantBadge": "バッジを付与",
+    "grantTitle": "バッジを付与",
+    "grantHint": "プレイヤーからのリクエストなしで手動バッジを付与します。証拠の添付は任意です。",
+    "grantConfirm": "このバッジを今すぐ付与しますか？",
+    "granted": "バッジを付与しました",
+    "grantFailed": "バッジを付与できませんでした",
+    "manageTitle": "リクエスト #{{id}}",
+    "manageHint": "判定、メモ、証拠を変更します。承認すると付与が1件記録され、承認状態を解除すると付与が1件取り消されます。",
+    "searchRequests": "検索",
+    "searchRequestsPlaceholder": "バッジ、所有者、または理由",
+    "reopen": "再開",
+    "saveDecision": "保存",
+    "owner": "所有者",
+    "ownerType": "対象",
+    "requester": "リクエストした人",
+    "badge": "バッジ",
+    "noManualBadges": "この対象には手動で付与されたバッジがありません。",
+    "creatorSearch": "クリエイター",
+    "creatorPlaceholder": "クリエイターを検索",
+    "noCreators": "クリエイターが見つかりませんでした",
+    "pickOwner": "バッジを受け取る人を選択",
+    "pickBadge": "バッジを選択",
+    "undoConfirm": "この所有者へのバッジ付与が1件取り消されます。続行しますか？",
+    "loadingReviews": "リクエストを読み込み中…",
+    "reviewsError": "リクエストを読み込めませんでした",
+    "reviewPass": "クリア記録 #{{id}}",
+    "publicNote": "公開メモ",
+    "internalNote": "内部メモ",
+    "watchVideo": "動画を開く",
+    "noVideo": "動画なし",
     "loadFailed": "バッジを読み込めませんでした",
     "importCode": "コードを取り込む",
+    "exportCode": "エクスポート",
+    "exported": "すべてのバッジをコピーしました",
+    "exportFailed": "バッジをコピーできませんでした",
     "importTitle": "バッジを取り込む",
     "importHint": "設定を貼り付けます。セットは名前、バッジはスラッグで一致します。パックは既に存在する必要があります。",
     "loadRequested": "指定セットを読み込む",
@@ -812,6 +908,16 @@
     "backfillBadgesPlayer": "{{name}} のバッジ {{done}} / {{total}}",
     "backfillBadgesCreator": "{{name}} のバッジ {{done}} / {{total}}",
     "startFrom": "開始番号:",
+    "ownerFrom": "開始プレイヤーID：",
+    "ownerTo": "終了プレイヤーID：",
+    "playerFrom": "開始プレイヤーID：",
+    "playerTo": "終了プレイヤーID：",
+    "creatorFrom": "開始クリエイターID：",
+    "creatorTo": "終了クリエイターID：",
+    "backfillScan": "スキャン",
+    "backfillOwnerRange": "ID {{from}}～{{to}}",
+    "backfillPlayerRange": "プレイヤー {{from}}～{{to}}",
+    "backfillCreatorRange": "クリエイター {{from}}～{{to}}",
     "backfillReport": "遅いバッジ",
     "backfillReportDownload": "CSV をダウンロード",
     "backfillReportFailed": "所要時間レポートをダウンロードできませんでした",

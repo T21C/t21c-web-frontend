@@ -33,6 +33,9 @@
   },
   "tooltip": "難易度は不明ですが、提出します。ただし、マネージャーが読み取れるようにしてください。正しいdiffの例：G13; P7～P13; 21.1+; 19～20.0+",
   "suffixTooltip": "これは曲名の後ろに追加されます。例えばここで、\"<bold>Nerfed</bold>\"と入力すると\"Song Name <bold>Nerfed</bold>\"という表示になります。",
+  "tooltips": {
+    "downloadImport": "ここからアーカイブのダウンロードを試みます"
+  },
   "buttons": {
     "addCharter": "チャーターを追加",
     "addVfxer": "VFX担当者を追加",
