@@ -1081,7 +1081,11 @@ const LevelSubmissionPage = () => {
           />
         )}
 
-        <form ref={formDomRef} className={`main-form form-container ${videoDetail ? 'shadow' : ''}`}>
+        <form
+          ref={formDomRef}
+          className={`main-form form-container ${videoDetail ? 'shadow' : ''}`}
+          onSubmit={handleSubmit}
+        >
           <div className={`thumbnail-container ${getVideoEmbedModifierClass(form.videoLink)}`.trim()}>
             {videoDetail ? (
               <iframe
@@ -1650,9 +1654,9 @@ const LevelSubmissionPage = () => {
               </p>
             )}
 
-            <button 
-              className="submit btn-fill-primary alt" 
-              onClick={handleSubmit}
+            <button
+              type="submit"
+              className="submit btn-fill-primary alt"
               disabled={submission}
             >
               {t('levelSubmission.buttons.submit')}{submission && (<>{t('levelSubmission.buttons.submitWait')}</>)}

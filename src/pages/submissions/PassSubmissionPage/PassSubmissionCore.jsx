@@ -42,6 +42,7 @@ export function PassSubmissionCore({
   formDomRef,
   renderBelowJudgements,
   renderSubmitActions,
+  onFormSubmit,
   renderLevelInfoActions,
   renderJudgementActions,
 }) {
@@ -313,6 +314,7 @@ export function PassSubmissionCore({
       renderJudgementActions={renderJudgementActions}
       renderBelowJudgements={renderBelowJudgements}
       renderSubmitActions={renderSubmitActions}
+      onFormSubmit={onFormSubmit}
       formatCreatorDisplay={formatCreatorDisplay}
       truncateString={truncateString}
     />

@@ -394,6 +394,7 @@ const PassSubmissionPage = () => {
           score={score}
           handleInputChange={handleInputChange}
           handleAdofaiVersionChange={handleAdofaiVersionChange}
+          onFormSubmit={handleSubmit}
           difficultyDict={difficultyDict}
           searchInput={searchInput}
           setSearchInput={setSearchInput}
@@ -435,8 +436,8 @@ const PassSubmissionPage = () => {
           )}
           renderSubmitActions={() => (
             <button
+              type="submit"
               className="submit btn-fill-primary alt"
-              onClick={handleSubmit}
               disabled={submission}
             >
               {submission
@@ -538,6 +539,14 @@ const PassSubmissionPage = () => {
           panelClassName="tilecount-mismatch-modal"
           ariaLabelledBy="tilecount-mismatch-title"
         >
+            <form
+              className="tilecount-mismatch-modal__form"
+              onSubmit={async (event) => {
+                event.preventDefault();
+                setShowTilecountMismatchModal(false);
+                await continueAfterMismatches();
+              }}
+            >
             <h2 id="tilecount-mismatch-title">
               {t(
                 tilecountMismatchKind === 'wrongVersion'
@@ -583,17 +592,14 @@ const PassSubmissionPage = () => {
                 {t('passSubmission.tilecountMismatch.reviewInputs')}
               </button>
               <button
-                type="button"
+                type="submit"
                 className="tilecount-mismatch-submit-anyway-btn btn-fill-danger alt"
-                onClick={async () => {
-                  setShowTilecountMismatchModal(false);
-                  await continueAfterMismatches();
-                }}
                 disabled={submission}
               >
                 {t('passSubmission.tilecountMismatch.submitAnyway')}
               </button>
             </div>
+            </form>
         </PopupShell>
       )}
     </div>

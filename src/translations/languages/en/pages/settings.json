@@ -113,6 +113,13 @@
         }
       }
     },
+    "shortcuts": {
+      "title": "Shortcuts",
+      "description": "Chord used to confirm or save when a rating or translation editor is open.",
+      "label": "Confirm shortcut",
+      "ctrlEnter": "Ctrl/Cmd + Enter",
+      "ctrlS": "Ctrl/Cmd + S"
+    },
     "privacy": {
       "title": "Privacy",
       "publicFollows": {

@@ -16,6 +16,7 @@ export const CLIENT_PREF_KEYS = {
   APP_LANGUAGE: 'appLanguage',
   APP_FONT: 'appFont',
   NAV_DROPDOWN_CLICK_MODE: 'navigation.dropdownClickMode',
+  INPUT_CONFIRM_SHORTCUT: 'input.confirmShortcut',
   SUBMISSION_MINIMAL_MOTION: 'submission.minimalMotion',
   SUBMISSION_DISABLE_MASCOTS: 'submission.disableMascots',
   PERFORMANCE_DISABLE_OPTIONAL_ANIMATIONS: 'performance.disableOptionalAnimations',

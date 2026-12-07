@@ -421,11 +421,6 @@ export const TranslationKeyOverlay = () => {
                   if (event.key === 'Escape') {
                     event.preventDefault();
                     setEditor(null);
-                    return;
-                  }
-                  if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
-                    event.preventDefault();
-                    save(event);
                   }
                 }}
               />

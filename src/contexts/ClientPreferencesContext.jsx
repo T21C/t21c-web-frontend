@@ -9,6 +9,7 @@ import {
   setAccountPreferencesListener,
   syncClientPreferencesWithUser,
 } from '@/utils/clientPreferences';
+import { installConfirmShortcutListener } from '@/utils/confirmShortcut';
 
 export function ClientPreferencesProvider({ children }) {
   const { user, setUser } = useAuth();
@@ -27,6 +28,8 @@ export function ClientPreferencesProvider({ children }) {
   useEffect(() => {
     void syncClientPreferencesWithUser(user ?? null);
   }, [user]);
+
+  useEffect(() => installConfirmShortcutListener(), []);
 
   useEffect(() => {
     const lang = typeof savedLanguage === 'string' && savedLanguage
