@@ -86,6 +86,18 @@ export function FeelingExplanationPopup({
       ariaLabelledBy="feeling-explanation-title"
       closeDisabled={submitting}
     >
+      <form
+        className="feeling-explanation-modal__form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (submitting) return;
+          if (step === 'suggest') {
+            onSubmit(explanation.trim() || null);
+            return;
+          }
+          void submitExplanation();
+        }}
+      >
       {step === 'suggest' ? (
         <>
           <h2 id="feeling-explanation-title">{t('passSubmission.feelingExplanation.suggestTitle')}</h2>
@@ -102,9 +114,8 @@ export function FeelingExplanationPopup({
               {t('passSubmission.feelingExplanation.addReference')}
             </button>
             <button
-              type="button"
+              type="submit"
               className="feeling-explanation-submit-anyway-btn btn-fill-primary alt"
-              onClick={() => onSubmit(explanation.trim() || null)}
               disabled={submitting}
             >
               {t('passSubmission.feelingExplanation.submitAnyway')}
@@ -140,9 +151,8 @@ export function FeelingExplanationPopup({
               {t('passSubmission.feelingExplanation.skip')}
             </button>
             <button
-              type="button"
+              type="submit"
               className="feeling-explanation-submit-btn btn-fill-primary alt"
-              onClick={submitExplanation}
               disabled={submitting || Boolean(reratingComparison)}
             >
               {t('passSubmission.feelingExplanation.submitExplanation')}
@@ -150,6 +160,7 @@ export function FeelingExplanationPopup({
           </div>
         </>
       )}
+      </form>
     </PopupShell>
   );
 }

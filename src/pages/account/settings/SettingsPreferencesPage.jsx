@@ -11,6 +11,12 @@ import {
   NAV_DROPDOWN_CLICK_MODES,
   useNavDropdownClickModePreference,
 } from '@/hooks/useNavDropdownClickModePreference';
+import {
+  CONFIRM_SHORTCUT_CTRL_ENTER,
+  CONFIRM_SHORTCUT_CTRL_S,
+  CONFIRM_SHORTCUTS,
+  useConfirmShortcutPreference,
+} from '@/hooks/useConfirmShortcutPreference';
 import { useClientPreference } from '@/hooks/useClientPreference';
 import { changeAppLanguage } from '@/translations/config';
 import { CLIENT_PREF_KEYS } from '@/utils/clientPreferences';
@@ -44,6 +50,7 @@ const SettingsPreferencesPage = () => {
   const [disableOptionalAnimations, setDisableOptionalAnimations] = useDisableOptionalAnimationsPreference();
   const [disableMascots, setDisableMascots] = useDisableMascotsPreference();
   const [dropdownClickMode, setDropdownClickMode] = useNavDropdownClickModePreference();
+  const [confirmShortcut, setConfirmShortcut] = useConfirmShortcutPreference();
   const [savedLanguage, setSavedLanguage] = useClientPreference(CLIENT_PREF_KEYS.APP_LANGUAGE, null);
   const [savedFont, setSavedFont] = useClientPreference(
     CLIENT_PREF_KEYS.APP_FONT,
@@ -124,6 +131,26 @@ const SettingsPreferencesPage = () => {
   const selectedFontValue = isFontPresetId(savedFont) ? savedFont : DEFAULT_FONT_PRESET_ID;
   const selectedFontOption = fontOptions.find((option) => option.value === selectedFontValue)
     || fontOptions[0];
+
+  const shortcutOptions = useMemo(
+    () => CONFIRM_SHORTCUTS.map((shortcut) => ({
+      value: shortcut,
+      label: t(`settings.preferences.shortcuts.${shortcut}`),
+    })),
+    [t],
+  );
+
+  const selectedShortcut = confirmShortcut === CONFIRM_SHORTCUT_CTRL_S
+    ? CONFIRM_SHORTCUT_CTRL_S
+    : CONFIRM_SHORTCUT_CTRL_ENTER;
+  const selectedShortcutOption = shortcutOptions.find((option) => option.value === selectedShortcut)
+    || shortcutOptions[0];
+
+  const handleShortcutChange = useCallback((option) => {
+    if (!option) return;
+    if (option.value !== CONFIRM_SHORTCUT_CTRL_ENTER && option.value !== CONFIRM_SHORTCUT_CTRL_S) return;
+    setConfirmShortcut(option.value);
+  }, [setConfirmShortcut]);
 
   const handleFontChange = useCallback((option) => {
     if (!option || !isFontPresetId(option.value)) return;
@@ -232,6 +259,25 @@ const SettingsPreferencesPage = () => {
             </label>
           ))}
         </fieldset>
+      </section>
+
+      <section
+        className="settings-preferences-page__section"
+        aria-labelledby="settings-prefs-shortcuts-heading"
+      >
+        <h2 id="settings-prefs-shortcuts-heading" className="settings-preferences-page__section-title">
+          {t('settings.preferences.shortcuts.title')}
+        </h2>
+        <p className="settings-preferences-page__toggle-desc">
+          {t('settings.preferences.shortcuts.description')}
+        </p>
+        <CustomSelect
+          label={t('settings.preferences.shortcuts.label')}
+          options={shortcutOptions}
+          value={selectedShortcutOption}
+          onChange={handleShortcutChange}
+          width="100%"
+        />
       </section>
 
       <section

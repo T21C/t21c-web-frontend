@@ -1,7 +1,7 @@
 // tuf-search: #RatingZenPage #ratingZen #zen #admin #rating
 import { routes } from '@/api/routes';
 import './ratingzenpage.css';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { MetaTags } from '@/components/common/display';
@@ -193,6 +193,7 @@ const RatingZenPage = ({ mode = 'difficulty' }) => {
   const [customDeckDraft, setCustomDeckDraft] = useState(() => String(session.deckSize));
   const [linkedRequest, setLinkedRequest] = useState(null);
   const viewTrackersRef = useRef(new Map());
+  const submitFormId = useId().replace(/:/g, '');
 
   const disposeViewTrackers = useCallback(() => {
     for (const tracker of viewTrackersRef.current.values()) {
@@ -865,19 +866,6 @@ const RatingZenPage = ({ mode = 'difficulty' }) => {
       !isSaving &&
       !alreadyRated;
 
-  useEffect(() => {
-    if (phase !== 'stage') return undefined;
-    const onKey = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-        e.preventDefault();
-        if (canSubmit) void handleSubmit();
-      }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-    // Intentionally bind to current stage fields each render cycle of deps below
-  }, [phase, canSubmit, pendingRating, pendingComment, pendingPicks, current?.id]);
-
   const peerDetails = (current?.details || []).filter((d) => !isPeekAutorater(d));
   const adminRatings = peerDetails.filter((d) => !d.isCommunityRating);
   const communityRatings = peerDetails.filter((d) => d.isCommunityRating);
@@ -1331,9 +1319,9 @@ const RatingZenPage = ({ mode = 'difficulty' }) => {
                       </button>
                     </span>
                     <button
-                      type="button"
+                      type="submit"
+                      form={submitFormId}
                       className="btn-fill-primary btn-block"
-                      onClick={() => void handleSubmit()}
                       disabled={!canSubmit || alreadyRated}
                       aria-label={
                         isSaving
@@ -1530,7 +1518,14 @@ const RatingZenPage = ({ mode = 'difficulty' }) => {
               </div>
 
               {!isVoteCard && !hasFlag(user, permissionFlags.RATING_BANNED) && (
-                <div className="rating-zen-page__form">
+                <form
+                  id={submitFormId}
+                  className="rating-zen-page__form"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void handleSubmit();
+                  }}
+                >
                   {isCurationMode ? (
                     <RatingModeInput
                       mode="curation"
@@ -1574,7 +1569,7 @@ const RatingZenPage = ({ mode = 'difficulty' }) => {
                   {saveError && !alreadyRated && (
                     <p className="rating-zen-page__error">{saveError}</p>
                   )}
-                </div>
+                </form>
               )}
 
               {cardPeeked && (

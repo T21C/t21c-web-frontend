@@ -361,30 +361,6 @@ export const RatingDetailPopup = ({
     };
   }, [ratingAccuracyStatsProp, selectedRating?.id, isCurationMode]);
 
-  useEffect(() => {
-    const handleKeyPress = (event) => {
-      // Check for Ctrl+Enter
-      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
-        event.preventDefault();
-        if (
-          !isRatingLocked
-          && !isSaving
-          && (
-            isCurationMode
-              ? hasUnsavedChanges
-              : ((hasUnsavedChanges && (!isCommentRequired || pendingComment.trim())) || (!pendingRating && initialRating))
-          )
-        ) {
-          handleSaveChanges();
-        }
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyPress);
-    return () => document.removeEventListener('keydown', handleKeyPress);
-  }, [hasUnsavedChanges, isSaving, pendingRating, pendingComment, isCommentRequired, initialRating, isRatingLocked, isCurationMode]);
-
-
   const runAutorate = async (ratingId) => {
     if (isAutorating || isRatingLocked) return;
     setIsAutorating(true);
@@ -1079,8 +1055,15 @@ export const RatingDetailPopup = ({
                       onChange={(complete) => setSelectedRating(complete)}
                     />
                     )}
-                    <div className="save-button-container">
-                      <button 
+                    <form
+                      className="save-button-container"
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        void handleSaveChanges();
+                      }}
+                    >
+                      <button
+                        type="submit"
                         className={getSaveButtonClass()}
                         disabled={
                           isCurationMode
@@ -1101,11 +1084,10 @@ export const RatingDetailPopup = ({
                           (!pendingRating && initialRating)
                         )
                         }
-                        onClick={handleSaveChanges}
                       >
                         {getSaveButtonText()}
                       </button>
-                    </div>
+                    </form>
                     </>
                     )}
                     {saveError && (

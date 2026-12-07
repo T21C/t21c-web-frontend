@@ -231,6 +231,7 @@ export function PassCoreForm({
   renderJudgementActions,
   renderBelowJudgements,
   renderSubmitActions,
+  onFormSubmit,
   formatCreatorDisplay,
   truncateString,
 }) {
@@ -431,7 +432,10 @@ export function PassCoreForm({
     <form
       ref={resolvedFormRef}
       className={`form-container pass-core-form ${videoDetail && !isCalculator ? 'shadow' : ''} ${isCalculator ? 'pass-core-form--calculator' : ''}`}
-      onSubmit={(e) => e.preventDefault()}
+      onSubmit={(event) => {
+        event.preventDefault();
+        onFormSubmit?.(event);
+      }}
       style={{
         backgroundImage: isCalculator
           ? undefined
