@@ -15,6 +15,7 @@ import PassFlags from "../PassFlags/PassFlags";
 import i18next from "i18next";
 
 import { shouldShowXPerfectJudgements } from "@/utils/adofaiVersion";
+import { combinedPerfectCount, isCombinedXPerfect } from "@/utils/xPerfectCombined";
 import { isPureXPerfect } from "@/utils/CalcAcc";
 
 const XPERFECT_BURST = [
@@ -81,9 +82,10 @@ const ClearCard = ({scoreData, index}) => {
   const [expectedExpanded, setExpectedExpanded] = useState(false);
   const countryCode = scoreData.player?.country;
   const judgements = scoreData.judgements;
-  const judgementKeys = shouldShowXPerfectJudgements(scoreData, judgements)
-    ? XPERFECT_JUDGEMENT_KEYS
-    : BASE_JUDGEMENT_KEYS;
+  const showXPerfect = shouldShowXPerfectJudgements(scoreData, judgements);
+  const combinePerfects = showXPerfect && isCombinedXPerfect(scoreData);
+  const judgementKeys = (showXPerfect ? XPERFECT_JUDGEMENT_KEYS : BASE_JUDGEMENT_KEYS)
+    .filter(([key]) => !(combinePerfects && key === "perfectPlus"));
   const feelingRating = scoreData.feelingRating;
   const expectedRating = scoreData.expectedRating;
   const ratingsExpanded = feelingExpanded || expectedExpanded;
@@ -157,7 +159,7 @@ const ClearCard = ({scoreData, index}) => {
         </div>
 
         {judgements ? (
-          <div className={`judgements${judgementKeys === XPERFECT_JUDGEMENT_KEYS ? ' judgements--xperfect' : ''}`}>
+          <div className={`judgements${showXPerfect ? ' judgements--xperfect' : ''}`}>
             {judgementKeys.map(([key, className]) => (
               <span
                 key={key}
@@ -180,7 +182,7 @@ const ClearCard = ({scoreData, index}) => {
                     ))}
                   </span>
                 )}
-                {judgements[key] ?? 0}
+                {combinePerfects && key === "perfectMinus" ? combinedPerfectCount(judgements) : (judgements[key] ?? 0)}
               </span>
             ))}
           </div>

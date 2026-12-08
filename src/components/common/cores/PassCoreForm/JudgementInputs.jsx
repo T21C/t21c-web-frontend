@@ -11,6 +11,7 @@ import {
   getJudgementZeroRemainderFields,
   shouldShowPurePerfectAutofill,
 } from '@/utils/passJudgementHitCount';
+import { foldPerfectBand } from '@/utils/xPerfectCombined';
 import './JudgementInputs.css';
 
 const DEFAULT_COPY = {
@@ -18,6 +19,7 @@ const DEFAULT_COPY = {
   ePerfect: 'passSubmission.judgements.ePerfect',
   perfectMinus: 'passSubmission.judgements.perfectMinus',
   perfect: 'passSubmission.judgements.perfect',
+  xPerfectJudgement: 'passSubmission.judgements.xPerfect',
   perfectPlus: 'passSubmission.judgements.perfectPlus',
   lPerfect: 'passSubmission.judgements.lPerfect',
   tooEarly: 'passSubmission.judgements.tooearly',
@@ -27,6 +29,8 @@ const DEFAULT_COPY = {
   fillRemainingZero: 'passSubmission.judgements.fillRemainingZero',
   purePerfect: 'passSubmission.judgements.purePerfect',
   purePerfectTooltip: 'passSubmission.judgements.purePerfectTooltip',
+  pureXPerfectTooltip: 'passSubmission.judgements.pureXPerfectTooltip',
+  combinePerfectsTooltip: 'passSubmission.judgements.combinePerfectsTooltip',
   accPrefix: 'passSubmission.acc',
   scorePrefix: 'passSubmission.scoreCalc',
 };
@@ -85,17 +89,30 @@ export function JudgementInputs({
   const copy = copyProp || DEFAULT_COPY;
   const { t } = useTranslation([copy.ns, 'common']);
   const shouldShowScore = showScore ?? score != null;
-  const topFields = showXPerfectFields ? XPERFECT_TOP_FIELDS : TOP_FIELDS;
-  const fillTooltipId = `judgement-remainder-${useId().replace(/:/g, '')}`;
-  const purePerfectTooltipId = `judgement-pure-perfect-${useId().replace(/:/g, '')}`;
+  const combinePerfects = showXPerfectFields && !!values?.isXPerfectCombined;
+  const topFields = !showXPerfectFields
+    ? TOP_FIELDS
+    : combinePerfects
+      ? XPERFECT_TOP_FIELDS.filter((field) => field.name !== 'perfectPlus')
+      : XPERFECT_TOP_FIELDS;
+  const fieldId = useId().replace(/:/g, '');
+  const fillTooltipId = `judgement-remainder-${fieldId}`;
+  const purePerfectTooltipId = `judgement-pure-perfect-${fieldId}`;
+  const combineTooltipId = `judgement-combine-perfects-${fieldId}`;
   const purePerfectCount = normalizePurePerfectCount(purePerfectCountProp);
   const remainderFill = useMemo(
-    () => getJudgementRemainderFill(values, achievableCount, { includeXPerfect: showXPerfectFields }),
-    [values, achievableCount, showXPerfectFields],
+    () => getJudgementRemainderFill(values, achievableCount, {
+      includeXPerfect: showXPerfectFields,
+      combinePerfects,
+    }),
+    [values, achievableCount, showXPerfectFields, combinePerfects],
   );
   const zeroRemainderFields = useMemo(
-    () => getJudgementZeroRemainderFields(values, achievableCount, { includeXPerfect: showXPerfectFields }),
-    [values, achievableCount, showXPerfectFields],
+    () => getJudgementZeroRemainderFields(values, achievableCount, {
+      includeXPerfect: showXPerfectFields,
+      combinePerfects,
+    }),
+    [values, achievableCount, showXPerfectFields, combinePerfects],
   );
   const showPurePerfect = purePerfectCount != null
     && shouldShowPurePerfectAutofill(values, { includeXPerfect: showXPerfectFields });
@@ -115,10 +132,23 @@ export function JudgementInputs({
     defaultValue: 'Pure Perfect',
   });
   const purePerfectTooltip = showPurePerfect
-    ? t(copy.purePerfectTooltip || DEFAULT_COPY.purePerfectTooltip, {
+    ? t(
+        showXPerfectFields
+          ? (copy.pureXPerfectTooltip || DEFAULT_COPY.pureXPerfectTooltip)
+          : (copy.purePerfectTooltip || DEFAULT_COPY.purePerfectTooltip),
+        {
+          ns: copy.ns,
+          count: purePerfectCount,
+          defaultValue: showXPerfectFields
+            ? 'Set XPerfect to {{count}} and every other judgement to 0'
+            : 'Set Perfect to {{count}} and every other judgement to 0',
+        },
+      )
+    : '';
+  const combineTooltip = showXPerfectFields
+    ? t(copy.combinePerfectsTooltip || DEFAULT_COPY.combinePerfectsTooltip, {
         ns: copy.ns,
-        count: purePerfectCount,
-        defaultValue: 'Set Perfect to {{count}} and every other judgement to 0',
+        defaultValue: 'Check this if Perfect+ and Perfect- are combined as a single judgement',
       })
     : '';
 
@@ -129,10 +159,28 @@ export function JudgementInputs({
     return formatAccuracyRatio(calcAcc(parsed));
   }, [accuracy, values, showXPerfectFields]);
 
+  const toggleCombinePerfects = (checked) => {
+    const patch = { isXPerfectCombined: checked };
+    if (checked) {
+      patch.perfectMinus = foldPerfectBand(values?.perfectMinus, values?.perfectPlus);
+      patch.perfectPlus = '';
+    }
+    onChange({ patch });
+  };
+
   const renderField = ({ name, color }) => {
     const valid = !isValidDisplay || isValidDisplay[name];
-    const fullKey = copy[name];
-    const label = fullKey ? t(fullKey, { ns: copy.ns, defaultValue: name }) : name;
+    const fullKey = showXPerfectFields && name === 'perfect'
+      ? (copy.xPerfectJudgement || DEFAULT_COPY.xPerfectJudgement)
+      : combinePerfects && name === 'perfectMinus'
+        ? copy.perfect
+        : copy[name];
+    const label = fullKey
+      ? t(fullKey, {
+          ns: copy.ns,
+          defaultValue: showXPerfectFields && name === 'perfect' ? 'XPerfect' : name,
+        })
+      : name;
     const showZeroFill = Boolean(zeroRemainderFields?.includes(name));
     const showRemainderFill = !showZeroFill && remainderFill?.field === name;
     const showFill = showZeroFill || showRemainderFill;
@@ -142,70 +190,86 @@ export function JudgementInputs({
         key={name}
       >
         <p>{label}</p>
-        <div className="judgement-inputs__control">
-          <input
-            type="text"
-            inputMode={integerOnly ? 'numeric' : undefined}
-            pattern={integerOnly ? '[0-9]*' : undefined}
-            autoComplete="off"
-            placeholder="#"
-            name={name}
-            value={values[name] ?? ''}
-            onChange={(e) => {
-              if (integerOnly && !isIntegerInputValue(e.target.value)) return;
-              onChange(e);
-            }}
-            style={{ borderColor: valid ? '' : 'red', color }}
-          />
-          {showZeroFill && (
-            <button
-              type="button"
-              className="judgement-inputs__fill"
-              aria-label={zeroFillLabel}
-              data-tooltip-id={fillTooltipId}
-              data-tooltip-content={zeroFillLabel}
-              onClick={(event) => {
-                event.preventDefault();
-                const patch = {};
-                for (const field of zeroRemainderFields) patch[field] = '0';
-                onChange({ patch });
+        <div className="judgement-inputs__entry">
+          <div className="judgement-inputs__control">
+            <input
+              type="text"
+              inputMode={integerOnly ? 'numeric' : undefined}
+              pattern={integerOnly ? '[0-9]*' : undefined}
+              autoComplete="off"
+              placeholder="#"
+              name={name}
+              value={values[name] ?? ''}
+              onChange={(e) => {
+                if (integerOnly && !isIntegerInputValue(e.target.value)) return;
+                onChange(e);
               }}
+              style={{ borderColor: valid ? '' : 'red', color }}
+            />
+            {showZeroFill && (
+              <button
+                type="button"
+                className="judgement-inputs__fill"
+                aria-label={zeroFillLabel}
+                data-tooltip-id={fillTooltipId}
+                data-tooltip-content={zeroFillLabel}
+                onClick={(event) => {
+                  event.preventDefault();
+                  const patch = {};
+                  for (const field of zeroRemainderFields) patch[field] = '0';
+                  onChange({ patch });
+                }}
+              >
+                <SparkleIcon size={16} />
+              </button>
+            )}
+            {showRemainderFill && (
+              <button
+                type="button"
+                className="judgement-inputs__fill"
+                aria-label={fillLabel}
+                data-tooltip-id={fillTooltipId}
+                data-tooltip-content={fillLabel}
+                onClick={(event) => {
+                  event.preventDefault();
+                  onChange({
+                    target: { name, value: String(remainderFill.value), type: 'text' },
+                  });
+                }}
+              >
+                <SparkleIcon size={16} />
+              </button>
+            )}
+            {name === 'perfect' && showPurePerfect && (
+              <button
+                type="button"
+                className="judgement-inputs__pure-perfect"
+                data-tooltip-id={purePerfectTooltipId}
+                data-tooltip-content={purePerfectTooltip}
+                onClick={(event) => {
+                  event.preventDefault();
+                  const patch = { perfect: String(purePerfectCount) };
+                  for (const field of PURE_PERFECT_ZERO_FIELDS) patch[field] = '0';
+                  onChange({ patch });
+                }}
+              >
+                {purePerfectLabel}
+              </button>
+            )}
+          </div>
+          {name === 'perfectMinus' && showXPerfectFields && (
+            <label
+              className="judgement-inputs__combine"
+              data-tooltip-id={combineTooltipId}
+              data-tooltip-content={combineTooltip}
             >
-              <SparkleIcon size={16} />
-            </button>
-          )}
-          {showRemainderFill && (
-            <button
-              type="button"
-              className="judgement-inputs__fill"
-              aria-label={fillLabel}
-              data-tooltip-id={fillTooltipId}
-              data-tooltip-content={fillLabel}
-              onClick={(event) => {
-                event.preventDefault();
-                onChange({
-                  target: { name, value: String(remainderFill.value), type: 'text' },
-                });
-              }}
-            >
-              <SparkleIcon size={16} />
-            </button>
-          )}
-          {name === 'perfect' && showPurePerfect && (
-            <button
-              type="button"
-              className="judgement-inputs__pure-perfect"
-              data-tooltip-id={purePerfectTooltipId}
-              data-tooltip-content={purePerfectTooltip}
-              onClick={(event) => {
-                event.preventDefault();
-                const patch = { perfect: String(purePerfectCount) };
-                for (const field of PURE_PERFECT_ZERO_FIELDS) patch[field] = '0';
-                onChange({ patch });
-              }}
-            >
-              {purePerfectLabel}
-            </button>
+              <input
+                type="checkbox"
+                checked={combinePerfects}
+                aria-label={combineTooltip}
+                onChange={(event) => toggleCombinePerfects(event.target.checked)}
+              />
+            </label>
           )}
         </div>
       </div>
@@ -213,7 +277,7 @@ export function JudgementInputs({
   };
 
   return (
-    <div className={`judgement-inputs${showXPerfectFields ? ' judgement-inputs--xperfect' : ''}${className ? ` ${className}` : ''}`}>
+    <div className={`judgement-inputs${showXPerfectFields ? ' judgement-inputs--xperfect' : ''}${combinePerfects ? ' judgement-inputs--xperfect-combined' : ''}${className ? ` ${className}` : ''}`}>
       <div className="judgement-inputs__row judgement-inputs__row--top">
         {topFields.map(renderField)}
       </div>
@@ -246,6 +310,9 @@ export function JudgementInputs({
       )}
       {showPurePerfect && (
         <Tooltip className="tooltip" id={purePerfectTooltipId} place="top" effect="solid" />
+      )}
+      {showXPerfectFields && (
+        <Tooltip className="tooltip" id={combineTooltipId} place="top" effect="solid" />
       )}
     </div>
   );

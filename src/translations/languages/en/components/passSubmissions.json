@@ -20,6 +20,8 @@
         "ePerfect": "EP",
         "perfectMinus": "P−",
         "perfect": "P",
+        "xPerfect": "XPerfect",
+        "perfectCombined": "Perfect",
         "perfectPlus": "P+",
         "lPerfect": "LP",
         "lateSingle": "LS",
@@ -37,7 +39,8 @@
         "16k": "16K",
         "adofaiV2": "ADOFAI v2",
         "adofaiVersion": "ADOFAI version",
-        "xPerfect": "X-Perfect"
+        "xPerfect": "X-Perfect",
+        "combinePerfects": "Check this if Perfect+ and Perfect- are combined as a single judgement"
       },
       "era": {
         "latest": "3.4.0",

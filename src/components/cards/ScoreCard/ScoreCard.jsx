@@ -25,6 +25,7 @@ import api from "@/utils/api";
 import { routes } from "@/api/routes";
 import i18next from "i18next";
 import { shouldShowXPerfectJudgements } from "@/utils/adofaiVersion";
+import { combinedPerfectCount, isCombinedXPerfect } from "@/utils/xPerfectCombined";
 import { isPureXPerfect } from "@/utils/CalcAcc";
 
 function mergePassUpdate(current, updated) {
@@ -72,14 +73,19 @@ function passForEditor(pass) {
   };
 }
 
-const Judgements = ({judgements, showXPerfect}) => {
+const Judgements = ({judgements, showXPerfect, combinePerfects = false}) => {
+  const combined = showXPerfect && combinePerfects;
   return (
     <div className="judgements-container">
-      <div className={`judgements-grid${showXPerfect ? ' judgements-grid--xperfect' : ''}`}>
+      <div className={`judgements-grid${showXPerfect ? ' judgements-grid--xperfect' : ''}${combined ? ' judgements-grid--xperfect-combined' : ''}`}>
         <span className="e-perfect">{judgements.ePerfect}</span>
-        {showXPerfect ? <span className="perfect-minus">{judgements.perfectMinus ?? 0}</span> : null}
+        {showXPerfect && (
+          <span className="perfect-minus">{combined ? combinedPerfectCount(judgements) : (judgements.perfectMinus ?? 0)}</span>
+        )}
         <span className="perfect">{judgements.perfect}</span>
-        {showXPerfect ? <span className="perfect-plus">{judgements.perfectPlus ?? 0}</span> : null}
+        {showXPerfect && !combined && (
+          <span className="perfect-plus">{judgements.perfectPlus ?? 0}</span>
+        )}
         <span className="l-perfect">{judgements.lPerfect}</span>
         </div>
         <div className="judgements-grid">
@@ -264,6 +270,7 @@ const ScoreCard = ({ scoreData: scoreDataProp, topScores = [], potentialTopScore
         <Judgements
           judgements={scoreData.judgements}
           showXPerfect={shouldShowXPerfectJudgements(scoreData)}
+          combinePerfects={isCombinedXPerfect(scoreData)}
         />
       ) : null}
     </div>
@@ -359,6 +366,7 @@ const ScoreCard = ({ scoreData: scoreDataProp, topScores = [], potentialTopScore
           <Judgements
             judgements={scoreData.judgements}
             showXPerfect={shouldShowXPerfectJudgements(scoreData)}
+            combinePerfects={isCombinedXPerfect(scoreData)}
           />
         )}
       </Link>

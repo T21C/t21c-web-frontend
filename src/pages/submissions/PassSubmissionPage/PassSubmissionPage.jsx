@@ -234,6 +234,10 @@ const PassSubmissionPage = () => {
         isXPerfectMode:
           !!current.isXPerfectMode
           && canUseXPerfectMode(parseAdofaiVersion(current.adofaiVersion, ADOFAI_VERSION.V3_4_0)),
+        isXPerfectCombined:
+          !!current.isXPerfectCombined
+          && !!current.isXPerfectMode
+          && canUseXPerfectMode(parseAdofaiVersion(current.adofaiVersion, ADOFAI_VERSION.V3_4_0)),
       };
 
       const submittedLevelId = current.levelId;
@@ -308,6 +312,14 @@ const PassSubmissionPage = () => {
       setSubmitAttempt(true);
 
       const labelForKey = (k) => {
+        const xPerfectLabels = !!formValueRef.current?.isXPerfectMode;
+        const combinedLabels = xPerfectLabels && !!formValueRef.current?.isXPerfectCombined;
+        if (xPerfectLabels && k === 'perfect') {
+          return t('passSubmission.judgements.xPerfect', { defaultValue: 'XPerfect' });
+        }
+        if (combinedLabels && k === 'perfectMinus') {
+          return t('passSubmission.judgements.perfect', { defaultValue: 'Perfect' });
+        }
         const fallback = {
           levelId: 'Level ID',
           videoLink: 'Video link',
@@ -317,8 +329,8 @@ const PassSubmissionPage = () => {
           expectedRating: 'Expected difficulty',
           keyCount: 'Key count',
           ePerfect: 'EPerfect',
-          perfectMinus: 'Perfect−',
-          perfect: 'Perfect',
+          perfectMinus: combinedLabels ? 'Perfect' : 'Perfect−',
+          perfect: xPerfectLabels ? 'XPerfect' : 'Perfect',
           perfectPlus: 'Perfect+',
           lPerfect: 'LPerfect',
           tooEarly: 'Too Early',

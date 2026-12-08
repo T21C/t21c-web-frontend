@@ -515,6 +515,34 @@ export function userCanOpenAdminLevelEditor(user) {
   return hasFlag(user, permissionFlags.SUPER_ADMIN);
 }
 
+const COOLDOWN_MINUTE_MS = 60 * 1000;
+
+export function requestCooldownRemainingMs(availableAt, now = Date.now()) {
+  const at = new Date(availableAt).getTime();
+  if (!Number.isFinite(at)) return null;
+  return Math.max(0, at - now);
+}
+
+/** Days, hours, and minutes still left before a rerate request can be sent again. */
+export function formatRequestCooldown(t, availableAt, now = Date.now()) {
+  const remaining = requestCooldownRemainingMs(availableAt, now);
+  if (remaining == null || remaining <= 0) return '';
+  const totalMinutes = Math.max(1, Math.ceil(remaining / COOLDOWN_MINUTE_MS));
+  let days = Math.floor(totalMinutes / 1440);
+  let hours = Math.floor((totalMinutes % 1440) / 60);
+  const minutes = totalMinutes % 60;
+  if (days > 0 && minutes > 0) hours += 1;
+  if (hours >= 24) {
+    days += 1;
+    hours -= 24;
+  }
+  const parts = [];
+  if (days > 0) parts.push(t('levelRequests.cooldownParts.days', { count: days }));
+  if (hours > 0) parts.push(t('levelRequests.cooldownParts.hours', { count: hours }));
+  if (days === 0 && minutes > 0) parts.push(t('levelRequests.cooldownParts.minutes', { count: minutes }));
+  return parts.join(' ');
+}
+
 export function requestErrorMessage(t, err) {
   const code = err?.response?.data?.code;
   const details = err?.response?.data?.details;
@@ -522,6 +550,18 @@ export function requestErrorMessage(t, err) {
     const extra = details && typeof details === 'object' ? {...details} : {};
     if (code === 'open_report') {
       extra.item = t(`levelRequests.errors.reportItems.${extra.item === 'pass' ? 'pass' : 'level'}`);
+    }
+    if (code === 'cooldown') {
+      const time = formatRequestCooldown(t, extra.availableAt);
+      if (time) {
+        return t('levelRequests.errors.cooldown', {
+          time,
+          defaultValue: err.response?.data?.error || t('levelRequests.errors.generic'),
+        });
+      }
+      return t('levelRequests.errors.cooldownUnknown', {
+        defaultValue: err.response?.data?.error || t('levelRequests.errors.generic'),
+      });
     }
     return t(`levelRequests.errors.${code}`, {
       defaultValue: err.response?.data?.error || t('levelRequests.errors.generic'),

@@ -6,6 +6,16 @@
   "onRatingPage": "Level already on rating",
   "onCurationPage": "Level already on curation",
   "referenceLevel": "Cannot rerate a reference level",
+  "cooldown": "Available in {{time}}",
+  "cooldownUnknown": "Rerate cooldown",
+  "cooldownParts": {
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes"
+  },
   "types": {
     "rerate": "Rerate",
     "info_change": "Info change",
@@ -50,7 +60,8 @@
     "email": "Verify your email before submitting a request",
     "account_ban": "This account cannot submit requests",
     "rerate_ban": "Rerate requests are restricted on this account",
-    "cooldown": "This level is in a rerate cooldown",
+    "cooldown": "This level can be requested again in {{time}}",
+    "cooldownUnknown": "This level is in a rerate cooldown",
     "open": "This level already has an open request of this type",
     "open_report": "This {{item}} already has an active report.",
     "reportItems": {

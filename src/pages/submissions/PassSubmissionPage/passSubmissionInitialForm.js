@@ -21,5 +21,6 @@ export const PASS_SUBMISSION_INITIAL_FORM = {
   isAdofaiV2: false,
   adofaiVersion: 3,
   isXPerfectMode: false,
+  isXPerfectCombined: false,
   passMetaFlags: 0,
 };

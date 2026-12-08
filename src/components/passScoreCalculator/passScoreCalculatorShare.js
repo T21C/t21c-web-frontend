@@ -76,6 +76,7 @@ export function encodeCalculatorShare({ form, overrides, targetScore, compareFor
   put('late', form?.late);
   if (form?.adofaiVersion != null) put('adofaiVersion', form.adofaiVersion);
   if (form?.isXPerfectMode) params.set('xPerfect', '1');
+  if (form?.isXPerfectCombined) params.set('xPerfectCombined', '1');
 
   put('baseScore', overrides?.baseScore || overrides?.difficultyBaseScore);
   put('ppBaseScore', overrides?.ppBaseScore);
@@ -102,6 +103,7 @@ export function encodeCalculatorShare({ form, overrides, targetScore, compareFor
     put('cTooEarly', compareForm.tooEarly);
     put('cEarly', compareForm.early);
     put('cLate', compareForm.late);
+    if (compareForm.isXPerfectCombined) params.set('cXPerfectCombined', '1');
   }
 
   return params;
@@ -131,6 +133,7 @@ export function decodeCalculatorShare(search) {
   }
   if (get('adofaiVersion') != null) form.adofaiVersion = Number(get('adofaiVersion'));
   form.isXPerfectMode = get('xPerfect') === '1';
+  form.isXPerfectCombined = get('xPerfectCombined') === '1';
 
   if (get('baseScore') != null) overrides.baseScore = get('baseScore');
   else if (get('difficultyBaseScore') != null) overrides.baseScore = get('difficultyBaseScore');
@@ -162,6 +165,7 @@ export function decodeCalculatorShare(search) {
   for (const [src, dest] of Object.entries(cmap)) {
     if (get(src) != null) compareForm[dest] = get(src);
   }
+  if (get('cXPerfectCombined') === '1') compareForm.isXPerfectCombined = true;
 
   return {
     form,

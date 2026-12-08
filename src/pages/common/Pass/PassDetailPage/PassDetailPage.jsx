@@ -30,6 +30,7 @@ import PassAdofaiV2Flag, { PassAdofaiPre340Flag } from "@/components/cards/PassF
 import WorldsFirstFlag from "@/components/cards/WorldsFirstFlag/WorldsFirstFlag";
 import { useDifficultyContext } from "@/contexts/DifficultyContext";
 import { isPureXPerfect } from "@/utils/CalcAcc";
+import { combinedPerfectCount, isCombinedXPerfect } from "@/utils/xPerfectCombined";
 import { ADOFAI_VERSION, adofaiVersionFromPass, shouldShowXPerfectJudgements } from "@/utils/adofaiVersion";
 const parseRankColor = (rank) => {
   var clr;
@@ -193,6 +194,7 @@ const PassDetailPage = () => {
   const ppShine = accuracy === 1 && !xPerfectShine;
   const accShineClass = xPerfectShine ? 'xperfect-shine' : ppShine ? 'perfect-shine' : '';
   const showXPerfectCounts = shouldShowXPerfectJudgements(pass);
+  const combinePerfects = showXPerfectCounts && isCombinedXPerfect(pass);
   const era = adofaiVersionFromPass(pass);
   const showWrongJudgement = hasFlag(user, permissionFlags.SUPER_ADMIN) && !!pass.isWrongJudgement;
   const levelDiff = difficultyDict[pass.level?.diffId];
@@ -461,12 +463,12 @@ const PassDetailPage = () => {
                     </div>
                     {showXPerfectCounts ? (
                       <div className={`judgement-item perfect-minus ${ppShine ? 'perfect-shine' : ''}`}>
-                        <label>{t('passDetail.judgements.types.perfectMinus.label')}</label>
-                        <span>{t('passDetail.judgements.types.perfectMinus.value', { count: pass.judgements?.perfectMinus || 0 })}</span>
+                        <label>{t(combinePerfects ? 'passDetail.judgements.types.perfect.label' : 'passDetail.judgements.types.perfectMinus.label')}</label>
+                        <span>{t('passDetail.judgements.types.perfectMinus.value', { count: combinePerfects ? combinedPerfectCount(pass.judgements) : (pass.judgements?.perfectMinus || 0) })}</span>
                       </div>
                     ) : null}
                     <div className={`judgement-item perfect ${accShineClass}`}>
-                      <label>{t('passDetail.judgements.types.perfect.label')}</label>
+                      <label>{t(showXPerfectCounts ? 'passDetail.judgements.types.xPerfect.label' : 'passDetail.judgements.types.perfect.label')}</label>
                       <div className="value-container">
                         {(ppShine || xPerfectShine) && (
                           <div className="particles">
@@ -493,12 +495,12 @@ const PassDetailPage = () => {
                         <span>{t('passDetail.judgements.types.perfect.value', { count: pass.judgements?.perfect || 0 })}</span>
                       </div>
                     </div>
-                    {showXPerfectCounts ? (
+                    {showXPerfectCounts && !combinePerfects && (
                       <div className={`judgement-item perfect-plus ${ppShine ? 'perfect-shine' : ''}`}>
                         <label>{t('passDetail.judgements.types.perfectPlus.label')}</label>
                         <span>{t('passDetail.judgements.types.perfectPlus.value', { count: pass.judgements?.perfectPlus || 0 })}</span>
                       </div>
-                    ) : null}
+                    )}
                     <div className="judgement-item late-perfect">
                       <label>{t('passDetail.judgements.types.latePerfect.label')}</label>
                       <span>{t('passDetail.judgements.types.latePerfect.value', { count: pass.judgements?.lPerfect || 0 })}</span>

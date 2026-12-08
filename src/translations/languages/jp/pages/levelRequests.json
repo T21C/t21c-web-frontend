@@ -6,6 +6,16 @@
   "onRatingPage": "このレベルは既にレーティング対象です",
   "onCurationPage": "このレベルはすでにキュレーションに登録されています",
   "referenceLevel": "参照レベルは再レートできません",
+  "cooldown": "{{time}}後に再リクエストできます",
+  "cooldownUnknown": "再レートのクールダウン中です",
+  "cooldownParts": {
+    "days_one": "{{count}}日",
+    "days_other": "{{count}}日",
+    "hours_one": "{{count}}時間",
+    "hours_other": "{{count}}時間",
+    "minutes_one": "{{count}}分",
+    "minutes_other": "{{count}}分"
+  },
   "types": {
     "rerate": "再レート",
     "info_change": "情報変更",
@@ -50,7 +60,8 @@
     "email": "リクエストを送信する前にメールアドレスを確認してください",
     "account_ban": "このアカウントではリクエストを送信できません",
     "rerate_ban": "このアカウントでは再レートリクエストが制限されています",
-    "cooldown": "このレベルは再レートのクールダウン中です",
+    "cooldown": "{{time}}後に再リクエストできます",
+    "cooldownUnknown": "このレベルは再レートのクールダウン中です",
     "open": "このタイプのリクエストは既に進行中です",
     "open_report": "この{{item}}には既に進行中の報告があります。",
     "reportItems": {

@@ -22,6 +22,7 @@ function parseOptionalJudgementForm(partial, level, form) {
     late: partial.late ?? '',
     adofaiVersion: form?.adofaiVersion,
     isXPerfectMode: form?.isXPerfectMode,
+    isXPerfectCombined: !!partial.isXPerfectCombined,
     passMetaFlags: form?.passMetaFlags,
   };
   const parsed = parseJudgements(fake);

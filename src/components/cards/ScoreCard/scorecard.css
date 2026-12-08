@@ -126,6 +126,10 @@
   grid-template-columns: repeat(5, 1fr);
 }
 
+.score-card .judgements-grid.judgements-grid--xperfect-combined {
+  grid-template-columns: repeat(4, 1fr);
+}
+
 .score-card .judgements-grid span {
   min-width: 1.2rem;
 }

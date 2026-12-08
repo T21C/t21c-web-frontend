@@ -109,6 +109,7 @@ function cloneCompareForm(raw) {
     tooEarly: integerInputValue(merged.tooEarly),
     early: integerInputValue(merged.early),
     late: integerInputValue(merged.late),
+    isXPerfectCombined: !!merged.isXPerfectCombined,
   };
 }
 
@@ -126,6 +127,7 @@ function compareFormFromPassForm(form) {
     tooEarly: form?.tooEarly ?? '',
     early: form?.early ?? '',
     late: form?.late ?? '',
+    isXPerfectCombined: !!form?.isXPerfectCombined,
   });
 }
 
@@ -476,6 +478,7 @@ const PassScoreCalculatorPage = () => {
       late: String(j.lateSingle ?? j.late ?? 0),
       adofaiVersion: pass.adofaiVersion != null ? Number(pass.adofaiVersion) : (pass.isAdofaiV2 ? 1 : 2),
       isXPerfectMode: !!pass.isXPerfectMode,
+      isXPerfectCombined: !!(pass.isXPerfectCombined || pass.flags?.isXPerfectCombined),
       passMetaFlags: pass.passMetaFlags ?? 0,
     }));
     setSearchInput(String(pass.levelId ?? pass.level?.id ?? ''));
@@ -852,7 +855,13 @@ const PassScoreCalculatorPage = () => {
           <div className="pass-score-calculator__fields">
             <JudgementInputs
               values={draftCompareForm}
-              onChange={(e) => patchCompare(e.target.name, e.target.value)}
+              onChange={(e) => {
+                if (e?.patch && typeof e.patch === 'object') {
+                  setDraftCompareForm((prev) => ({ ...cloneCompareForm(prev), ...e.patch }));
+                  return;
+                }
+                patchCompare(e.target.name, e.target.value);
+              }}
               showScore={false}
               integerOnly
               showXPerfectFields={!!form.isXPerfectMode && Number(form.adofaiVersion) === 3}
