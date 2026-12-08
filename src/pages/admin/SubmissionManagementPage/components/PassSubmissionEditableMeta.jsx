@@ -27,6 +27,7 @@ import calcAcc, { applyDerivedPerfects, isPureXPerfect } from '@/utils/CalcAcc';
 import { formatAccuracyRatio } from '@/utils/statFormatters';
 import { AdofaiVersionFlagTooltip } from '@/components/cards/PassFlags/PassAdofaiV2Flag';
 import { getSongDisplayName } from '@/utils/levelHelpers';
+import { foldPerfectBand } from '@/utils/xPerfectCombined';
 
 function truncateString(str, maxLength) {
   if (str == null || typeof str !== 'string') return '';
@@ -63,8 +64,11 @@ function shouldShowXPerfectJudgementKeys(flags, judgements) {
 }
 
 function visibleJudgementKeys(flags, judgements) {
-  if (shouldShowXPerfectJudgementKeys(flags, judgements)) return JUDGEMENT_KEYS;
-  return JUDGEMENT_KEYS.filter((k) => k !== 'perfectMinus' && k !== 'perfectPlus');
+  const keys = shouldShowXPerfectJudgementKeys(flags, judgements)
+    ? JUDGEMENT_KEYS
+    : JUDGEMENT_KEYS.filter((k) => k !== 'perfectMinus' && k !== 'perfectPlus');
+  if (flags?.isXPerfectCombined) return keys.filter((k) => k !== 'perfectPlus');
+  return keys;
 }
 
 function judgementsFromSubmission(sub) {
@@ -89,6 +93,7 @@ function flagsFromSubmission(sub) {
     isAdofaiV2: adofaiVersion === ADOFAI_VERSION.V2,
     adofaiVersion,
     isXPerfectMode: !!f.isXPerfectMode,
+    isXPerfectCombined: !!f.isXPerfectCombined,
     passMetaFlags: f.passMetaFlags ?? 0,
   };
 }
@@ -110,6 +115,7 @@ function diffFlags(snap, draft) {
   if (snap.isNoHoldTap !== draft.isNoHoldTap) out.isNoHoldTap = draft.isNoHoldTap;
   if (snap.adofaiVersion !== draft.adofaiVersion) out.adofaiVersion = draft.adofaiVersion;
   if (snap.isXPerfectMode !== draft.isXPerfectMode) out.isXPerfectMode = draft.isXPerfectMode;
+  if (!!snap.isXPerfectCombined !== !!draft.isXPerfectCombined) out.isXPerfectCombined = !!draft.isXPerfectCombined;
   return out;
 }
 
@@ -160,6 +166,7 @@ export default function PassSubmissionEditableMeta({
   const [draftSpeed, setDraftSpeed] = useState('');
   const [draftKeyCount, setDraftKeyCount] = useState(() => keyCountDraftFromSubmission(submission));
   const [draftFlags, setDraftFlags] = useState(() => flagsFromSubmission(submission));
+  const [draftCombined, setDraftCombined] = useState(() => !!submission.flags?.isXPerfectCombined);
 
   const judgementHitSum = useMemo(
     () => getPassJudgementHitCountFromSubmissionJudgements(submission.judgements),
@@ -261,7 +268,10 @@ export default function PassSubmissionEditableMeta({
 
   const displayJudgementKeys = visibleJudgementKeys(viewingFlags, submission.judgements);
   const editJudgementKeys = visibleJudgementKeys(
-    { isXPerfectMode: viewingFlags.isXPerfectMode || draftFlags.isXPerfectMode },
+    {
+      isXPerfectMode: viewingFlags.isXPerfectMode || draftFlags.isXPerfectMode,
+      isXPerfectCombined: editingJudgements ? draftCombined : viewingFlags.isXPerfectCombined,
+    },
     { ...submission.judgements, ...draftJudgements },
   );
   const showXPerfectJudgementUi = displayJudgementKeys.includes('perfectMinus');
@@ -427,6 +437,7 @@ export default function PassSubmissionEditableMeta({
   const beginEditJudgements = () => {
     snapJudgementsRef.current = judgementsFromSubmission(submission);
     setDraftJudgements(judgementsFromSubmission(submission));
+    setDraftCombined(!!viewingFlags.isXPerfectCombined);
     setEditingJudgements(true);
   };
 
@@ -436,12 +447,16 @@ export default function PassSubmissionEditableMeta({
 
   const saveJudgements = async () => {
     const diff = diffJudgements(snapJudgementsRef.current, draftJudgements);
-    if (Object.keys(diff).length === 0) {
+    const combinedChanged = !!draftCombined !== !!viewingFlags.isXPerfectCombined;
+    if (Object.keys(diff).length === 0 && !combinedChanged) {
       cancelEditJudgements();
       return;
     }
+    const body = {};
+    if (Object.keys(diff).length > 0) body.judgements = diff;
+    if (combinedChanged) body.flags = { isXPerfectCombined: !!draftCombined };
     try {
-      await patch({ judgements: diff });
+      await patch(body);
       cancelEditJudgements();
     } catch {
       toast.error(t('passSubmissions.errors.patch'));
@@ -721,19 +736,54 @@ export default function PassSubmissionEditableMeta({
                     hasTilecountMismatch && levelTilecountForTooltip != null ? tilecountTooltipId : undefined
                   }
                 >
-                  {editJudgementKeys.map((k) => (
-                    <label key={k} className={`pass-submission-judgement-field ${JUDGEMENT_CLASS[k] || ''}`}>
-                      <span className="pass-submission-judgement-label">{t(`passSubmissions.details.judgements.fields.${k}`)}</span>
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        value={draftJudgements[k]}
-                        onChange={(e) =>
-                          setDraftJudgements((prev) => ({ ...prev, [k]: e.target.value }))
-                        }
-                      />
-                    </label>
-                  ))}
+                  {editJudgementKeys.map((k) => {
+                    const labelKey = showXPerfectJudgementEdit && k === 'perfect'
+                      ? 'passSubmissions.details.judgements.fields.xPerfect'
+                      : draftCombined && k === 'perfectMinus'
+                        ? 'passSubmissions.details.judgements.fields.perfectCombined'
+                        : `passSubmissions.details.judgements.fields.${k}`;
+                    const combineLabel = t('passSubmissions.details.flags.types.combinePerfects', {
+                      defaultValue: 'Check this if Perfect+ and Perfect- are combined as a single judgement',
+                    });
+                    const showCombine = k === 'perfectMinus' && showXPerfectJudgementEdit;
+                    return (
+                      <div key={k} className={`pass-submission-judgement-field ${JUDGEMENT_CLASS[k] || ''}`}>
+                        <span className="pass-submission-judgement-label">
+                          {t(labelKey, { defaultValue: showXPerfectJudgementEdit && k === 'perfect' ? 'XPerfect' : undefined })}
+                        </span>
+                        <span className="pass-submission-judgement-input-row">
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            value={draftJudgements[k]}
+                            onChange={(e) =>
+                              setDraftJudgements((prev) => ({ ...prev, [k]: e.target.value }))
+                            }
+                          />
+                          {showCombine && (
+                            <label className="pass-submission-combine-perfects" title={combineLabel}>
+                              <input
+                                type="checkbox"
+                                checked={!!draftCombined}
+                                aria-label={combineLabel}
+                                onChange={(e) => {
+                                  const checked = e.target.checked;
+                                  setDraftCombined(checked);
+                                  if (checked) {
+                                    setDraftJudgements((prev) => ({
+                                      ...prev,
+                                      perfectMinus: foldPerfectBand(prev.perfectMinus, prev.perfectPlus),
+                                      perfectPlus: '0',
+                                    }));
+                                  }
+                                }}
+                              />
+                            </label>
+                          )}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
                 <span className={`pass-submission-judgements-accuracy${accuracyGlowClass ? ` ${accuracyGlowClass}` : ''}`}>{judgementAccuracy}</span>
               </div>
@@ -827,7 +877,11 @@ export default function PassSubmissionEditableMeta({
                     type="checkbox"
                     checked={!!draftFlags.isXPerfectMode}
                     onChange={(e) =>
-                      setDraftFlags((f) => ({ ...f, isXPerfectMode: e.target.checked }))
+                      setDraftFlags((f) => ({
+                        ...f,
+                        isXPerfectMode: e.target.checked,
+                        isXPerfectCombined: e.target.checked ? f.isXPerfectCombined : false,
+                      }))
                     }
                   />
                   <span>{t('passSubmissions.details.flags.types.xPerfect')}</span>
@@ -846,6 +900,7 @@ export default function PassSubmissionEditableMeta({
                         adofaiVersion: version,
                         isAdofaiV2: version === ADOFAI_VERSION.V2,
                         isXPerfectMode: canUseXPerfectMode(version) ? f.isXPerfectMode : false,
+                        isXPerfectCombined: canUseXPerfectMode(version) ? f.isXPerfectCombined : false,
                       }));
                     }}
                     placeholder={t('passSubmissions.details.flags.types.adofaiVersion')}

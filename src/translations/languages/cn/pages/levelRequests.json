@@ -6,6 +6,16 @@
   "onRatingPage": "关卡已在评级页面中",
   "onCurationPage": "关卡已在精选页面中",
   "referenceLevel": "无法对参考关卡进行重评级",
+  "cooldown": "{{time}}后可再次请求",
+  "cooldownUnknown": "重评级缓冲期中",
+  "cooldownParts": {
+    "days_one": "{{count}}天",
+    "days_other": "{{count}}天",
+    "hours_one": "{{count}}小时",
+    "hours_other": "{{count}}小时",
+    "minutes_one": "{{count}}分钟",
+    "minutes_other": "{{count}}分钟"
+  },
   "types": {
     "rerate": "重评级",
     "info_change": "信息更改",
@@ -50,7 +60,8 @@
     "email": "提交请求前请先验证邮箱",
     "account_ban": "此账户无法提交请求",
     "rerate_ban": "本账户已被限制重评级请求",
-    "cooldown": "此关卡当前在重评级缓冲期中",
+    "cooldown": "{{time}}后可再次请求",
+    "cooldownUnknown": "此关卡当前在重评级缓冲期中",
     "open": "此关卡已有相同类型的请求",
     "open_report": "此{{item}}已有进行中的举报。",
     "reportItems": {

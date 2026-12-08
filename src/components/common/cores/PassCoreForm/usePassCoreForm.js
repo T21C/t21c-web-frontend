@@ -234,10 +234,11 @@ export function usePassCoreForm({
         const calcXPerfect = !!nextForm.isXPerfectMode
           && canUseXPerfectMode(parseAdofaiVersion(nextForm.adofaiVersion, ADOFAI_VERSION.V3_4_0));
         if (calcXPerfect) {
-          for (const field of XPERFECT_FIELDS) {
-            validationResult[field] =
-              nextForm[field]?.trim?.() !== "" && validateNumber(nextForm[field]);
-          }
+          validationResult.perfectMinus =
+            nextForm.perfectMinus?.trim?.() !== "" && validateNumber(nextForm.perfectMinus);
+          validationResult.perfectPlus = nextForm.isXPerfectCombined
+            ? true
+            : nextForm.perfectPlus?.trim?.() !== "" && validateNumber(nextForm.perfectPlus);
         } else {
           for (const field of XPERFECT_FIELDS) {
             validationResult[field] = true;
@@ -291,10 +292,11 @@ export function usePassCoreForm({
       const submitXPerfect = !!nextForm.isXPerfectMode
         && canUseXPerfectMode(parseAdofaiVersion(nextForm.adofaiVersion, ADOFAI_VERSION.V3_4_0));
       if (submitXPerfect) {
-        for (const field of XPERFECT_FIELDS) {
-          validationResult[field] =
-            nextForm[field]?.trim?.() !== "" && validateNumber(nextForm[field]);
-        }
+        validationResult.perfectMinus =
+          nextForm.perfectMinus?.trim?.() !== "" && validateNumber(nextForm.perfectMinus);
+        validationResult.perfectPlus = nextForm.isXPerfectCombined
+          ? true
+          : nextForm.perfectPlus?.trim?.() !== "" && validateNumber(nextForm.perfectPlus);
       } else {
         for (const field of XPERFECT_FIELDS) {
           validationResult[field] = true;
@@ -360,6 +362,7 @@ export function usePassCoreForm({
     };
     if (!canUseXPerfectMode(adofaiVersion)) {
       patch.isXPerfectMode = false;
+      patch.isXPerfectCombined = false;
       patch.perfectMinus = "";
       patch.perfectPlus = "";
     }
@@ -378,6 +381,7 @@ export function usePassCoreForm({
       if (prev[name] === inputValue) return prev;
       const next = { ...prev, [name]: inputValue };
       if (name === "isXPerfectMode" && !inputValue) {
+        next.isXPerfectCombined = false;
         next.perfectMinus = "";
         next.perfectPlus = "";
       }

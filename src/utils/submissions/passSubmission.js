@@ -79,6 +79,7 @@ export function passFromSubmission(submission) {
     isAdofaiV2: flags.isAdofaiV2 ?? submission.isAdofaiV2 ?? false,
     adofaiVersion: flags.adofaiVersion ?? submission.adofaiVersion,
     isXPerfectMode: !!(flags.isXPerfectMode ?? submission.isXPerfectMode),
+    isXPerfectCombined: !!(flags.isXPerfectCombined ?? submission.isXPerfectCombined),
     passMetaFlags: flags.passMetaFlags ?? 0,
     vidUploadTime: submission.rawTime || '',
     vidTitle: submission.title || '',

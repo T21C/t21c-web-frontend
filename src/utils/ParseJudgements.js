@@ -47,6 +47,9 @@ export function formToScoringJudgements(form) {
   if (!form?.isXPerfectMode || !canUseXPerfectMode(adofaiVersion)) {
     out.perfectMinus = 0;
     out.perfectPlus = 0;
+  } else if (form.isXPerfectCombined) {
+    out.perfectMinus += out.perfectPlus;
+    out.perfectPlus = 0;
   }
   return out;
 }

@@ -127,12 +127,18 @@ function parseCountingInput(value) {
  *
  * @returns {{ field: string, value: number } | null}
  */
-export function getJudgementRemainderFill(values, achievableCount, { includeXPerfect = false } = {}) {
+function countingJudgementFields({ includeXPerfect = false, combinePerfects = false } = {}) {
+  if (!includeXPerfect) return TILECOUNT_JUDGEMENT_FIELDS;
+  if (combinePerfects) return ['perfectMinus', 'perfect', 'ePerfect', 'lPerfect', 'early', 'late'];
+  return XPERFECT_TILECOUNT_JUDGEMENT_FIELDS;
+}
+
+export function getJudgementRemainderFill(values, achievableCount, options = {}) {
   if (achievableCount == null || achievableCount === '') return null;
   const target = typeof achievableCount === 'number' ? achievableCount : Number(achievableCount);
   if (!Number.isFinite(target) || target < 0) return null;
   const achievable = Math.floor(target);
-  const fields = includeXPerfect ? XPERFECT_TILECOUNT_JUDGEMENT_FIELDS : TILECOUNT_JUDGEMENT_FIELDS;
+  const fields = countingJudgementFields(options);
 
   let emptyField = null;
   let filledSum = 0;
@@ -159,12 +165,12 @@ export function getJudgementRemainderFill(values, achievableCount, { includeXPer
  *
  * @returns {string[] | null}
  */
-export function getJudgementZeroRemainderFields(values, achievableCount, { includeXPerfect = false } = {}) {
+export function getJudgementZeroRemainderFields(values, achievableCount, options = {}) {
   if (achievableCount == null || achievableCount === '') return null;
   const target = typeof achievableCount === 'number' ? achievableCount : Number(achievableCount);
   if (!Number.isFinite(target) || target < 0) return null;
   const achievable = Math.floor(target);
-  const fields = includeXPerfect ? XPERFECT_TILECOUNT_JUDGEMENT_FIELDS : TILECOUNT_JUDGEMENT_FIELDS;
+  const fields = countingJudgementFields(options);
 
   const emptyFields = [];
   let filledSum = 0;

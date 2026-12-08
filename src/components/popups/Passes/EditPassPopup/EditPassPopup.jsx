@@ -49,6 +49,7 @@ export const EditPassPopup = ({ pass, onClose, onUpdate, target = 'pass' }) => {
     isAdofaiV2: pass.isAdofaiV2 || false,
     adofaiVersion: pass.adofaiVersion != null ? Number(pass.adofaiVersion) : (pass.isAdofaiV2 ? 1 : 2),
     isXPerfectMode: !!pass.isXPerfectMode,
+    isXPerfectCombined: !!(pass.isXPerfectCombined || pass.flags?.isXPerfectCombined),
     passMetaFlags: pass.passMetaFlags ?? 0,
     vidUploadTime: pass.vidUploadTime || new Date().toISOString()
   };
@@ -150,6 +151,10 @@ const handleSubmit = async (e) => {
       isAdofaiV2: form.adofaiVersion === 1,
       adofaiVersion: form.adofaiVersion,
       isXPerfectMode: !!form.isXPerfectMode && canUseXPerfectMode(form.adofaiVersion),
+      isXPerfectCombined:
+        !!form.isXPerfectCombined
+        && !!form.isXPerfectMode
+        && canUseXPerfectMode(form.adofaiVersion),
 
       judgements: {
         earlyDouble: parseInt(form.tooEarly) || 0,

@@ -38,7 +38,7 @@ const RulePopup = ({ setShowRulesPopup, requireConfirm = false, onConfirm }) => 
         />
       </div>
       <div className="rules-popup-content">
-        <div className="rules-section">
+        <div className="rules-section rules-section--strict">
           <div className="main-rule-container">
             <h2 className="main-rule-title">{t('passSubmissionRules.strictOnly.title')}</h2>
             <div className="judgement-rule-icons">
@@ -57,6 +57,7 @@ const RulePopup = ({ setShowRulesPopup, requireConfirm = false, onConfirm }) => 
             </div>
             <span className="rule-important">{t('passSubmissionRules.strictOnly.note')}</span>
           </div>
+          <p className="strict-rule-hint">{t('passSubmissionRules.strictOnly.hint')}</p>
         </div>
         <div className="rules-section">
           <div className="main-rule-container">

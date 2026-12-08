@@ -42,6 +42,7 @@
         "ePerfect": "EPerfect",
         "perfectMinus": "Perfect−",
         "perfect": "Perfect",
+        "xPerfect": "XPerfect",
         "perfectPlus": "Perfect+",
         "lPerfect": "LPerfect",
         "tooearly": "Too Early",
@@ -50,7 +51,9 @@
         "fillRemainder": "Fill remaining {{count}}",
         "fillRemainingZero": "Set remaining judgements to 0",
         "purePerfect": "Pure Perfect",
-        "purePerfectTooltip": "Set Perfect to {{count}} and every other judgement to 0"
+        "purePerfectTooltip": "Set Perfect to {{count}} and every other judgement to 0",
+        "pureXPerfectTooltip": "Set XPerfect to {{count}} and every other judgement to 0",
+        "combinePerfectsTooltip": "Check this if Perfect+ and Perfect- are combined as a single judgement"
       },
       "adofaiVersion": {
         "latest": "3.4.0",

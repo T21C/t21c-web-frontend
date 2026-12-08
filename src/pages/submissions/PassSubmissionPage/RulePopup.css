@@ -298,6 +298,23 @@
   text-align: center;
 }
 
+.pass-rules-popup .rules-section.rules-section--strict {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.2rem;
+  margin-bottom: 0.85rem;
+}
+
+.pass-rules-popup .rules-section .strict-rule-hint {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+}
+
 .pass-rules-popup .content-shadow {
   filter: drop-shadow(0 0 5px rgba(0, 0, 0, 1));
 }

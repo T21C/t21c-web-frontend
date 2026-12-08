@@ -29,6 +29,19 @@
   white-space: nowrap;
 }
 
+.judgement-inputs .judgement-inputs__entry {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.judgement-inputs.judgement-inputs--xperfect .judgement-inputs__entry {
+  flex: 0 0 auto;
+}
+
 .judgement-inputs .judgement-inputs__control {
   position: relative;
   display: flex;
@@ -181,6 +194,17 @@
   grid-row: 4;
 }
 
+/* Combined mode: Perfect sits over EPerfect, XPerfect over LPerfect. */
+.judgement-inputs.judgement-inputs--xperfect.judgement-inputs--xperfect-combined .judgement-inputs__field--perfectMinus {
+  grid-column: 2 / 4;
+  grid-row: 1;
+}
+
+.judgement-inputs.judgement-inputs--xperfect.judgement-inputs--xperfect-combined .judgement-inputs__field--perfect {
+  grid-column: 4 / 6;
+  grid-row: 1;
+}
+
 .judgement-inputs .judgement-inputs__row--bottom .judgement-inputs__field {
   max-width: 7rem;
   flex: 1;
@@ -250,6 +274,35 @@
 .judgement-inputs .judgement-inputs__field--late input::placeholder {
   color: var(--color-early-1, #ff6f4d);
   opacity: 0.5;
+}
+
+.judgement-inputs .judgement-inputs__combine {
+  position: absolute;
+  left: calc(100% + 0.35rem);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  cursor: pointer;
+}
+
+.judgement-inputs .judgement-inputs__combine input,
+.judgement-inputs.judgement-inputs--xperfect .judgement-inputs__combine input,
+.pass-core-form .judgement-inputs .judgement-inputs__combine input,
+.pass-core-form .judgement-inputs.judgement-inputs--xperfect .judgement-inputs__combine input {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: 0 0 0.95rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 0;
+  border-radius: 0.15rem;
+  background: transparent;
+  box-shadow: none;
+  accent-color: var(--color-white, #fff);
 }
 
 .judgement-inputs .judgement-inputs__summary {

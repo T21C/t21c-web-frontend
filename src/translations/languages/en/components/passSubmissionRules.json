@@ -5,7 +5,8 @@
   "close": "×",
   "strictOnly": {
     "title": "ONLY STRICT CLEARS ARE ACCEPTED",
-    "note": "If you're playing workshop levels, use the level editor in it in order to switch to strict"
+    "note": "If you're playing workshop levels, use the level editor in it in order to switch to strict",
+    "hint": "However, Pure Perfect clears can be submitted on normal and lenient aswell."
   },
   "noMobile": {
     "title": "NO MOBILE CLEARS ALLOWED"
