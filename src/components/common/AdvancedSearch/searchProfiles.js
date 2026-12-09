@@ -5,6 +5,7 @@ import { SONG_SEARCH_HELP_SECTIONS } from '@/components/common/SearchHelpPopup/s
 import { PACK_SEARCH_HELP_SECTIONS } from '@/components/common/SearchHelpPopup/packSearchHelpSections';
 import { PASS_SEARCH_HELP_SECTIONS } from '@/components/common/SearchHelpPopup/passSearchHelpSections';
 import { REQUEST_SEARCH_HELP_SECTIONS } from '@/components/common/SearchHelpPopup/requestSearchHelpSections';
+import { TRANSLATION_SEARCH_HELP_SECTIONS } from '@/components/common/SearchHelpPopup/translationSearchHelpSections';
 
 export const SEARCH_PROFILES = {
   level: {
@@ -58,6 +59,15 @@ export const SEARCH_PROFILES = {
     closeButtonKey: 'levelRequests.helpPopup.closeButton',
     examplesTitleKey: 'levelRequests.helpPopup.v2.examplesTitle',
     sections: REQUEST_SEARCH_HELP_SECTIONS,
+    defaultOpenSection: 'basics',
+    translationNs: 'pages',
+  },
+  translation: {
+    titleKey: 'translations.helper.helpPopup.title',
+    subtitleKey: 'translations.helper.helpPopup.v2.subtitle',
+    closeButtonKey: 'translations.helper.helpPopup.closeButton',
+    examplesTitleKey: 'translations.helper.helpPopup.v2.examplesTitle',
+    sections: TRANSLATION_SEARCH_HELP_SECTIONS,
     defaultOpenSection: 'basics',
     translationNs: 'pages',
   },
