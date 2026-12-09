@@ -60,10 +60,76 @@
 }
 
 .translation-helper .translation-helper__files {
-  max-height: 22rem;
+  max-height: 26rem;
   overflow: auto;
   gap: 0.5rem;
   padding-right: 0.25rem;
+}
+
+.translation-helper .translation-helper__browse {
+  --translation-helper-stack: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--translation-helper-stack);
+}
+
+/* The stack gap sits outside the height animation, so it would remain until the
+   panel unmounts and then jump. Cancel the extra slot and keep that space inside
+   the panel, where the collapse clips it. */
+.translation-helper .translation-helper__browse > .tuf-collapsible {
+  margin-bottom: calc(var(--translation-helper-stack) * -1);
+}
+
+.translation-helper .translation-helper__filter-slot {
+  flex-shrink: 0;
+  padding-bottom: var(--translation-helper-stack);
+}
+
+.translation-helper .search-section {
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: 0;
+}
+
+.translation-helper .search-section .search-row {
+  flex: 1;
+  min-width: 0;
+}
+
+.translation-helper .search-section .buttons-row {
+  flex-shrink: 0;
+  justify-content: flex-end;
+}
+
+.translation-helper .translation-helper__filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.1rem;
+  border-radius: 1rem;
+  background: #0004;
+}
+
+.translation-helper .translation-helper__section .translation-helper__filter-title {
+  margin: 0;
+  color: var(--color-white);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.translation-helper .translation-helper__filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.translation-helper .translation-helper__search-count {
+  margin: 0;
+  text-align: right;
+  color: var(--color-white-t80);
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .translation-helper .translation-helper__file {
@@ -117,8 +183,39 @@
   font-size: 0.95rem;
 }
 
-.translation-helper .translation-helper__file-main .translation-helper__path {
+.translation-helper .translation-helper__file-copy {
   flex: 1 1 10rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.translation-helper .translation-helper__match {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+  color: var(--color-white-t80);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.translation-helper .translation-helper__match-kind {
+  flex-shrink: 0;
+  color: var(--color-purple-1);
+  font-weight: 700;
+  font-size: 0.72rem;
+}
+
+.translation-helper .translation-helper__match code {
+  color: var(--color-white);
+  font-size: 0.78rem;
+}
+
+.translation-helper .translation-helper__match-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .translation-helper .translation-helper__bar,
@@ -198,4 +295,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .translation-helper .search-section {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }

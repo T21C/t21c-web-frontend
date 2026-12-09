@@ -34,13 +34,13 @@ import {
   readLanguageFolder,
   writeLanguageFile,
 } from '@/utils/translationHelper/languageFolder';
-import { previewTranslationKeyTree } from '@/utils/translationHelper/keyTree';
 import {
   diffTranslationFile,
   locateTranslationKey,
   parseTranslationRelativePath,
   setNestedValue,
 } from '@/utils/translationHelper/translationFiles';
+import TranslationFileBrowser from './TranslationFileBrowser';
 import TranslationNotepad from './TranslationNotepad';
 import './translationHelperPage.css';
 
@@ -99,11 +99,6 @@ const TranslationHelperPage = () => {
     const percent = total === 0 ? 0 : present >= total ? 100 : Math.floor((present / total) * 100);
     return { total, present, percent };
   }, [fileProgress]);
-
-  const selectedProgress = useMemo(
-    () => fileProgress.find((row) => row.relativePath === selectedFile) || null,
-    [fileProgress, selectedFile],
-  );
 
   publishBundleRef.current = () => {
     const channel = channelRef.current;
@@ -501,11 +496,11 @@ const TranslationHelperPage = () => {
   };
 
   const saveNotepad = async (json) => {
-    if (!notepad) return;
+    if (!notepad) return false;
     const record = filesRef.current.get(notepad.relativePath);
     if (!record || !json || typeof json !== 'object' || Array.isArray(json)) {
       toast.error(t('translations.helper.notepadError'));
-      return;
+      return false;
     }
     setSavingNotepad(true);
     try {
@@ -522,8 +517,10 @@ const TranslationHelperPage = () => {
           : current
       ));
       toast.success(t('translations.helper.notepadSaved', { file: notepad.relativePath }));
+      return true;
     } catch {
       toast.error(t('translations.helper.saveFailed', { key: notepad.relativePath }));
+      return false;
     } finally {
       setSavingNotepad(false);
     }
@@ -591,65 +588,14 @@ const TranslationHelperPage = () => {
             <div className="translation-helper__overall" aria-hidden>
               <span style={{ width: `${overall.percent}%` }} />
             </div>
-            <ul className="translation-helper__files">
-              {fileProgress.map((row) => {
-                const open = selectedFile === row.relativePath;
-                const missingPreview = open && selectedProgress?.missing?.length
-                  ? previewTranslationKeyTree(selectedProgress.missing)
-                  : null;
-                return (
-                  <li key={row.relativePath} className="translation-helper__file">
-                    <div className="translation-helper__file-row">
-                      <button
-                        type="button"
-                        className="translation-helper__file-main"
-                        aria-expanded={open}
-                        onClick={() => toggleFile(row.relativePath)}
-                      >
-                        <code className="translation-helper__path">{row.relativePath}</code>
-                        <span className="translation-helper__bar" aria-hidden>
-                          <span style={{ width: `${row.percent}%` }} />
-                        </span>
-                        <span className="translation-helper__percent">{row.percent}%</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-fill-secondary btn-sm"
-                        onClick={() => openNotepad(row.relativePath)}
-                      >
-                        {t('translations.helper.openNotepad')}
-                      </button>
-                    </div>
-                    {open && selectedProgress && (
-                      <div className="translation-helper__missing">
-                        <p className="translation-helper__missing-title">
-                          {t('translations.helper.missingTitle', { file: row.relativePath })}
-                        </p>
-                        {selectedProgress.missing.length === 0 && (
-                          <p className="translation-helper__waiting">
-                            {t('translations.helper.missingEmpty')}
-                          </p>
-                        )}
-                        {missingPreview && (
-                          <div className="translation-helper__tree-box">
-                            <pre className="translation-helper__tree">
-                              {missingPreview.lines.join('\n')}
-                            </pre>
-                            {missingPreview.remainingKeys > 0 && (
-                              <p className="translation-helper__tree-more">
-                                {t('translations.helper.missingMore', {
-                                  count: missingPreview.remainingKeys,
-                                })}
-                              </p>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
+            <TranslationFileBrowser
+              files={fileProgress}
+              englishByPath={englishByPathRef.current}
+              targetFiles={filesRef.current}
+              selectedFile={selectedFile}
+              onToggleFile={toggleFile}
+              onOpenNotepad={openNotepad}
+            />
           </section>
         )}
 

@@ -70,13 +70,14 @@ export const isFilledTranslation = (value) => {
 export const diffTranslationFile = (englishJson, targetJson) => {
   const englishLeaves = flattenTranslationLeaves(englishJson);
   const targetLeaves = flattenTranslationLeaves(targetJson);
+  const required = englishLeaves.filter((leaf) => isFilledTranslation(leaf.value));
   const filledPaths = new Set(
     targetLeaves.filter((leaf) => isFilledTranslation(leaf.value)).map((leaf) => leaf.path),
   );
   const englishPaths = new Set(englishLeaves.map((leaf) => leaf.path));
-  const missing = englishLeaves.filter((leaf) => !filledPaths.has(leaf.path));
+  const missing = required.filter((leaf) => !filledPaths.has(leaf.path));
   const extra = targetLeaves.filter((leaf) => !englishPaths.has(leaf.path));
-  const total = englishLeaves.length;
+  const total = required.length;
   const present = total - missing.length;
   const percent = total === 0 ? 100 : present >= total ? 100 : Math.floor((present / total) * 100);
   return { total, present, percent, missing, extra };

@@ -96,7 +96,8 @@ const pad = (indent) => '  '.repeat(indent);
 
 const hasOwn = (obj, key) => Boolean(obj) && Object.prototype.hasOwnProperty.call(obj, key);
 
-const leafStatus = (tgtObj, key, tgtVal) => {
+const leafStatus = (srcVal, tgtObj, key, tgtVal) => {
+  if (!isFilledTranslation(srcVal)) return 'ok';
   if (!hasOwn(tgtObj, key) || isBranch(tgtVal)) return 'missing';
   return isFilledTranslation(tgtVal) ? 'ok' : 'empty';
 };
@@ -192,7 +193,7 @@ const walkObject = (rows, srcObj, tgtObj, indent, pathParts) => {
       return;
     }
 
-    const status = leafStatus(tgtObj, item.key, tgtVal);
+    const status = leafStatus(srcVal, tgtObj, item.key, tgtVal);
     rows.push({
       id: path,
       kind: 'leaf',

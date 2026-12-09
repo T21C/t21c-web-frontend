@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { CloseButton } from '@/components/common/buttons';
 import { PopupShell } from '@/components/common/PopupShell';
+import { useUnsavedClose } from '@/hooks/useUnsavedClose';
 import {
   buildTranslationDiffRows,
   cloneTranslationJson,
@@ -16,6 +17,17 @@ import { diffTranslationFile, isTranslationBranch, setNestedValue } from '@/util
 import './translationNotepad.css';
 
 const EMPTY_OBJECT = {};
+
+const translationSnapshot = (value) => JSON.stringify(value ?? {});
+
+const startingJson = (initialJson, sourceJson) => {
+  const source = isTranslationBranch(sourceJson) ? sourceJson : EMPTY_OBJECT;
+  const start = cloneTranslationJson(initialJson);
+  if (Object.keys(start).length === 0 && Object.keys(source).length > 0) {
+    return reorganizeToSource(source, start);
+  }
+  return start;
+};
 
 const JsonHighlight = ({ text }) => {
   if (!text) return '\u00a0';
@@ -39,13 +51,8 @@ const TranslationNotepad = ({
 }) => {
   const { t } = useTranslation(['pages', 'common']);
   const source = isTranslationBranch(sourceJson) ? sourceJson : EMPTY_OBJECT;
-  const [json, setJson] = useState(() => {
-    const start = cloneTranslationJson(initialJson);
-    if (Object.keys(start).length === 0 && Object.keys(source).length > 0) {
-      return reorganizeToSource(source, start);
-    }
-    return start;
-  });
+  const [json, setJson] = useState(() => startingJson(initialJson, sourceJson));
+  const [savedKey, setSavedKey] = useState(() => translationSnapshot(startingJson(initialJson, sourceJson)));
   const [mode, setMode] = useState('fill');
   const [rawText, setRawText] = useState('');
   const [rawParse, setRawParse] = useState({ ok: true, error: null });
@@ -53,6 +60,14 @@ const TranslationNotepad = ({
   const rows = useMemo(() => buildTranslationDiffRows(source, json), [source, json]);
   const stats = useMemo(() => diffTranslationFile(source, json), [source, json]);
   const jsonValid = mode === 'fill' || rawParse.ok;
+  const isDirty = useMemo(() => {
+    if (mode === 'raw' && !rawParse.ok) return true;
+    return translationSnapshot(json) !== savedKey;
+  }, [json, mode, rawParse.ok, savedKey]);
+  const { requestClose } = useUnsavedClose({
+    isDirty: isDirty && !saving,
+    onClose,
+  });
 
   const updateLeaf = (path, value) => {
     setJson((current) => {
@@ -95,17 +110,15 @@ const TranslationNotepad = ({
     if (parsed.ok) setJson(parsed.json);
   };
 
-  const save = () => {
-    if (!jsonValid) {
-      toast.error(t('translations.helper.notepadInvalid'));
-      return;
-    }
-    onSave(json);
+  const save = async () => {
+    if (!jsonValid || saving || !isDirty) return;
+    const saved = await onSave(json);
+    if (saved) setSavedKey(translationSnapshot(json));
   };
 
   return (
     <PopupShell
-      onClose={onClose}
+      onClose={requestClose}
       overlayClassName="translation-notepad"
       panelClassName="translation-notepad__panel"
       overlayProps={{ 'data-tl-skip': true }}
@@ -118,7 +131,7 @@ const TranslationNotepad = ({
         </div>
         <CloseButton
           variant="inline"
-          onClick={onClose}
+          onClick={requestClose}
           aria-label={t('buttons.close', { ns: 'common' })}
         />
       </div>
@@ -246,7 +259,7 @@ const TranslationNotepad = ({
           type="button"
           className="btn-fill-primary btn-sm"
           onClick={save}
-          disabled={saving || !jsonValid}
+          disabled={saving || !jsonValid || !isDirty}
         >
           {t('translations.helper.notepadSave')}
         </button>

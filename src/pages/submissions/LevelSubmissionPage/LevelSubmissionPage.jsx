@@ -254,7 +254,7 @@ const LevelSubmissionPage = () => {
     validationResult.diff = source.diff?.trim?.() !== '';
     validationResult.videoLink = source.videoLink?.trim?.() !== '';
 
-    // Validate creators
+    // Credits: a charter is required. VFX, special thanks, and team are optional.
     validationResult.charter = charters.some(charter => 
       charter.name && (charter.id !== null || charter.isNewRequest)
     );
@@ -1523,7 +1523,7 @@ const LevelSubmissionPage = () => {
                     value={vfxer || { name: '', id: null, isNewRequest: false }}
                     onChange={(value) => handleVfxerChange(index, value)}
                     allowNewRequest
-                    required={index === 0}
+                    required={false}
                     placeholder={t('levelSubmission.submInfo.vfxer')}
                   />
                   {index > 0 && (

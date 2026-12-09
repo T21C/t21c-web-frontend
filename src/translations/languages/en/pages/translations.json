@@ -79,7 +79,120 @@
     "notepadClose": "Close",
     "notepadInvalid": "That file is not valid JSON.",
     "notepadError": "Could not open that file.",
-    "notepadSaved": "Saved {{file}}"
+    "notepadSaved": "Saved {{file}}",
+    "searchPlaceholder": "Search file names and text",
+    "searchHelp": "Search Help",
+    "searchTooltip": "Search file names and the text inside them",
+    "filterTooltip": "Filter by namespace and progress",
+    "resetTooltip": "Clear search and filters",
+    "filterTitle": "Filters",
+    "filterNamespace": "Namespace",
+    "filterNamespaceAll": "All namespaces",
+    "filterNamespaceCommon": "Common",
+    "filterNamespacePages": "Pages",
+    "filterNamespaceComponents": "Components",
+    "filterMissing": "Missing strings",
+    "filterExtra": "Extra keys",
+    "searchCount": "{{shown}} of {{total}} files",
+    "searchEmpty": "No files match this search.",
+    "match": {
+      "en": "English",
+      "tr": "Translation",
+      "key": "Key"
+    },
+    "helpPopup": {
+      "title": "Search Help",
+      "closeButton": "Close",
+      "v2": {
+        "subtitle": "Find a file by its name, or search the English text and the open translation.",
+        "examplesTitle": "Examples",
+        "groups": {
+          "basics": {
+            "title": "Search",
+            "intro": "Plain text matches the file name, the keys, and the wording in English and in the open translation. Matching ignores letter case. A comma means every part has to match. A bar means either side can match. Wrap a term in quotes to search for it as written, including colons and commas.",
+            "examples": {
+              "plain": "<b><code>welcome</code></b> matches a file name, a key, or wording that contains that text.",
+              "and": "<b><code>home, ns:pages</code></b> — the name and the namespace both have to match.",
+              "or": "<b><code>text:welcome | key:title</code></b> — either the wording or a key can match."
+            }
+          },
+          "fields": {
+            "title": "Fields",
+            "intro": "Write field:value to search one part of a file. field=value asks for the whole value. Put quotes around text that contains a comma.",
+            "examples": {
+              "file": "<b><code>file=pages/home.json</code></b> — that file only. <b><code>file:home</code></b> matches the name.",
+              "text": "<b><code>text:\"hello, world\"</code></b> searches wording. <b><code>en:welcome</code></b> is English only. <b><code>tr:ようこそ</code></b> is the open translation only.",
+              "status": "<b><code>status:missing</code></b> keeps files that still need strings. Also <b><code>complete</code></b>, <b><code>extra</code></b>, and <b><code>empty</code></b>.",
+              "percent": "<b><code>percent:&lt;100</code></b> — files that are not finished. <b><code>percent:&gt;=80</code></b> — at least 80%."
+            }
+          },
+          "filters": {
+            "title": "Filters",
+            "intro": "The filter button narrows the list without typing. Those choices combine with the search box.",
+            "bullets": {
+              "namespace": "Namespace limits the list to common, pages, or components.",
+              "missing": "Missing strings uses Show, Hide, or Only.",
+              "extra": "Extra keys does the same for keys that are not in the English file.",
+              "combined": "A file has to pass both the filters and the search box."
+            }
+          }
+        },
+        "fields": {
+          "operatorColon": {
+            "title": "Field match",
+            "desc": "Write <code>field:value</code>. The value can include spaces. Quotes keep a comma inside the value, and quotes around the whole term search for that text as written."
+          },
+          "operatorEquals": {
+            "title": "Exact match",
+            "desc": "<code>field=value</code> matches the whole file name, key, or string."
+          },
+          "operatorComma": {
+            "title": "And",
+            "desc": "A comma means every condition has to match."
+          },
+          "operatorPipe": {
+            "title": "Or",
+            "desc": "A bar keeps a file when either side matches. <code>ns:pages | ns:common</code>"
+          },
+          "operatorNot": {
+            "title": "Exclude",
+            "desc": "<code>\\!ns:common</code> hides the common files. <code>\\!status:complete</code> hides finished files."
+          },
+          "file": {
+            "title": "File name",
+            "desc": "<code>file</code>, <code>path</code>, and <code>name</code> search the file path. <code>file=home</code> matches <code>pages/home.json</code>."
+          },
+          "ns": {
+            "title": "Namespace",
+            "desc": "<code>ns</code> or <code>namespace</code> is <code>common</code>, <code>pages</code>, or <code>components</code>."
+          },
+          "key": {
+            "title": "Key",
+            "desc": "<code>key:helper.title</code> matches a key path. <code>key=helper.title</code> matches that key only."
+          },
+          "text": {
+            "title": "Wording",
+            "desc": "<code>text</code>, <code>value</code>, and <code>content</code> search string values in English and in the open translation."
+          },
+          "en": {
+            "title": "English",
+            "desc": "<code>en:welcome</code> searches the English wording only."
+          },
+          "tr": {
+            "title": "Translation",
+            "desc": "<code>tr</code> or <code>target</code> searches the open translation only."
+          },
+          "status": {
+            "title": "Progress",
+            "desc": "<code>missing</code> still has English strings to fill. <code>complete</code> has them all. <code>extra</code> has keys that are not in English. <code>empty</code> has no filled strings. <code>done</code> is the same as complete."
+          },
+          "percent": {
+            "title": "Percent filled",
+            "desc": "<code>percent:100</code> is exact. <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, and <code>&gt;=</code> set a bound, as in <code>percent:&lt;100</code>."
+          }
+        }
+      }
+    }
   },
   "verifier": {
     "title": "Translation Verifier",
