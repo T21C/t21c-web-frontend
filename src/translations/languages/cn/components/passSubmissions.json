@@ -18,7 +18,7 @@
         "earlyDouble": "提前",
         "earlySingle": "太快",
         "ePerfect": "稍快",
-        "perfectMinus": "-完美",
+        "perfectMinus": "完美-",
         "perfect": "完美",
         "perfectPlus": "完美+",
         "lPerfect": "稍慢",
@@ -78,7 +78,10 @@
   },
   "declinePrompt": {
     "title": "拒绝此通关记录？",
-    "message": "提交者会收到通知。你可以选择说明原因。"
+    "message": "提交者会收到通知。你可以选择说明原因。",
+    "rulesMessage": "选择该通关记录违反的所有规则。警告点会累加，并在一天宽限期后开始生效。",
+    "needPlayer": "在应用警告或封禁之前，请先为该提交指定玩家。",
+    "notePlaceholder": "给提交者的可选备注"
   },
   "errors": {
     "noPlayer": "请在通过前分配一名玩家",

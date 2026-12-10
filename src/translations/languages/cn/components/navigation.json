@@ -64,6 +64,7 @@
         "privacyPolicy": "隐私政策",
         "aboutUs": "关于我们",
         "resources": "资料",
+        "censorRules": "Censored 判定条件",
         "mods": "模组",
         "apiDocs": "API 文档",
         "assets": "资源",
@@ -93,7 +94,8 @@
         "artists": "艺术家",
         "keyboards": "键盘信息",
         "resources": "资料",
-        "badges": "徽章"
+        "badges": "徽章",
+        "rules": "规则"
       }
     },
     "badges": {

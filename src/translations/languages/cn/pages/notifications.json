@@ -160,6 +160,10 @@
           "title": "请求已完成",
           "body": "你发送的 {{artist}} - {{song}} 的{{requestTypeLabel}}请求已完成。"
         },
+        "completedWithNote": {
+          "title": "请求已完成",
+          "body": "你发送的 {{artist}} - {{song}} 的{{requestTypeLabel}}请求已完成：“{{publicNote}}”。"
+        },
         "reportItem": {
           "pass": "通关",
           "level": "关卡",
@@ -218,7 +222,7 @@
           "body": "你发送的 {{artist}} - {{song}} 的重评请求将被在 Discord 投票中确定。"
         },
         "note": {
-          "title": "Request note",
+          "title": "请求备注",
           "body": "一条备注已被添加至你发送的 {{artist}} - {{song}} 的{{requestTypeLabel}}请求：\"{{publicNote}}\"。"
         },
         "noteWithActor": {

@@ -30,6 +30,7 @@
     "type": "类型"
   },
   "row": {
+    "edit": "编辑",
     "openLevel": "关卡页面",
     "openPass": "通关记录页面",
     "watchVideo": "视频链接",
@@ -54,5 +55,11 @@
   },
   "empty": "没有提交历史记录。",
   "loading": "加载中……",
-  "error": "无法加载提交历史记录。请重试。"
+  "error": "无法加载提交历史记录。请重试。",
+  "edit": {
+    "loading": "正在加载提交……",
+    "loadFailed": "无法加载此提交。",
+    "notPending": "此提交已不再待处理。",
+    "saveFailed": "无法保存此提交。"
+  }
 }

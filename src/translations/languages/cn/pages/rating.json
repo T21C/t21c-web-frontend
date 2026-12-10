@@ -58,6 +58,9 @@
       "label": "隐藏 AutoRater",
       "hint": "勾选以从列表中隐藏该 AutoRater 等级段"
     },
+    "rankState": {
+      "label": "状态"
+    },
     "fourVote": {
       "suffix": "+ 评级",
       "input": "最低评级数量"
@@ -65,6 +68,11 @@
     "rankReady": {
       "label": "可定级"
     }
+  },
+  "flows": {
+    "flow1": "流程1",
+    "flow2": "流程2",
+    "flow3": "流程3"
   },
   "sort": {
     "byId": "关卡 ID",

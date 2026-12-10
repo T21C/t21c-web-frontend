@@ -1,5 +1,10 @@
 {
   "menu": "请求列表",
+  "alreadyExists": "已存在",
+  "alreadyRequested": "你已经请求过此项目",
+  "alreadySent": "此项目的请求已发送",
+  "onRatingPage": "关卡已在评级页面中",
+  "onCurationPage": "关卡已在精选页面中",
   "referenceLevel": "无法对参考关卡进行重评级",
   "cooldown": "{{time}}后可再次请求",
   "cooldownUnknown": "重评级缓冲期中",
@@ -66,6 +71,7 @@
     "deleted": "已删除关卡无法进行请求",
     "hidden": "已隐藏关卡无法进行请求",
     "unsettled": "此关卡正在评级中",
+    "on_curation": "此关卡已在精选页面中",
     "reference": "无法对参考关卡进行重评级",
     "missing_level": "未找到关卡",
     "reason": "需要原因",
@@ -77,11 +83,21 @@
     "base_score": "基础分数必须为非负数",
     "pp_base_score": "PP 基础分数必须为非负数",
     "score_curve": "分数曲线无效",
-    "comparisons": "需要至少一个现有关卡，使用 #id 进行提及", 
+    "comparisons": "需要至少一个现有关卡，使用 #id 进行提及",
+    "comparison_rerating": "{{label}} 正在重评中，无法用作对比",
     "tags": "请选择现有标签",
     "community_tags": "社区标签通过投票决定，不能通过请求更改",
     "automatic_tags": "从关卡文件读取的标签由解析器决定，不能通过请求更改",
+    "kind": "请选择要更改的内容",
+    "type": "请选择请求类型",
+    "curation_types": "一个或多个精选类型不存在",
+    "curation_empty": "请至少选择一种精选类型",
+    "curation_placeholder": "C0 和 V0 只能在修改已有精选时选择",
     "unchanged": "这与原关卡相同",
+    "unchanged_tags": "所选标签已与关卡一致",
+    "unchanged_curation": "所选类型已与关卡一致",
+    "has_curation": "此关卡已有精选——请申请精选重评",
+    "no_curation": "此关卡还没有精选——请申请新的精选",
     "song": "请选择现有歌曲",
     "artist": "请选择现有艺术家",
     "value": "请输入新值",
@@ -99,6 +115,10 @@
     "status": "使用请求操作而不是设置状态",
     "notes": "无可保存备注",
     "discord": "Discord 子区仅为重评级请求创建",
+    "discord_close": "无法关闭 Discord 子区",
+    "discord_reopen": "无法重新打开 Discord 子区",
+    "missing": "未找到请求",
+    "level": "该关卡 ID 无效",
     "rule": "请选择一条规则",
     "pass": "请选择要举报的通关",
     "pass_level": "该通关不属于此关卡",
@@ -116,6 +136,7 @@
     "rulePlaceholder": "选择规则",
     "ruleOther": "其他",
     "ruleOtherGroup": "其他",
+    "noReferencesConfirm": "确定要在没有任何参考的情况下提交吗？添加参考关卡可以加快请求处理速度（也能让我们轻松一点）",
     "requestedRating": "请求评级",
     "requestedRatingPlaceholder": "例如 G15 或 G18~U2",
     "baseScore": "基础分数（可选）",
@@ -142,6 +163,7 @@
     "manageCreators": "管理创作者",
     "owner": "所有者",
     "selectSong": "请选择歌曲",
+    "suffix": "后缀",
     "selectArtist": "请选择艺术家",
     "creditSummary": "待添加：{{add}}，待更改：{{change}}，待删除：{{remove}}",
     "tagsNone": "无",
@@ -203,6 +225,7 @@
     "internalNote": "内部备注",
     "discordError": "在 Discord 上发帖失败",
     "thread": "Discord 子区",
+    "threadClosed": "已关闭的 Discord 子区",
     "copyReason": "复制",
     "copied": "复制成功",
     "copyFailed": "复制失败",
@@ -218,6 +241,8 @@
     "completeConfirm": "将此请求标记为已完成？",
     "rule": "举报的规则",
     "reportedPass": "举报的通关",
+    "deleteDiscordConfirm": "删除此请求的 Discord 帖子？",
+    "closeDiscordConfirm": "关闭此请求的 Discord 子区？讨论将保留在 Discord 上。",
     "ban": "限制重评请求",
     "banMissingPlayer": "请求者无玩家个人资料",
     "downloadFile": "下载文件",
@@ -248,7 +273,13 @@
     "discord_vote": "开启 Discord 投票",
     "discord_voteDone": "Discord 投票已开启",
     "retry_discord": "重试发帖",
-    "retry_discordDone": "已发帖至 Discord"
+    "retry_discordDone": "已发帖至 Discord",
+    "delete_discord": "删除 Discord 帖子",
+    "delete_discordDone": "Discord 帖子已删除",
+    "close_discord": "关闭 Discord 子区",
+    "close_discordDone": "Discord 子区已关闭",
+    "reopen_discord": "重新打开 Discord 子区",
+    "reopen_discordDone": "Discord 子区已重新打开"
   },
   "statusPopup": {
     "title": "备注",
@@ -256,6 +287,103 @@
     "internalNote": "内部备注",
     "save": "保存",
     "saved": "已保存"
+  },
+  "helpPopup": {
+    "title": "搜索帮助",
+    "closeButton": "关闭",
+    "v2": {
+      "subtitle": "高级搜索是一套简短的查询语法。通过字段与运算符可以缩小请求范围。",
+      "examplesTitle": "示例",
+      "groups": {
+        "basics": {
+          "title": "基础（解析规则）",
+          "intro": "用 field:value 或 field=value 输入搜索条件，用英文逗号 , 表示组内的与（AND）条件，用竖线 | 分隔或（OR）组。",
+          "examples": {
+            "and": "<b><code>song:hello, requester:v0w4n</code></b><br/>两个条件都要满足（AND）。",
+            "or": "<b><code>status=pending | status=accepted</code></b><br/>满足任一组即可（OR）。",
+            "not": "<b><code>song:onus, \\!status:rejected</code></b><br/>排除匹配结果（NOT）。"
+          }
+        },
+        "fields": {
+          "title": "请求字段",
+          "intro": "这些字段匹配请求数据。: 表示部分匹配，= 表示完全匹配。ID 始终为完全匹配。",
+          "examples": {
+            "level": "<b><code>#123</code></b> 或 <b><code>level=123</code></b> 查找该关卡的请求。<b><code>id=45</code></b> 查找特定请求。",
+            "requesterStatus": "<b><code>requester:v0w4n, status:pending</code></b><br/>按用户名或昵称和状态筛选。",
+            "typeReason": "<b><code>type:info, reason:offset</code></b><br/>类型在“我的请求”中最有用，那里会列出所有类型。"
+          }
+        },
+        "tips": {
+          "title": "技巧",
+          "intro": "一些容易忽略的细节。",
+          "bullets": {
+            "plainText": "不带字段的词仍会搜索歌曲、曲师、关卡 ID、请求 ID、请求者、状态、原因，以及（在“我的请求”中）类型。",
+            "statusToggle": "在筛选中选择状态，或在查询中使用 status:，都会忽略“已完成”开关。",
+            "caseInsensitive": "搜索不区分大小写：'SONG' 与 'song' 效果相同。",
+            "spacesAllowed": "值中允许空格：song:Example Song 有效。",
+            "groupingMentalModel": "可理解为 (A AND B) OR (C AND D)：逗号构造 AND 组，| 分割 OR 组。"
+          }
+        }
+      },
+      "fields": {
+        "operatorColon": {
+          "title": "部分匹配",
+          "desc": "用 : 进行部分匹配（例：song:go）。"
+        },
+        "operatorEquals": {
+          "title": "完全匹配",
+          "desc": "用 = 进行完全匹配（例：song=goTe）。"
+        },
+        "operatorComma": {
+          "title": "AND（与）",
+          "desc": "所有条件都必须满足。"
+        },
+        "operatorPipe": {
+          "title": "OR（或）",
+          "desc": "用 | 将查询分成多个 OR 组；只要任一组匹配，就会包含该请求。"
+        },
+        "operatorNot": {
+          "title": "NOT（排除）",
+          "desc": "用 \\! 排除包含某词语的结果。"
+        },
+        "id": {
+          "title": "请求 ID",
+          "desc": "精确的请求 ID（例：id=45）。"
+        },
+        "hashtag": {
+          "title": "关卡 ID 快捷方式",
+          "desc": "#123 等同于 level=123。"
+        },
+        "level": {
+          "title": "关卡 ID",
+          "desc": "精确的关卡 ID。levelId 是别名（例：level:123）。"
+        },
+        "song": {
+          "title": "歌曲",
+          "desc": "匹配关卡歌曲名。"
+        },
+        "artist": {
+          "title": "曲师",
+          "desc": "匹配关卡曲师名。"
+        },
+        "requester": {
+          "title": "请求者",
+          "desc": "匹配用户名或昵称。user 和 username 是别名。"
+        },
+        "status": {
+          "title": "状态",
+          "desc": "pending（待办）、accepted（已接受）、added_to_rating_page（已添加至评级页面；别名：rating、rating_page）、discord_vote（Discord 投票；别名：discord、vote）、rejected（已拒绝）、withdrawn（已取消）、completed（已完成）、completed_changed（已完成，难度已更改）、completed_unchanged（已完成，难度未更改）。"
+        },
+        "type": {
+          "title": "请求类型",
+          "desc": "rerate（重评级）、info_change（信息更改；别名：info）、tag（标签）、curation（精选）、curation_rerate（精选重评）。在“我的请求”中最有用。"
+        },
+        "reason": {
+          "title": "原因",
+          "desc": "匹配请求的原因文本。"
+        }
+      }
+    }
   },
   "list": {
     "empty": "无请求",
