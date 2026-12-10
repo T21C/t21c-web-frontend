@@ -30,6 +30,7 @@ import { RatingFilterProvider } from '@/contexts/RatingFilterContext';
 import { ProfileContextProvider } from '@/contexts/ProfileContext';
 import { LinkConfirmProvider } from '@/components/common/LinkConfirm';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { beginClientStorageMigration } from '@/utils/storage/migrateClientStorage';
 
 if ('scrollRestoration' in history) {
   history.scrollRestoration = 'manual';
@@ -52,7 +53,12 @@ const queryClient = new QueryClient({
 });
 
 // i love my little chud pyramid of doom
-ReactDOM.createRoot(document.getElementById('root')).render(
+let appMounted = false;
+function renderApp() {
+  if (appMounted) return;
+  appMounted = true;
+  ReactDOM.createRoot(document.getElementById('root')).render(
+  <I18nextProvider i18n={i18next}>
   <Sentry.ErrorBoundary fallback={(errorData) => <ErrorPage {...errorData} />}>
     <HelmetProvider>
       <QueryClientProvider client={queryClient}>
@@ -64,7 +70,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
               <DifficultyContextProvider>
                 <LevelContextProvider>
                   <NotificationProvider>
-                    <I18nextProvider i18n={i18next}>
                       <InboxNotificationProvider>
                       <PlayerContextProvider>
                         <ProfileContextProvider>
@@ -89,7 +94,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
                         </ProfileContextProvider>
                       </PlayerContextProvider>
                       </InboxNotificationProvider>
-                    </I18nextProvider>
                   </NotificationProvider>
                 </LevelContextProvider>
               </DifficultyContextProvider>
@@ -101,4 +105,12 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       </QueryClientProvider>
     </HelmetProvider>
   </Sentry.ErrorBoundary>
-);
+  </I18nextProvider>
+  );
+}
+
+const storageReady = beginClientStorageMigration();
+const storageWait = new Promise((resolve) => {
+  setTimeout(resolve, 2000);
+});
+Promise.race([storageReady, storageWait]).then(renderApp, renderApp);

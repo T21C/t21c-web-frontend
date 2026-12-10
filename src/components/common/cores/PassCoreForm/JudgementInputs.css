@@ -1,4 +1,61 @@
 /* tuf-search: #JudgementInputs #passCoreForm #judgementInputs */
+.judgement-inputs.judgement-inputs--embedded {
+  margin: 0;
+}
+
+.judgement-inputs.judgement-inputs--embedded .judgement-inputs__field {
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.judgement-inputs.judgement-inputs--embedded .judgement-inputs__field p {
+  margin: 0;
+  font-size: 0.65rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  color: var(--color-white-t70, rgba(255, 255, 255, 0.7));
+}
+
+.judgement-inputs.judgement-inputs--embedded:not(.judgement-inputs--readonly) {
+  gap: 0.4rem;
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+
+.judgement-inputs.judgement-inputs--embedded.judgement-inputs--xperfect:not(.judgement-inputs--readonly) {
+  row-gap: 0.35rem;
+}
+
+.judgement-inputs.judgement-inputs--embedded.judgement-inputs--xperfect {
+  width: fit-content;
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  grid-template-columns: repeat(6, minmax(3.4rem, auto));
+  justify-content: center;
+}
+
+.judgement-inputs.judgement-inputs--readonly {
+  gap: 0.35rem;
+  padding: 0.35rem 0.15rem;
+  border: 0;
+  background: transparent;
+}
+
+.judgement-inputs.judgement-inputs--readonly.judgement-inputs--xperfect {
+  row-gap: 0.3rem;
+}
+
+.judgement-inputs .judgement-inputs__value {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  min-width: 1.5rem;
+  text-align: center;
+}
+
 .judgement-inputs {
   display: flex;
   flex-direction: column;

@@ -41,6 +41,9 @@
       },
       "checkboxes": {
         "toRate": "标记为待评级",
+
+        "songPassDedupDisabled": "禁用同曲去重",
+        "songPassDedupDisabledHint": "此关卡的通关不会被当作同一歌曲其他谱面的重复通关。",
         "toCuration": "转入精选"
       },
       "buttons": {

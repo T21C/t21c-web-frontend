@@ -1,5 +1,6 @@
 // tuf-search: #useCurationRatingFilters #curationRating
 import { useEffect, useState } from 'react';
+import { writePreference } from '@/utils/storage/collapsedStorage';
 
 const STORAGE_KEYS = {
   SORT_ORDER: 'curationRating_sort_order',
@@ -35,27 +36,27 @@ export function useCurationRatingFilters() {
   const [ratingFlow, setRatingFlow] = useState(readCurationFlow);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.SORT_ORDER, sortOrder);
+    writePreference(STORAGE_KEYS.SORT_ORDER, sortOrder);
   }, [sortOrder]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.MY_RATED, myRatedFilter);
+    writePreference(STORAGE_KEYS.MY_RATED, myRatedFilter);
   }, [myRatedFilter]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.SORT_TYPE, sortType);
+    writePreference(STORAGE_KEYS.SORT_TYPE, sortType);
   }, [sortType]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.SEARCH_QUERY, searchQuery);
+    writePreference(STORAGE_KEYS.SEARCH_QUERY, searchQuery);
   }, [searchQuery]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.DETAILED_VIEW, showDetailedView);
+    writePreference(STORAGE_KEYS.DETAILED_VIEW, showDetailedView);
   }, [showDetailedView]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.FLOW, ratingFlow);
+    writePreference(STORAGE_KEYS.FLOW, ratingFlow);
   }, [ratingFlow]);
 
   return {

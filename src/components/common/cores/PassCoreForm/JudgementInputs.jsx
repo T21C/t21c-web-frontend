@@ -85,6 +85,7 @@ export function JudgementInputs({
   showXPerfectFields = false,
   achievableCount = null,
   purePerfectCount: purePerfectCountProp = null,
+  readOnly = false,
 }) {
   const copy = copyProp || DEFAULT_COPY;
   const { t } = useTranslation([copy.ns, 'common']);
@@ -181,15 +182,21 @@ export function JudgementInputs({
           defaultValue: showXPerfectFields && name === 'perfect' ? 'XPerfect' : name,
         })
       : name;
-    const showZeroFill = Boolean(zeroRemainderFields?.includes(name));
-    const showRemainderFill = !showZeroFill && remainderFill?.field === name;
+    const showZeroFill = !readOnly && Boolean(zeroRemainderFields?.includes(name));
+    const showRemainderFill = !readOnly && !showZeroFill && remainderFill?.field === name;
     const showFill = showZeroFill || showRemainderFill;
+    const readValue = values[name];
     return (
       <div
         className={`judgement-inputs__field judgement-inputs__field--${name}${showFill ? ' judgement-inputs__field--has-fill' : ''}`}
         key={name}
       >
         <p>{label}</p>
+        {readOnly ? (
+          <span className="judgement-inputs__value" style={{ color }}>
+            {readValue === '' || readValue == null ? '0' : readValue}
+          </span>
+        ) : (
         <div className="judgement-inputs__entry">
           <div className="judgement-inputs__control">
             <input
@@ -272,12 +279,13 @@ export function JudgementInputs({
             </label>
           )}
         </div>
+        )}
       </div>
     );
   };
 
   return (
-    <div className={`judgement-inputs${showXPerfectFields ? ' judgement-inputs--xperfect' : ''}${combinePerfects ? ' judgement-inputs--xperfect-combined' : ''}${className ? ` ${className}` : ''}`}>
+    <div className={`judgement-inputs${showXPerfectFields ? ' judgement-inputs--xperfect' : ''}${combinePerfects ? ' judgement-inputs--xperfect-combined' : ''}${readOnly ? ' judgement-inputs--readonly' : ''}${className ? ` ${className}` : ''}`}>
       <div className="judgement-inputs__row judgement-inputs__row--top">
         {topFields.map(renderField)}
       </div>

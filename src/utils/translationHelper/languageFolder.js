@@ -36,12 +36,13 @@ export const loadEnglishTranslationCatalog = () => {
 
 const readJsonFile = async (handle, relativePath) => {
   try {
-    const text = await (await handle.getFile()).text();
+    const file = await handle.getFile();
+    const text = await file.text();
     const json = text.trim() ? JSON.parse(text) : {};
     if (!json || typeof json !== 'object' || Array.isArray(json)) {
       throw new Error(relativePath);
     }
-    return json;
+    return { json, size: file.size };
   } catch (error) {
     if (error instanceof Error && error.message === relativePath) throw error;
     throw new Error(relativePath);
@@ -65,14 +66,18 @@ export const readLanguageFolder = async (root, previousFiles = new Map()) => {
       if (handle.kind !== 'file' || !name.endsWith('.json')) continue;
       const relativePath = `${ns}/${name}`;
       let json;
+      let size = 0;
       try {
-        json = await readJsonFile(handle, relativePath);
+        const loaded = await readJsonFile(handle, relativePath);
+        json = loaded.json;
+        size = loaded.size;
       } catch (error) {
         const previous = previousFiles.get(relativePath);
         if (!previous) throw error;
         json = previous.json;
+        size = previous.size || 0;
       }
-      files.set(relativePath, { handle, json });
+      files.set(relativePath, { handle, json, size });
       if (ns === 'common') Object.assign(resources.common, json);
       else resources[ns][name.slice(0, -'.json'.length)] = json;
     }
@@ -95,11 +100,13 @@ export const initializeEmptyLanguageFolder = async (root) => {
 export const createLanguageFile = async (root, located) => {
   const directory = await root.getDirectoryHandle(located.ns, { create: true });
   const handle = await directory.getFileHandle(`${located.fileName}.json`, { create: true });
-  return { handle, json: {} };
+  return { handle, json: {}, size: 0 };
 };
 
 export const writeLanguageFile = async (record) => {
+  const text = `${JSON.stringify(record.json, null, 2)}\n`;
   const writable = await record.handle.createWritable();
-  await writable.write(`${JSON.stringify(record.json, null, 2)}\n`);
+  await writable.write(text);
   await writable.close();
+  record.size = new Blob([text]).size;
 };

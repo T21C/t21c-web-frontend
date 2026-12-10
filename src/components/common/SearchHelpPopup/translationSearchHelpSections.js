@@ -47,6 +47,7 @@ export const TRANSLATION_SEARCH_HELP_SECTIONS = [
       'translations.helper.helpPopup.v2.groups.filters.bullets.missing',
       'translations.helper.helpPopup.v2.groups.filters.bullets.extra',
       'translations.helper.helpPopup.v2.groups.filters.bullets.combined',
+      'translations.helper.helpPopup.v2.groups.filters.bullets.sort',
     ],
   },
 ];

@@ -221,9 +221,7 @@ const LevelContextProvider = (props) => {
             // Validate and adjust sliderRange if needed
             const currentRange = [...sliderRange];
             if (currentRange[0] < 1 || currentRange[1] > maxDifficulty) {
-                const newRange = [1, maxDifficulty];
-                setSliderRange(newRange);
-                storage.setItem(STORAGE_KEYS.SLIDER_RANGE, JSON.stringify(newRange));
+                setSliderRange([1, maxDifficulty]);
             }
             
             const qDifficulties = difficulties
@@ -246,20 +244,11 @@ const LevelContextProvider = (props) => {
                 const needsDragReset = currentQRangeDrag[0] < minQOrder || 
                     currentQRangeDrag[1] > maxQOrder;
 
-                if (needsQRangeReset) {
-                    setSliderQRange(defaultQRange.names);
-                    storage.setItem(STORAGE_KEYS.SLIDER_Q_RANGE, JSON.stringify(defaultQRange.names));
-                }
-
-                if (needsDragReset) {
-                    setSliderQRangeDrag(defaultQRange.drag);
-                    storage.setItem(STORAGE_KEYS.SLIDER_Q_RANGE_DRAG, JSON.stringify(defaultQRange.drag));
-                }
+                if (needsQRangeReset) setSliderQRange(defaultQRange.names);
+                if (needsDragReset) setSliderQRangeDrag(defaultQRange.drag);
             } else {
                 setSliderQRange([]);
                 setSliderQRangeDrag([1, 9999]);
-                storage.setItem(STORAGE_KEYS.SLIDER_Q_RANGE, JSON.stringify([]));
-                storage.setItem(STORAGE_KEYS.SLIDER_Q_RANGE_DRAG, JSON.stringify([1, 9999]));
             }
         }
     }, [difficulties]);
@@ -269,10 +258,12 @@ const LevelContextProvider = (props) => {
         if (tagsLoading || curationTypesLoading) return;
         if (levelFacetMigrationDoneRef.current) return;
         levelFacetMigrationDoneRef.current = true;
+        const rawT = storage.getItem(STORAGE_KEYS.SELECTED_TAGS);
+        const rawC = storage.getItem(STORAGE_KEYS.SELECTED_CURATION_TYPES);
+        storage.removeItem(STORAGE_KEYS.SELECTED_TAGS);
+        storage.removeItem(STORAGE_KEYS.SELECTED_CURATION_TYPES);
         if (storage.getItem(STORAGE_KEYS.LEVEL_FACET_V1)) return;
         try {
-            const rawT = storage.getItem(STORAGE_KEYS.SELECTED_TAGS);
-            const rawC = storage.getItem(STORAGE_KEYS.SELECTED_CURATION_TYPES);
             const tagNames = rawT ? JSON.parse(rawT) : [];
             const ctNames = rawC ? JSON.parse(rawC) : [];
             const next = migrateLegacyNamesToFacet(
@@ -345,16 +336,33 @@ const LevelContextProvider = (props) => {
     }, [availableDlFilter]);
 
     useEffect(() => {
-        storage.setItem(STORAGE_KEYS.SLIDER_RANGE, JSON.stringify(sliderRange));
-    }, [sliderRange]);
+        const maxDifficulty = difficulties.find((d) => d.name === 'U20')?.sortOrder || 60;
+        const fallback = difficulties.length > 0 ? [1, maxDifficulty] : [1, 9999];
+        storage.setItem(
+            STORAGE_KEYS.SLIDER_RANGE,
+            JSON.stringify(sliderRange),
+            JSON.stringify(fallback),
+        );
+    }, [sliderRange, difficulties]);
 
     useEffect(() => {
-        storage.setItem(STORAGE_KEYS.SLIDER_Q_RANGE, JSON.stringify(sliderQRange));
-    }, [sliderQRange]);
-
-    useEffect(() => {
-        storage.setItem(STORAGE_KEYS.SLIDER_Q_RANGE_DRAG, JSON.stringify(sliderQRangeDrag));
-    }, [sliderQRangeDrag]);
+        if (!qSliderVisible) {
+            storage.removeItem(STORAGE_KEYS.SLIDER_Q_RANGE);
+            storage.removeItem(STORAGE_KEYS.SLIDER_Q_RANGE_DRAG);
+            return;
+        }
+        const qDefault = difficulties.length > 0 ? getDefaultQSliderRange(difficulties) : null;
+        storage.setItem(
+            STORAGE_KEYS.SLIDER_Q_RANGE,
+            JSON.stringify(sliderQRange),
+            qDefault ? JSON.stringify(qDefault.names) : undefined,
+        );
+        storage.setItem(
+            STORAGE_KEYS.SLIDER_Q_RANGE_DRAG,
+            JSON.stringify(sliderQRangeDrag),
+            qDefault ? JSON.stringify(qDefault.drag) : undefined,
+        );
+    }, [sliderQRange, sliderQRangeDrag, qSliderVisible, difficulties]);
 
     useEffect(() => {
         storage.setItem(STORAGE_KEYS.SELECTED_SPECIAL_DIFFS, JSON.stringify(selectedSpecialDiffs));

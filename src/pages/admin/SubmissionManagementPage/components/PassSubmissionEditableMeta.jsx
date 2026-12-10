@@ -27,7 +27,7 @@ import calcAcc, { applyDerivedPerfects, isPureXPerfect } from '@/utils/CalcAcc';
 import { formatAccuracyRatio } from '@/utils/statFormatters';
 import { AdofaiVersionFlagTooltip } from '@/components/cards/PassFlags/PassAdofaiV2Flag';
 import { getSongDisplayName } from '@/utils/levelHelpers';
-import { foldPerfectBand } from '@/utils/xPerfectCombined';
+import { JudgementInputs } from '@/components/common/cores/PassCoreForm/JudgementInputs';
 
 function truncateString(str, maxLength) {
   if (str == null || typeof str !== 'string') return '';
@@ -46,29 +46,43 @@ const JUDGEMENT_KEYS = [
   'lateDouble',
 ];
 
-const JUDGEMENT_CLASS = {
-  earlyDouble: 'early-double',
-  earlySingle: 'early-single',
-  ePerfect: 'e-perfect',
-  perfectMinus: 'perfect-minus',
-  perfect: 'perfect',
-  perfectPlus: 'perfect-plus',
-  lPerfect: 'l-perfect',
-  lateSingle: 'late-single',
-  lateDouble: 'late-double',
-};
-
 function shouldShowXPerfectJudgementKeys(flags, judgements) {
   if (flags?.isXPerfectMode) return true;
   return Number(judgements?.perfectMinus) > 0 || Number(judgements?.perfectPlus) > 0;
 }
 
-function visibleJudgementKeys(flags, judgements) {
-  const keys = shouldShowXPerfectJudgementKeys(flags, judgements)
-    ? JUDGEMENT_KEYS
-    : JUDGEMENT_KEYS.filter((k) => k !== 'perfectMinus' && k !== 'perfectPlus');
-  if (flags?.isXPerfectCombined) return keys.filter((k) => k !== 'perfectPlus');
-  return keys;
+const FORM_TO_STORED_JUDGEMENT = {
+  tooEarly: 'earlyDouble',
+  early: 'earlySingle',
+  ePerfect: 'ePerfect',
+  perfectMinus: 'perfectMinus',
+  perfect: 'perfect',
+  perfectPlus: 'perfectPlus',
+  lPerfect: 'lPerfect',
+  late: 'lateSingle',
+};
+
+function judgementInputValues(stored, isXPerfectCombined) {
+  const source = stored || {};
+  return {
+    tooEarly: source.earlyDouble ?? '',
+    early: source.earlySingle ?? '',
+    ePerfect: source.ePerfect ?? '',
+    perfectMinus: source.perfectMinus ?? '',
+    perfect: source.perfect ?? '',
+    perfectPlus: source.perfectPlus ?? '',
+    lPerfect: source.lPerfect ?? '',
+    late: source.lateSingle ?? '',
+    isXPerfectCombined: !!isXPerfectCombined,
+  };
+}
+
+function storedJudgementPatch(formPatch) {
+  const next = {};
+  for (const [formKey, storedKey] of Object.entries(FORM_TO_STORED_JUDGEMENT)) {
+    if (Object.prototype.hasOwnProperty.call(formPatch, formKey)) next[storedKey] = formPatch[formKey];
+  }
+  return next;
 }
 
 function judgementsFromSubmission(sub) {
@@ -266,16 +280,26 @@ export default function PassSubmissionEditableMeta({
     };
   }, [editingJudgements, draftJudgements, submission.judgements, activeFlags.isXPerfectMode]);
 
-  const displayJudgementKeys = visibleJudgementKeys(viewingFlags, submission.judgements);
-  const editJudgementKeys = visibleJudgementKeys(
-    {
-      isXPerfectMode: viewingFlags.isXPerfectMode || draftFlags.isXPerfectMode,
-      isXPerfectCombined: editingJudgements ? draftCombined : viewingFlags.isXPerfectCombined,
-    },
+  const showXPerfectJudgementUi = shouldShowXPerfectJudgementKeys(viewingFlags, submission.judgements);
+  const showXPerfectJudgementEdit = shouldShowXPerfectJudgementKeys(
+    { isXPerfectMode: viewingFlags.isXPerfectMode || draftFlags.isXPerfectMode },
     { ...submission.judgements, ...draftJudgements },
   );
-  const showXPerfectJudgementUi = displayJudgementKeys.includes('perfectMinus');
-  const showXPerfectJudgementEdit = editJudgementKeys.includes('perfectMinus');
+  const handleJudgementInputChange = (event) => {
+    if (event?.patch && typeof event.patch === 'object') {
+      if (Object.prototype.hasOwnProperty.call(event.patch, 'isXPerfectCombined')) {
+        setDraftCombined(!!event.patch.isXPerfectCombined);
+      }
+      const next = storedJudgementPatch(event.patch);
+      if (Object.keys(next).length > 0) {
+        setDraftJudgements((prev) => ({ ...prev, ...next }));
+      }
+      return;
+    }
+    const storedKey = FORM_TO_STORED_JUDGEMENT[event?.target?.name];
+    if (!storedKey) return;
+    setDraftJudgements((prev) => ({ ...prev, [storedKey]: event.target.value }));
+  };
   const showXPerfectToggle = canUseXPerfectMode(draftFlags.adofaiVersion);
   const eraDisplayKey =
     viewingFlags.adofaiVersion === ADOFAI_VERSION.V2
@@ -701,89 +725,52 @@ export default function PassSubmissionEditableMeta({
 
       {betweenSpeedAndJudgements}
 
-      <div className="detail-row pass-submission-meta-row">
-        <span className="detail-label">{t('passSubmissions.details.judgements.label')}</span>
+      <div className="detail-row pass-submission-meta-row pass-submission-meta-row--stacked">
+        <div className="pass-submission-judgements-heading">
+          <span className="detail-label">{t('passSubmissions.details.judgements.label')}</span>
+          {!editingJudgements && (
+            <button type="button" className="pass-submission-meta-edit-btn" onClick={beginEditJudgements}>
+              {t('passSubmissions.edit.edit')}
+            </button>
+          )}
+        </div>
         <div className="pass-submission-meta-row-main">
           {!editingJudgements ? (
-            <>
-              <div
-                className={`judgements-details${showXPerfectJudgementUi ? ' judgements-details--xperfect' : ''}${hasTilecountMismatch ? ' judgements-details--tilecount-mismatch pass-submission-judgements-tooltip-anchor' : ''}`}
-                data-tooltip-id={
-                  hasTilecountMismatch && levelTilecountForTooltip != null ? tilecountTooltipId : undefined
-                }
-              >
-                <div className="judgements-details-list">
-                  {displayJudgementKeys.map((k) => (
-                    <span key={k} className={`judgement ${JUDGEMENT_CLASS[k]}`}>
-                      {submission.judgements?.[k] !== null && submission.judgements?.[k] !== undefined
-                        ? submission.judgements[k]
-                        : '0'}
-                    </span>
-                  ))}
-                </div>
-                <span className={`pass-submission-judgements-accuracy${accuracyGlowClass ? ` ${accuracyGlowClass}` : ''}`}>{judgementAccuracy}</span>
-              </div>
-              <button type="button" className="pass-submission-meta-edit-btn" onClick={beginEditJudgements}>
-                {t('passSubmissions.edit.edit')}
-              </button>
-            </>
+            <div
+              className={`judgements-details${showXPerfectJudgementUi ? ' judgements-details--xperfect' : ''}${hasTilecountMismatch ? ' judgements-details--tilecount-mismatch pass-submission-judgements-tooltip-anchor' : ''}`}
+              data-tooltip-id={
+                hasTilecountMismatch && levelTilecountForTooltip != null ? tilecountTooltipId : undefined
+              }
+            >
+              <JudgementInputs
+                readOnly
+                values={judgementInputValues(submission.judgements, viewingFlags.isXPerfectCombined)}
+                showAccuracy={false}
+                showScore={false}
+                showXPerfectFields={showXPerfectJudgementUi}
+                className="judgement-inputs--embedded"
+              />
+              <span className={`pass-submission-judgements-accuracy${accuracyGlowClass ? ` ${accuracyGlowClass}` : ''}`}>{judgementAccuracy}</span>
+            </div>
           ) : (
             <div className="pass-submission-judgements-edit">
               <div className="pass-submission-judgements-stack">
                 <div
-                  className={`pass-submission-judgements-inputs${showXPerfectJudgementEdit ? ' pass-submission-judgements-inputs--xperfect' : ''}${hasTilecountMismatch ? ' pass-submission-judgements-inputs--tilecount-mismatch pass-submission-judgements-tooltip-anchor' : ''}`}
+                  className={hasTilecountMismatch ? 'pass-submission-judgements-inputs--tilecount-mismatch pass-submission-judgements-tooltip-anchor' : undefined}
                   data-tooltip-id={
                     hasTilecountMismatch && levelTilecountForTooltip != null ? tilecountTooltipId : undefined
                   }
                 >
-                  {editJudgementKeys.map((k) => {
-                    const labelKey = showXPerfectJudgementEdit && k === 'perfect'
-                      ? 'passSubmissions.details.judgements.fields.xPerfect'
-                      : draftCombined && k === 'perfectMinus'
-                        ? 'passSubmissions.details.judgements.fields.perfectCombined'
-                        : `passSubmissions.details.judgements.fields.${k}`;
-                    const combineLabel = t('passSubmissions.details.flags.types.combinePerfects', {
-                      defaultValue: 'Check this if Perfect+ and Perfect- are combined as a single judgement',
-                    });
-                    const showCombine = k === 'perfectMinus' && showXPerfectJudgementEdit;
-                    return (
-                      <div key={k} className={`pass-submission-judgement-field ${JUDGEMENT_CLASS[k] || ''}`}>
-                        <span className="pass-submission-judgement-label">
-                          {t(labelKey, { defaultValue: showXPerfectJudgementEdit && k === 'perfect' ? 'XPerfect' : undefined })}
-                        </span>
-                        <span className="pass-submission-judgement-input-row">
-                          <input
-                            type="text"
-                            inputMode="numeric"
-                            value={draftJudgements[k]}
-                            onChange={(e) =>
-                              setDraftJudgements((prev) => ({ ...prev, [k]: e.target.value }))
-                            }
-                          />
-                          {showCombine && (
-                            <label className="pass-submission-combine-perfects" title={combineLabel}>
-                              <input
-                                type="checkbox"
-                                checked={!!draftCombined}
-                                aria-label={combineLabel}
-                                onChange={(e) => {
-                                  const checked = e.target.checked;
-                                  setDraftCombined(checked);
-                                  if (checked) {
-                                    setDraftJudgements((prev) => ({
-                                      ...prev,
-                                      perfectMinus: foldPerfectBand(prev.perfectMinus, prev.perfectPlus),
-                                      perfectPlus: '0',
-                                    }));
-                                  }
-                                }}
-                              />
-                            </label>
-                          )}
-                        </span>
-                      </div>
-                    );
-                  })}
+                  <JudgementInputs
+                    values={judgementInputValues(draftJudgements, draftCombined)}
+                    onChange={handleJudgementInputChange}
+                    showAccuracy={false}
+                    showScore={false}
+                    showXPerfectFields={showXPerfectJudgementEdit}
+                    achievableCount={levelTilecountForTooltip}
+                    purePerfectCount={levelTilecountForTooltip}
+                    className="judgement-inputs--embedded"
+                  />
                 </div>
                 <span className={`pass-submission-judgements-accuracy${accuracyGlowClass ? ` ${accuracyGlowClass}` : ''}`}>{judgementAccuracy}</span>
               </div>

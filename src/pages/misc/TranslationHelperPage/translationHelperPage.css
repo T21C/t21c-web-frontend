@@ -42,7 +42,7 @@
   gap: 0.75rem;
 }
 
-.translation-helper .translation-helper__section h2 {
+.translation-helper .translation-helper__section > h2 {
   margin: 0;
   color: var(--color-purple-1);
   font-size: 1.3rem;
@@ -59,6 +59,13 @@
   list-style: none;
 }
 
+.translation-helper .translation-helper__files-frame {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
 .translation-helper .translation-helper__files {
   max-height: 26rem;
   overflow: auto;
@@ -66,70 +73,38 @@
   padding-right: 0.25rem;
 }
 
-.translation-helper .translation-helper__browse {
-  --translation-helper-stack: 0.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: var(--translation-helper-stack);
-}
-
-/* The stack gap sits outside the height animation, so it would remain until the
-   panel unmounts and then jump. Cancel the extra slot and keep that space inside
-   the panel, where the collapse clips it. */
-.translation-helper .translation-helper__browse > .tuf-collapsible {
-  margin-bottom: calc(var(--translation-helper-stack) * -1);
-}
-
-.translation-helper .translation-helper__filter-slot {
+.translation-helper .translation-helper__files-resize {
   flex-shrink: 0;
-  padding-bottom: var(--translation-helper-stack);
-}
-
-.translation-helper .search-section {
-  flex-direction: row;
-  align-items: center;
-  margin-bottom: 0;
-}
-
-.translation-helper .search-section .search-row {
-  flex: 1;
-  min-width: 0;
-}
-
-.translation-helper .search-section .buttons-row {
-  flex-shrink: 0;
-  justify-content: flex-end;
-}
-
-.translation-helper .translation-helper__filter {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 1rem 1.1rem;
-  border-radius: 1rem;
-  background: #0004;
-}
-
-.translation-helper .translation-helper__section .translation-helper__filter-title {
+  height: 0.7rem;
   margin: 0;
-  color: var(--color-white);
-  font-size: 1rem;
-  font-weight: 700;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-white-t40);
+  cursor: ns-resize;
+  touch-action: none;
 }
 
-.translation-helper .translation-helper__filter-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1rem;
+.translation-helper .translation-helper__files-resize::before {
+  content: '';
+  display: block;
+  width: 2.75rem;
+  height: 0.22rem;
+  margin: 0.24rem auto 0;
+  border-radius: 999px;
+  background: currentColor;
 }
 
-.translation-helper .translation-helper__search-count {
-  margin: 0;
-  text-align: right;
+.translation-helper .translation-helper__files-resize:hover,
+.translation-helper .translation-helper__files-resize:focus-visible {
   color: var(--color-white-t80);
-  font-size: 0.9rem;
-  font-weight: 600;
+  outline: none;
+}
+
+.translation-helper .translation-helper__browse {
+  display: flex;
+  flex-direction: column;
 }
 
 .translation-helper .translation-helper__file {
@@ -249,6 +224,14 @@
   text-align: right;
 }
 
+.translation-helper .translation-helper__size {
+  flex-shrink: 0;
+  color: var(--color-white-t80);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
 .translation-helper .translation-helper__missing {
   display: flex;
   flex-direction: column;
@@ -297,9 +280,3 @@
   gap: 0.75rem;
 }
 
-@media (max-width: 640px) {
-  .translation-helper .search-section {
-    flex-direction: column;
-    align-items: stretch;
-  }
-}

@@ -1,5 +1,6 @@
 // tuf-search: #RatingFilterContext #ratingFilterContext
 import { createContext, useContext, useState, useEffect } from 'react';
+import { writePreference } from '@/utils/storage/collapsedStorage';
 
 const RatingFilterContext = createContext();
 
@@ -84,47 +85,47 @@ export const RatingFilterProvider = ({ children }) => {
   const [showHelpPopup, setShowHelpPopup] = useState(() => localStorage.getItem(STORAGE_KEYS.SHOW_HELP) === 'true');
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.SORT_ORDER, sortOrder);
+    writePreference(STORAGE_KEYS.SORT_ORDER, sortOrder);
   }, [sortOrder]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.MY_RATED, myRatedFilter);
+    writePreference(STORAGE_KEYS.MY_RATED, myRatedFilter);
   }, [myRatedFilter]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.INCLUDE_BANDS, JSON.stringify(includeBands));
+    writePreference(STORAGE_KEYS.INCLUDE_BANDS, JSON.stringify(includeBands));
   }, [includeBands]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.RANK_STATE, rankStateFilter);
+    writePreference(STORAGE_KEYS.RANK_STATE, rankStateFilter);
   }, [rankStateFilter]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.SORT_TYPE, sortType);
+    writePreference(STORAGE_KEYS.SORT_TYPE, sortType);
   }, [sortType]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.SEARCH_QUERY, searchQuery);
+    writePreference(STORAGE_KEYS.SEARCH_QUERY, searchQuery);
   }, [searchQuery]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.DETAILED_VIEW, showDetailedView);
+    writePreference(STORAGE_KEYS.DETAILED_VIEW, showDetailedView);
   }, [showDetailedView]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.RATING_FLOW, String(ratingFlow));
+    writePreference(STORAGE_KEYS.RATING_FLOW, String(ratingFlow));
   }, [ratingFlow]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.SHOW_REFERENCES, showReferences);
+    writePreference(STORAGE_KEYS.SHOW_REFERENCES, showReferences);
   }, [showReferences]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.SHOW_RATER_MANAGEMENT, showRaterManagement);
+    writePreference(STORAGE_KEYS.SHOW_RATER_MANAGEMENT, showRaterManagement);
   }, [showRaterManagement]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.SHOW_HELP, showHelpPopup);
+    writePreference(STORAGE_KEYS.SHOW_HELP, showHelpPopup);
   }, [showHelpPopup]);
 
   const value = {

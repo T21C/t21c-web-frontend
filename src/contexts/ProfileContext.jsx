@@ -1,15 +1,18 @@
 // tuf-search: #ProfileContext #profileContext
 import React, { createContext, useState, useEffect, useContext } from 'react';
-
-const PROFILE_SETTINGS_KEY = 'profile_settings';
+import {
+  PROFILE_FIELDS,
+  PROFILE_SETTINGS_KEY,
+  readEntitySettings,
+  writeEntitySettings,
+} from '@/utils/storage/entitySettings';
 
 export const ProfileContext = createContext();
 
 export const ProfileContextProvider = ({ children }) => {
   const [profileSettings, setProfileSettings] = useState(() => {
     try {
-      const saved = localStorage.getItem(PROFILE_SETTINGS_KEY);
-      return saved ? JSON.parse(saved) : {};
+      return readEntitySettings(localStorage.getItem(PROFILE_SETTINGS_KEY), PROFILE_FIELDS);
     } catch (e) {
       console.error('Error parsing profile settings:', e);
       return {};
@@ -17,11 +20,7 @@ export const ProfileContextProvider = ({ children }) => {
   });
 
   useEffect(() => {
-    try {
-      localStorage.setItem(PROFILE_SETTINGS_KEY, JSON.stringify(profileSettings));
-    } catch (e) {
-      console.error('Error saving profile settings:', e);
-    }
+    writeEntitySettings(localStorage, PROFILE_SETTINGS_KEY, profileSettings, PROFILE_FIELDS);
   }, [profileSettings]);
 
   // Get settings for a specific player
@@ -38,8 +37,12 @@ export const ProfileContextProvider = ({ children }) => {
     setProfileSettings(prev => ({
       ...prev,
       [playerId]: {
+        searchQuery: '',
+        sortType: 'score',
+        sortOrder: 'DESC',
         ...prev[playerId],
-        ...settings
+        ...settings,
+        touchedAt: Date.now(),
       }
     }));
   };

@@ -1,5 +1,6 @@
 // tuf-search: #CreatorListContext #creatorListContext
 import React, { createContext, useState, useEffect } from 'react';
+import { writePreference } from '@/utils/storage/collapsedStorage';
 import {
   normalizeCreatorLeaderboardSortBy,
 } from '@/utils/creatorLeaderboardSort';
@@ -73,23 +74,23 @@ export const CreatorListContextProvider = ({ children }) => {
   const [forceUpdate, setForceUpdate] = useState(false);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.SORT_OPEN, sortOpen);
+    writePreference(STORAGE_KEYS.SORT_OPEN, sortOpen);
   }, [sortOpen]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.FILTER_OPEN, filterOpen);
+    writePreference(STORAGE_KEYS.FILTER_OPEN, filterOpen);
   }, [filterOpen]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.QUERY, query);
+    writePreference(STORAGE_KEYS.QUERY, query);
   }, [query]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.SORT, sort);
+    writePreference(STORAGE_KEYS.SORT, sort);
   }, [sort]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.SORT_BY, sortBy);
+    writePreference(STORAGE_KEYS.SORT_BY, sortBy);
   }, [sortBy]);
 
   useEffect(() => {
@@ -100,15 +101,15 @@ export const CreatorListContextProvider = ({ children }) => {
   }, [sortBy]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.VERIFICATION_FILTER, verificationFilter);
+    writePreference(STORAGE_KEYS.VERIFICATION_FILTER, verificationFilter);
   }, [verificationFilter]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.CREATOR_FACET_V1, JSON.stringify(creatorFacetFilters));
+    writePreference(STORAGE_KEYS.CREATOR_FACET_V1, JSON.stringify(creatorFacetFilters));
   }, [creatorFacetFilters]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.FOLLOWING_FILTER, followingFilter);
+    writePreference(STORAGE_KEYS.FOLLOWING_FILTER, followingFilter);
     localStorage.removeItem(STORAGE_KEYS.ONLY_FOLLOWING);
   }, [followingFilter]);
 

@@ -8,6 +8,7 @@ import { useDebouncedRequest } from '@/hooks/useDebouncedRequest';
 import { useAuth } from './AuthContext';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { LevelPackViewModes } from "@/utils/constants";
+import { writePreference } from '@/utils/storage/collapsedStorage';
 import { parseHashtagPackQuery } from '@/utils/normalizeEntitySearchQuery';
 
 const PackContext = createContext()
@@ -49,7 +50,7 @@ const PackContextProvider = (props) => {
     
     const [filters, setFilters] = useState(() => ({
         query: localStorage.getItem('pack_query') || "",
-        viewMode: localStorage.getItem('pack_viewMode') || LevelPackViewModes.PUBLIC,
+        viewMode: localStorage.getItem('pack_viewMode') || String(LevelPackViewModes.PUBLIC),
         sort: readInitialPackSort(),
         order: localStorage.getItem('pack_order') || "DESC",
         myLikesOnly: localStorage.getItem('pack_myLikesOnly') === 'true' || false
@@ -61,7 +62,7 @@ const PackContextProvider = (props) => {
     useEffect(() => {
         Object.entries(filters).forEach(([key, value]) => {
             const str = value === null || value === undefined ? '' : String(value);
-            localStorage.setItem(`pack_${key}`, str);
+            writePreference(`pack_${key}`, str);
         });
     }, [filters]);
 

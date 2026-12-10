@@ -1,0 +1,13 @@
+{
+  "eyebrow": "Something went wrong",
+  "title": "Unexpected error",
+  "notice": "The developer has been notified. You can try again or navigate to home.",
+  "summaryLabel": "What went wrong",
+  "fallbackMessage": "An unexpected error occurred.",
+  "reportId": "Report ID:",
+  "details": "Technical details",
+  "componentStack": "Component stack:",
+  "noStack": "No stack trace available.",
+  "tryAgain": "Try again",
+  "home": "Back to home"
+}

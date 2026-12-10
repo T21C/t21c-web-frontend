@@ -1,5 +1,6 @@
 // tuf-search: #SongContext #songContext
 import { createContext, useContext, useState, useEffect } from 'react';
+import { writePreference } from '@/utils/storage/collapsedStorage';
 
 const SongContext = createContext();
 
@@ -38,11 +39,11 @@ export const SongContextProvider = ({ children }) => {
   ));
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.SEARCH_QUERY, searchQuery);
+    writePreference(STORAGE_KEYS.SEARCH_QUERY, searchQuery);
   }, [searchQuery]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.SORT_BY, sortBy);
+    writePreference(STORAGE_KEYS.SORT_BY, sortBy);
   }, [sortBy]);
 
   useEffect(() => {

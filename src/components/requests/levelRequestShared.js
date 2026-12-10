@@ -445,10 +445,15 @@ export function readRequestListPanels() {
 
 export function writeRequestListPanels(panels) {
   try {
-    window.localStorage.setItem(REQUEST_PANEL_STORAGE_KEY, JSON.stringify({
+    const next = {
       filterOpen: panels?.filterOpen !== false,
       sortOpen: panels?.sortOpen !== false,
-    }));
+    };
+    if (next.filterOpen && next.sortOpen) {
+      window.localStorage.removeItem(REQUEST_PANEL_STORAGE_KEY);
+      return;
+    }
+    window.localStorage.setItem(REQUEST_PANEL_STORAGE_KEY, JSON.stringify(next));
   } catch {
     /* quota / private mode */
   }
