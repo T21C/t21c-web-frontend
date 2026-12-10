@@ -63,7 +63,6 @@
     "missingMore": "…ほか{{count}}件のキー",
     "openNotepad": "メモ帳で開く",
     "notepadTitle": "メモ帳 · {{file}}",
-    "notepadHint": "これはキーの有無を比較するもので、文言は比較しません。値が空の場合も不足として扱われます。「事前入力」では英語のオブジェクトがコピーされるため、翻訳だけを入力できます。",
     "notepadSource": "英語",
     "notepadTarget": "翻訳",
     "notepadPrefill": "事前入力して並べ替え",

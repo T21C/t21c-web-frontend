@@ -1,10 +1,12 @@
 // tuf-search: #TranslationNotepad #translationHelper
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { CloseButton } from '@/components/common/buttons';
+import { ChevronIcon, EyeIcon } from '@/components/common/icons';
 import { PopupShell } from '@/components/common/PopupShell';
 import { useUnsavedClose } from '@/hooks/useUnsavedClose';
+import { useDismissOnOutsidePointer } from '@/components/common/selectors/useDismissOnOutsidePointer';
 import {
   buildTranslationDiffRows,
   cloneTranslationJson,
@@ -13,6 +15,7 @@ import {
   reorganizeToSource,
   tokenizeJsonLine,
 } from '@/utils/translationHelper/notepadDiff';
+import { placeholderGap } from '@/utils/translationHelper/placeholders';
 import { diffTranslationFile, isTranslationBranch, setNestedValue } from '@/utils/translationHelper/translationFiles';
 import './translationNotepad.css';
 
@@ -41,6 +44,96 @@ const JsonHighlight = ({ text }) => {
   ));
 };
 
+const PlaceholderField = ({
+  row,
+  valueRef,
+  onChange,
+  onInsert,
+  insertLabel,
+  extraLabel,
+  markMissing = false,
+}) => {
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef(null);
+  const gap = row.status === 'extra'
+    ? { source: [], missing: [], extra: [] }
+    : placeholderGap(row.sourceValue, row.targetValue);
+  const included = new Set(
+    gap.source.filter((item) => !gap.missing.some((missing) => missing.name === item.name)).map((item) => item.name),
+  );
+  useDismissOnOutsidePointer(open, () => setOpen(false), { rootRef: menuRef });
+
+  return (
+    <div className="translation-notepad__target-field">
+      <label className="translation-notepad__target">
+        <span className="translation-notepad__lead"><JsonHighlight text={row.targetLead} /></span>
+        <span className="translation-notepad__tok translation-notepad__tok--string">{'"'}</span>
+        <textarea
+          ref={valueRef}
+          className={`translation-notepad__value${row.status === 'missing' || row.status === 'empty' || (markMissing && gap.missing.length) ? ' translation-notepad__value--gap' : ''}`}
+          value={row.targetValue}
+          spellCheck={false}
+          rows={1}
+          onChange={(event) => onChange(event.target.value)}
+        />
+        <span className="translation-notepad__tok translation-notepad__tok--string">{'"'}</span>
+        {row.targetTrail && (
+          <span className="translation-notepad__tok translation-notepad__tok--punct">{row.targetTrail}</span>
+        )}
+      </label>
+      {(gap.source.length > 0 || gap.extra.length > 0) && (
+        <div className="translation-notepad__placeholder-tools">
+          {gap.source.length > 0 && (
+            <div
+              className={`translation-notepad__insert${gap.missing.length ? ' is-missing' : ''}`}
+              ref={menuRef}
+            >
+              <button
+                type="button"
+                className="translation-notepad__insert-button"
+                aria-expanded={open}
+                aria-haspopup="listbox"
+                onClick={() => setOpen((current) => !current)}
+              >
+                <span>{insertLabel}</span>
+                <ChevronIcon size={12} direction={open ? 'up' : 'down'} />
+              </button>
+              {open && (
+                <ul className="translation-notepad__insert-menu" role="listbox">
+                  {gap.source.map((item) => {
+                    const present = included.has(item.name);
+                    return (
+                      <li key={item.name}>
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected={present}
+                          className={present ? 'is-included' : 'is-missing'}
+                          onClick={() => {
+                            onInsert(item.token);
+                            setOpen(false);
+                          }}
+                        >
+                          {item.token}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          )}
+          {gap.extra.length > 0 && (
+            <span className="translation-notepad__placeholder-note">
+              {`${extraLabel} ${gap.extra.map((item) => item.token).join(', ')}`}
+            </span>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
 const TranslationNotepad = ({
   relativePath,
   sourceJson,
@@ -56,14 +149,37 @@ const TranslationNotepad = ({
   const [mode, setMode] = useState('fill');
   const [rawText, setRawText] = useState('');
   const [rawParse, setRawParse] = useState({ ok: true, error: null });
+  const [markPlaceholderGaps, setMarkPlaceholderGaps] = useState(false);
 
+  const valueRefs = useRef(new Map());
   const rows = useMemo(() => buildTranslationDiffRows(source, json), [source, json]);
   const stats = useMemo(() => diffTranslationFile(source, json), [source, json]);
+  const placeholderStats = useMemo(() => {
+    let withPlaceholders = 0;
+    let missingStrings = 0;
+    let extraStrings = 0;
+    rows.forEach((row) => {
+      if (row.kind !== 'leaf' || row.status === 'extra') return;
+      const gap = placeholderGap(row.sourceValue, row.targetValue);
+      if (!gap.source.length && !gap.extra.length) return;
+      if (gap.source.length) withPlaceholders += 1;
+      if (gap.missing.length) missingStrings += 1;
+      if (gap.extra.length) extraStrings += 1;
+    });
+    return { withPlaceholders, missingStrings, extraStrings };
+  }, [rows]);
   const jsonValid = mode === 'fill' || rawParse.ok;
   const isDirty = useMemo(() => {
     if (mode === 'raw' && !rawParse.ok) return true;
     return translationSnapshot(json) !== savedKey;
   }, [json, mode, rawParse.ok, savedKey]);
+  const shownStatus = (row) => {
+    if (!markPlaceholderGaps || row.kind !== 'leaf' || row.status === 'extra' || row.status !== 'ok') {
+      return row.status;
+    }
+    return placeholderGap(row.sourceValue, row.targetValue).missing.length ? 'missing' : row.status;
+  };
+
   const { requestClose } = useUnsavedClose({
     isDirty: isDirty && !saving,
     onClose,
@@ -74,6 +190,20 @@ const TranslationNotepad = ({
       const next = cloneTranslationJson(current);
       setNestedValue(next, path, value);
       return next;
+    });
+  };
+
+  const insertPlaceholder = (path, currentValue, token) => {
+    const field = valueRefs.current.get(path);
+    const start = field?.selectionStart ?? currentValue.length;
+    const end = field?.selectionEnd ?? currentValue.length;
+    const next = `${currentValue.slice(0, start)}${token}${currentValue.slice(end)}`;
+    updateLeaf(path, next);
+    const caret = start + token.length;
+    requestAnimationFrame(() => {
+      const node = valueRefs.current.get(path);
+      node?.focus();
+      node?.setSelectionRange(caret, caret);
     });
   };
 
@@ -127,7 +257,6 @@ const TranslationNotepad = ({
       <div className="translation-notepad__head">
         <div className="translation-notepad__head-text">
           <h2>{t('translations.helper.notepadTitle', { file: relativePath })}</h2>
-          <p>{t('translations.helper.notepadHint')}</p>
         </div>
         <CloseButton
           variant="inline"
@@ -147,6 +276,32 @@ const TranslationNotepad = ({
           {jsonValid && (
             <span className="translation-notepad__stat--ok">
               {t('translations.helper.notepadJsonValid')}
+            </span>
+          )}
+          {placeholderStats.missingStrings > 0 && (
+            <span className="translation-notepad__stat--warn translation-notepad__placeholder-warn">
+              {t('translations.helper.placeholdersMissing', { count: placeholderStats.missingStrings })}
+              <button
+                type="button"
+                className={`translation-notepad__placeholder-eye${markPlaceholderGaps ? ' is-on' : ''}`}
+                aria-pressed={markPlaceholderGaps}
+                aria-label={t('translations.helper.highlightMissingPlaceholders')}
+                onClick={() => setMarkPlaceholderGaps((current) => !current)}
+              >
+                <EyeIcon size="14px" />
+              </button>
+            </span>
+          )}
+          {placeholderStats.extraStrings > 0 && (
+            <span className="translation-notepad__stat--warn">
+              {t('translations.helper.placeholdersExtra', { count: placeholderStats.extraStrings })}
+            </span>
+          )}
+          {placeholderStats.withPlaceholders > 0
+            && placeholderStats.missingStrings === 0
+            && placeholderStats.extraStrings === 0 && (
+            <span className="translation-notepad__stat--ok">
+              {t('translations.helper.placeholdersMatch')}
             </span>
           )}
           {!jsonValid && (
@@ -195,7 +350,7 @@ const TranslationNotepad = ({
             {rows.map((row) => (
               <div
                 key={row.id}
-                className={`translation-notepad__row translation-notepad__row--${row.status}`}
+                className={`translation-notepad__row translation-notepad__row--${shownStatus(row)}`}
               >
                 <span className="translation-notepad__gutter translation-notepad__gutter--source" aria-hidden>
                   {row.sourceGutter === ' ' ? '\u00a0' : row.sourceGutter}
@@ -205,21 +360,18 @@ const TranslationNotepad = ({
                   {row.targetGutter === ' ' ? '\u00a0' : row.targetGutter}
                 </span>
                 {row.kind === 'leaf' && (
-                  <label className="translation-notepad__target">
-                    <span className="translation-notepad__lead"><JsonHighlight text={row.targetLead} /></span>
-                    <span className="translation-notepad__tok translation-notepad__tok--string">{'"'}</span>
-                    <textarea
-                      className={`translation-notepad__value${row.status === 'missing' || row.status === 'empty' ? ' translation-notepad__value--gap' : ''}`}
-                      value={row.targetValue}
-                      spellCheck={false}
-                      rows={1}
-                      onChange={(event) => updateLeaf(row.path, event.target.value)}
-                    />
-                    <span className="translation-notepad__tok translation-notepad__tok--string">{'"'}</span>
-                    {row.targetTrail && (
-                      <span className="translation-notepad__tok translation-notepad__tok--punct">{row.targetTrail}</span>
-                    )}
-                  </label>
+                  <PlaceholderField
+                    row={row}
+                    markMissing={markPlaceholderGaps}
+                    valueRef={(node) => {
+                      if (node) valueRefs.current.set(row.path, node);
+                      else valueRefs.current.delete(row.path);
+                    }}
+                    onChange={(value) => updateLeaf(row.path, value)}
+                    onInsert={(token) => insertPlaceholder(row.path, row.targetValue, token)}
+                    insertLabel={t('translations.helper.insertPlaceholder')}
+                    extraLabel={t('translations.helper.placeholderExtraNote')}
+                  />
                 )}
                 {row.kind !== 'leaf' && (
                   <pre className="translation-notepad__target"><JsonHighlight text={row.targetLead} /></pre>
@@ -235,7 +387,7 @@ const TranslationNotepad = ({
               {rows.map((row) => (
                 <div
                   key={row.id}
-                  className={`translation-notepad__row translation-notepad__row--${row.status}`}
+                  className={`translation-notepad__row translation-notepad__row--${shownStatus(row)}`}
                 >
                   <span className="translation-notepad__gutter translation-notepad__gutter--source" aria-hidden>
                     {row.sourceGutter === ' ' ? '\u00a0' : row.sourceGutter}

@@ -1,5 +1,6 @@
 // tuf-search: #useDifficultyGraphDisplay #difficultyGraph #profile
 import { useCallback, useState } from 'react';
+import { writePreference } from '@/utils/storage/collapsedStorage';
 
 const STORAGE_KEY = 'tuf.profileDifficultyGraph.display';
 
@@ -19,11 +20,7 @@ export function useDifficultyGraphDisplay() {
   const update = useCallback((next) => {
     const value = next === 'pie' ? 'pie' : 'bars';
     setMode(value);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, value);
-    } catch {
-      /* quota / private mode */
-    }
+    writePreference(STORAGE_KEY, value);
   }, []);
 
   return [mode, update];

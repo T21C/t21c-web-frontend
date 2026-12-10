@@ -1,7 +1,11 @@
 // tuf-search: #CreatorProfileContext #creatorProfileContext
 import React, { createContext, useState, useEffect, useContext } from 'react';
-
-const CREATOR_PROFILE_SETTINGS_KEY = 'creator_profile_settings';
+import {
+  CREATOR_PROFILE_FIELDS,
+  CREATOR_PROFILE_SETTINGS_KEY,
+  readEntitySettings,
+  writeEntitySettings,
+} from '@/utils/storage/entitySettings';
 
 const DEFAULT_SETTINGS = {
   searchQuery: '',
@@ -14,8 +18,7 @@ export const CreatorProfileContext = createContext();
 export const CreatorProfileContextProvider = ({ children }) => {
   const [creatorProfileSettings, setCreatorProfileSettings] = useState(() => {
     try {
-      const saved = localStorage.getItem(CREATOR_PROFILE_SETTINGS_KEY);
-      return saved ? JSON.parse(saved) : {};
+      return readEntitySettings(localStorage.getItem(CREATOR_PROFILE_SETTINGS_KEY), CREATOR_PROFILE_FIELDS);
     } catch (e) {
       console.error('Error parsing creator profile settings:', e);
       return {};
@@ -23,11 +26,12 @@ export const CreatorProfileContextProvider = ({ children }) => {
   });
 
   useEffect(() => {
-    try {
-      localStorage.setItem(CREATOR_PROFILE_SETTINGS_KEY, JSON.stringify(creatorProfileSettings));
-    } catch (e) {
-      console.error('Error saving creator profile settings:', e);
-    }
+    writeEntitySettings(
+      localStorage,
+      CREATOR_PROFILE_SETTINGS_KEY,
+      creatorProfileSettings,
+      CREATOR_PROFILE_FIELDS,
+    );
   }, [creatorProfileSettings]);
 
   const getCreatorSettings = (creatorId) => {
@@ -41,6 +45,7 @@ export const CreatorProfileContextProvider = ({ children }) => {
         ...DEFAULT_SETTINGS,
         ...prev[creatorId],
         ...settings,
+        touchedAt: Date.now(),
       },
     }));
   };

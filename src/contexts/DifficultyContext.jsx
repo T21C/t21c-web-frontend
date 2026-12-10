@@ -3,6 +3,7 @@ import { routes } from '@/api/routes';
 /* eslint-disable react/prop-types */
 import { createContext, useState, useEffect, useContext, useRef } from "react";
 import api from "@/utils/api";
+import { readCatalog, writeCatalog } from "@/utils/storage/catalogCache";
 import { ICON_SIZE, selectIconSize } from "@/utils/Utility";
 
 const DifficultyContext = createContext();
@@ -36,8 +37,13 @@ const DifficultyContextProvider = (props) => {
             setError(null);
 
             let diffsArray = [];
-            if (update) {
-                // Fetch fresh data from server
+            let refresh = update;
+            if (!refresh) {
+                const cached = await readCatalog('difficulties');
+                if (Array.isArray(cached) && cached.length) diffsArray = cached;
+                else refresh = true;
+            }
+            if (refresh) {
                 const response = await api.get(routes.database.difficulties.root(), {
                     headers: {
                         'Cache-Control': 'no-cache',
@@ -49,19 +55,15 @@ const DifficultyContextProvider = (props) => {
                     throw new Error('Invalid server response format');
                 }
             }
-            else {
-                const cached = localStorage.getItem('difficultyCache');
-                diffsArray = cached ? JSON.parse(cached) : [];
-            }
             const normalizedDiffs = diffsArray.map((diff) => ({
                 ...diff,
                 icon: selectIconSize(diff.icon, ICON_SIZE.MEDIUM),
             }));
-            if (update && normalizedDiffs.length) {
+            if (refresh && normalizedDiffs.length) {
                 try {
-                    localStorage.setItem('difficultyCache', JSON.stringify(normalizedDiffs));
+                    await writeCatalog('difficulties', normalizedDiffs);
                 } catch (storageError) {
-                    console.error('Error setting difficulty cache in localStorage:', storageError);
+                    console.error('Error setting difficulty cache:', storageError);
                 }
             }
             const diffsDict = {};
@@ -84,8 +86,13 @@ const DifficultyContextProvider = (props) => {
             setCurationTypesError(null);
 
             let typesArray = [];
-            if (update) {
-                // Fetch fresh data from server with no-cache to ensure latest data
+            let refresh = update;
+            if (!refresh) {
+                const cached = await readCatalog('curationTypes');
+                if (Array.isArray(cached) && cached.length) typesArray = cached;
+                else refresh = true;
+            }
+            if (refresh) {
                 const response = await api.get(`${routes.admin.curations.root()}/types`, {
                     headers: {
                         'Cache-Control': 'no-cache',
@@ -97,19 +104,15 @@ const DifficultyContextProvider = (props) => {
                     throw new Error('Invalid server response format for curation types');
                 }
             }
-            else {
-                const cached = localStorage.getItem('curationTypeCache');
-                typesArray = cached ? JSON.parse(cached) : [];
-            }
             const normalizedTypes = typesArray.map((type) => ({
                 ...type,
                 icon: selectIconSize(type.icon, ICON_SIZE.SMALL),
             }));
-            if (update && normalizedTypes.length) {
+            if (refresh && normalizedTypes.length) {
                 try {
-                    localStorage.setItem('curationTypeCache', JSON.stringify(normalizedTypes));
+                    await writeCatalog('curationTypes', normalizedTypes);
                 } catch (storageError) {
-                    console.error('Error setting curation type cache in localStorage:', storageError);
+                    console.error('Error setting curation type cache:', storageError);
                 }
             }
             const typesDict = {};
@@ -134,8 +137,7 @@ const DifficultyContextProvider = (props) => {
             let tagsArray = [];
             let refresh = update;
             if (!refresh) {
-                const cached = localStorage.getItem('tagsCache');
-                const parsed = cached ? JSON.parse(cached) : [];
+                const parsed = await readCatalog('tags');
                 const knowsAutomatic = Array.isArray(parsed)
                     && parsed.length > 0
                     && Object.prototype.hasOwnProperty.call(parsed[0], 'isAutomatic');
@@ -161,9 +163,9 @@ const DifficultyContextProvider = (props) => {
             }));
             if (refresh && normalizedTags.length) {
                 try {
-                    localStorage.setItem('tagsCache', JSON.stringify(normalizedTags));
+                    await writeCatalog('tags', normalizedTags);
                 } catch (storageError) {
-                    console.error('Error setting tags cache in localStorage:', storageError);
+                    console.error('Error setting tags cache:', storageError);
                 }
             }
             const tagsDict = {};
@@ -186,7 +188,11 @@ const DifficultyContextProvider = (props) => {
             const storedHash = localStorage.getItem('difficultiesHash');
             const doUpdate = hash !== storedHash;
             await Promise.all([fetchDifficulties(doUpdate), fetchCurationTypes(doUpdate), fetchTags(doUpdate)]);
-            localStorage.setItem('difficultiesHash', hash);
+            try {
+                localStorage.setItem('difficultiesHash', hash);
+            } catch {
+                /* quota / private mode */
+            }
         }
         runFetch().catch(err => console.error('Error fetching difficulties, curation types, and tags:', err));
     }, []);
@@ -201,7 +207,11 @@ const DifficultyContextProvider = (props) => {
         const storedHash = localStorage.getItem('difficultiesHash');
         if(hash !== storedHash) {
             await Promise.all([fetchDifficulties(true), fetchCurationTypes(true), fetchTags(true)]);
-            localStorage.setItem('difficultiesHash', hash);
+            try {
+                localStorage.setItem('difficultiesHash', hash);
+            } catch {
+                /* quota / private mode */
+            }
         }
     };
 

@@ -1,5 +1,6 @@
 // tuf-search: #PassContext #passContext
 import React, { createContext, useState, useEffect } from 'react';
+import { writeCollapsed, writePreference } from '@/utils/storage/collapsedStorage';
 import { useDifficultyContext } from './DifficultyContext';
 
 const STORAGE_KEYS = {
@@ -72,63 +73,63 @@ export const PassContextProvider = ({ children }) => {
       const maxDifficulty = difficulties.find(d => d.name === "U20")?.sortOrder || 60;
       const currentRange = [...sliderRange];
       if (currentRange[0] < 1 || currentRange[1] > maxDifficulty) {
-        const newRange = [1, maxDifficulty];
-        setSliderRange(newRange);
-        localStorage.setItem(STORAGE_KEYS.SLIDER_RANGE, JSON.stringify(newRange));
+        setSliderRange([1, maxDifficulty]);
       }
     }
   }, [difficulties]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.FILTER_OPEN, filterOpen);
+    writePreference(STORAGE_KEYS.FILTER_OPEN, filterOpen);
   }, [filterOpen]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.SORT_OPEN, sortOpen);
+    writePreference(STORAGE_KEYS.SORT_OPEN, sortOpen);
   }, [sortOpen]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.QUERY, query);
+    writePreference(STORAGE_KEYS.QUERY, query);
   }, [query]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.SORT, sort);
+    writePreference(STORAGE_KEYS.SORT, sort);
   }, [sort]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.DELETED_FILTER, deletedFilter);
+    writePreference(STORAGE_KEYS.DELETED_FILTER, deletedFilter);
   }, [deletedFilter]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.LOW_FILTER_DIFF, selectedLowFilterDiff);
+    writePreference(STORAGE_KEYS.LOW_FILTER_DIFF, selectedLowFilterDiff);
   }, [selectedLowFilterDiff]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.HIGH_FILTER_DIFF, selectedHighFilterDiff);
+    writePreference(STORAGE_KEYS.HIGH_FILTER_DIFF, selectedHighFilterDiff);
   }, [selectedHighFilterDiff]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.SLIDER_RANGE, JSON.stringify(sliderRange));
-  }, [sliderRange]);
+    const maxDifficulty = difficulties.find((d) => d.name === 'U20')?.sortOrder || 60;
+    const fallback = JSON.stringify(difficulties.length > 0 ? [1, maxDifficulty] : [1, 9999]);
+    writeCollapsed(STORAGE_KEYS.SLIDER_RANGE, JSON.stringify(sliderRange), fallback);
+  }, [sliderRange, difficulties]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.KEY_FLAG, keyFlag);
+    writePreference(STORAGE_KEYS.KEY_FLAG, keyFlag);
   }, [keyFlag]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.WF_FILTER, wfFilter);
+    writePreference(STORAGE_KEYS.WF_FILTER, wfFilter);
   }, [wfFilter]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.ADOFAI_VERSION_FILTER, adofaiVersionFilter);
+    writePreference(STORAGE_KEYS.ADOFAI_VERSION_FILTER, adofaiVersionFilter);
   }, [adofaiVersionFilter]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.WRONG_JUDGEMENT_FILTER, wrongJudgementFilter);
+    writePreference(STORAGE_KEYS.WRONG_JUDGEMENT_FILTER, wrongJudgementFilter);
   }, [wrongJudgementFilter]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.FACET_V1, JSON.stringify(passFacetFilters));
+    writePreference(STORAGE_KEYS.FACET_V1, JSON.stringify(passFacetFilters));
   }, [passFacetFilters]);
 
   return (

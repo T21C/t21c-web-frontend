@@ -119,7 +119,7 @@ export const parseTranslationFileQuery = (query) => {
     .filter((group) => group.terms.length > 0);
 };
 
-export const buildTranslationFileSearchDoc = (row, englishJson, targetJson) => {
+export const buildTranslationFileSearchDoc = (row, englishJson, targetJson, size = 0) => {
   const parsed = parseTranslationRelativePath(row?.relativePath);
   const fileName = parsed?.fileName || '';
   return {
@@ -130,8 +130,10 @@ export const buildTranslationFileSearchDoc = (row, englishJson, targetJson) => {
     pathLower: String(row?.relativePath || '').toLowerCase(),
     percent: row?.percent || 0,
     present: row?.present || 0,
+    total: row?.total || 0,
     missingCount: row?.missing?.length || 0,
     extraCount: row?.extra?.length || 0,
+    size: Number.isFinite(size) && size > 0 ? size : 0,
     english: indexLeaves(englishJson),
     target: indexLeaves(targetJson),
   };
@@ -292,12 +294,36 @@ export const filterTranslationFiles = (docs, {
     if (!passMode(missing, doc.missingCount > 0)) return;
     if (!passMode(extra, doc.extraCount > 0)) return;
     if (!groups.length) {
-      shown.push({ row: doc.row, match: null });
+      shown.push({ row: doc.row, match: null, size: doc.size });
       return;
     }
     const group = groups.find((candidate) => candidate.terms.every((term) => termMatches(doc, term)));
     if (!group) return;
-    shown.push({ row: doc.row, match: hintForGroup(doc, group) });
+    shown.push({ row: doc.row, match: hintForGroup(doc, group), size: doc.size });
   });
   return shown;
+};
+
+const comparePaths = (left, right) => String(left?.row?.relativePath || '').localeCompare(
+  String(right?.row?.relativePath || ''),
+  undefined,
+  { numeric: true, sensitivity: 'base' },
+);
+
+const completeness = (entry) => {
+  const total = entry?.row?.total || 0;
+  if (total <= 0) return 1;
+  return (entry.row.present || 0) / total;
+};
+
+export const sortTranslationFiles = (entries, { field = 'name', direction = 'asc' } = {}) => {
+  const factor = direction === 'desc' ? -1 : 1;
+  return [...entries].sort((left, right) => {
+    let cmp = 0;
+    if (field === 'percent') cmp = completeness(left) - completeness(right);
+    else if (field === 'size') cmp = (left.size || 0) - (right.size || 0);
+    else cmp = comparePaths(left, right);
+    if (cmp === 0) return comparePaths(left, right);
+    return cmp * factor;
+  });
 };

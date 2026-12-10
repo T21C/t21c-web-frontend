@@ -1,5 +1,6 @@
 // tuf-search: #PlayerContext #playerContext
 import React, { createContext, useState, useEffect } from 'react';
+import { writePreference } from '@/utils/storage/collapsedStorage';
 
 const STORAGE_KEYS = {
   FILTER_OPEN: 'player_filter_open',
@@ -105,39 +106,39 @@ export const PlayerContextProvider = ({ children }) => {
   const [followingFilter, setFollowingFilter] = useState(loadFollowingFilter);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.FILTER_OPEN, filterOpen);
+    writePreference(STORAGE_KEYS.FILTER_OPEN, filterOpen);
   }, [filterOpen]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.SORT_OPEN, sortOpen);
+    writePreference(STORAGE_KEYS.SORT_OPEN, sortOpen);
   }, [sortOpen]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.QUERY, query);
+    writePreference(STORAGE_KEYS.QUERY, query);
   }, [query]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.SORT, sort);
+    writePreference(STORAGE_KEYS.SORT, sort);
   }, [sort]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.SORT_BY, sortBy);
+    writePreference(STORAGE_KEYS.SORT_BY, sortBy);
   }, [sortBy]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.FLAG_FILTER, JSON.stringify(playerFlagFilter));
+    writePreference(STORAGE_KEYS.FLAG_FILTER, JSON.stringify(playerFlagFilter));
   }, [playerFlagFilter]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.FILTERS, JSON.stringify(filters));
+    writePreference(STORAGE_KEYS.FILTERS, JSON.stringify(filters));
   }, [filters]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.COUNTRY, country);
+    writePreference(STORAGE_KEYS.COUNTRY, country);
   }, [country]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.FOLLOWING_FILTER, followingFilter);
+    writePreference(STORAGE_KEYS.FOLLOWING_FILTER, followingFilter);
     localStorage.removeItem(STORAGE_KEYS.ONLY_FOLLOWING);
   }, [followingFilter]);
 

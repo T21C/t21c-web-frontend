@@ -1,5 +1,6 @@
 // tuf-search: #ArtistContext #artistContext
 import { createContext, useContext, useState, useEffect } from 'react';
+import { writePreference } from '@/utils/storage/collapsedStorage';
 
 const STORAGE_KEYS = {
   SEARCH_QUERY: 'artist_search_query',
@@ -38,11 +39,11 @@ export const ArtistContextProvider = ({ children }) => {
   ));
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.SEARCH_QUERY, searchQuery);
+    writePreference(STORAGE_KEYS.SEARCH_QUERY, searchQuery);
   }, [searchQuery]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.SORT_BY, sortBy);
+    writePreference(STORAGE_KEYS.SORT_BY, sortBy);
   }, [sortBy]);
 
   useEffect(() => {

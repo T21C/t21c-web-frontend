@@ -218,6 +218,26 @@ const findLinkedTooltipMark = (from) => {
   return null;
 };
 
+const TEXT_INPUT_TYPES = new Set(['', 'text', 'search', 'email', 'password', 'tel', 'url', 'number']);
+
+const translationTextField = (target) => {
+  if (!(target instanceof Element)) return null;
+  const field = target.closest('input, textarea');
+  if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) return null;
+  if (field.closest('[data-tl-skip]')) return null;
+  if (field instanceof HTMLInputElement && !TEXT_INPUT_TYPES.has(field.type)) return null;
+  return field;
+};
+
+const fieldPlaceholderMark = (target) => {
+  const field = translationTextField(target);
+  if (!field) return null;
+  const mark = firstMarkFromText(field.getAttribute('placeholder'))
+    || firstMarkFromText(field.getAttribute('aria-placeholder'));
+  if (!mark) return null;
+  return { mark, field };
+};
+
 const clickRect = (target) => {
   const host = target instanceof Element
     ? (target.closest('a, button, [role="button"], [data-tooltip-id], [data-tooltip-content], [title]') || target)
@@ -266,21 +286,28 @@ export const TranslationKeyOverlay = () => {
         document.documentElement.classList.remove('translation-helper-mark-hover');
         return;
       }
-      const mark = hitTranslationMark(event.clientX, event.clientY);
-      const linked = findLinkedTooltipMark(target);
-      document.documentElement.classList.toggle('translation-helper-mark-hover', Boolean(mark));
-      if (!mark && !linked) {
+      const placeholder = getTranslationHighlight().interceptClicks
+        ? fieldPlaceholderMark(target)
+        : null;
+      const mark = placeholder ? null : hitTranslationMark(event.clientX, event.clientY);
+      const linked = placeholder ? null : findLinkedTooltipMark(target);
+      document.documentElement.classList.toggle(
+        'translation-helper-mark-hover',
+        Boolean(mark || placeholder),
+      );
+      if (!mark && !linked && !placeholder) {
         setTooltip(null);
         return;
       }
-      const rect = mark?.rect || clickRect(target);
-      const fullKey = mark?.fullKey || linked?.fullKey || '';
+      const rect = mark?.rect || clickRect(placeholder?.field || target);
+      const fullKey = mark?.fullKey || placeholder?.mark.fullKey || linked?.fullKey || '';
       const linkedKey = mark && linked && linked.fullKey !== fullKey ? linked.fullKey : '';
       setTooltip({
         fullKey,
-        missing: mark ? !!mark.missing : !!linked?.missing,
+        missing: mark ? !!mark.missing : !!(placeholder?.mark.missing || linked?.missing),
         linkedKey: mark ? linkedKey : '',
-        linkedOnly: !mark && !!linked,
+        linkedOnly: !mark && !placeholder && !!linked,
+        placeholder: !!placeholder,
         top: rect.top,
         left: rect.left,
       });
@@ -344,6 +371,14 @@ export const TranslationKeyOverlay = () => {
       }
 
       if (!getTranslationHighlight().interceptClicks) return;
+      const placeholder = fieldPlaceholderMark(target);
+      if (placeholder) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.type !== 'pointerdown' || event.button !== 0) return;
+        openEditor(placeholder.mark, clickRect(placeholder.field));
+        return;
+      }
       const mark = hitTranslationMark(event.clientX, event.clientY);
       if (!mark) return;
       event.preventDefault();
@@ -387,11 +422,12 @@ export const TranslationKeyOverlay = () => {
             >
               <code className="translation-key-tooltip__key">{tooltip.fullKey}</code>
               <span>
-                {tooltip.linkedOnly && t('translations.helper.tooltipEditLinked', { applyPostProcessor: false })}
-                {!tooltip.linkedOnly && tooltip.missing && highlight.interceptClicks && t('translations.helper.tooltipMissingClick', { applyPostProcessor: false })}
-                {!tooltip.linkedOnly && tooltip.missing && !highlight.interceptClicks && t('translations.helper.tooltipMissing', { applyPostProcessor: false })}
-                {!tooltip.linkedOnly && !tooltip.missing && highlight.interceptClicks && t('translations.helper.tooltipEditClick', { applyPostProcessor: false })}
-                {!tooltip.linkedOnly && !tooltip.missing && !highlight.interceptClicks && t('translations.helper.tooltipEdit', { applyPostProcessor: false })}
+                {tooltip.placeholder && t('translations.helper.tooltipPlaceholderClick', { applyPostProcessor: false })}
+                {!tooltip.placeholder && tooltip.linkedOnly && t('translations.helper.tooltipEditLinked', { applyPostProcessor: false })}
+                {!tooltip.placeholder && !tooltip.linkedOnly && tooltip.missing && highlight.interceptClicks && t('translations.helper.tooltipMissingClick', { applyPostProcessor: false })}
+                {!tooltip.placeholder && !tooltip.linkedOnly && tooltip.missing && !highlight.interceptClicks && t('translations.helper.tooltipMissing', { applyPostProcessor: false })}
+                {!tooltip.placeholder && !tooltip.linkedOnly && !tooltip.missing && highlight.interceptClicks && t('translations.helper.tooltipEditClick', { applyPostProcessor: false })}
+                {!tooltip.placeholder && !tooltip.linkedOnly && !tooltip.missing && !highlight.interceptClicks && t('translations.helper.tooltipEdit', { applyPostProcessor: false })}
               </span>
               {tooltip.linkedKey && (
                 <>

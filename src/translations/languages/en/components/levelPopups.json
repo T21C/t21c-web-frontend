@@ -41,7 +41,9 @@
       },
       "checkboxes": {
         "toRate": "To Rate",
-        "toCuration": "To Curation"
+        "toCuration": "To Curation",
+        "songPassDedupDisabled": "Disable song dedupe",
+        "songPassDedupDisabledHint": "Clears on this level will not be treated as reclears of other charts with the same song."
       },
       "buttons": {
         "save": {

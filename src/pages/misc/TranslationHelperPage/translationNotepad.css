@@ -44,13 +44,6 @@
   overflow-wrap: anywhere;
 }
 
-.translation-notepad .translation-notepad__head-text p {
-  margin: 0;
-  color: var(--color-white-t80);
-  font-size: 0.9rem;
-  line-height: 1.4;
-}
-
 .translation-notepad .translation-notepad__toolbar {
   justify-content: space-between;
 }
@@ -62,6 +55,32 @@
 
 .translation-notepad .translation-notepad__stat--warn {
   color: var(--danger-color);
+}
+
+.translation-notepad .translation-notepad__placeholder-warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.translation-notepad .translation-notepad__placeholder-eye {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-white-t40);
+  cursor: pointer;
+}
+
+.translation-notepad .translation-notepad__placeholder-eye.is-on {
+  color: var(--color-white-t70);
+}
+
+.translation-notepad .translation-notepad__placeholder-eye:focus-visible {
+  outline: 1px solid var(--color-white-t40);
+  outline-offset: 2px;
 }
 
 .translation-notepad .translation-notepad__stat--extra {
@@ -151,11 +170,133 @@
   font: inherit;
 }
 
+.translation-notepad .translation-notepad__target-field {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 0.05rem 0.4rem;
+}
+
+.translation-notepad .translation-notepad__row:focus-within {
+  position: relative;
+  z-index: 2;
+}
+
+.translation-notepad .translation-notepad__placeholder-tools {
+  position: absolute;
+  z-index: 3;
+  right: 0.75rem;
+  bottom: calc(100%);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  max-width: calc(100% - 0.7rem);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.translation-notepad .translation-notepad__target-field:focus-within .translation-notepad__placeholder-tools {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 .translation-notepad .translation-notepad__target {
   display: flex;
+  flex: 1 1 8rem;
   flex-wrap: nowrap;
   align-items: flex-start;
   gap: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.translation-notepad .translation-notepad__insert {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.translation-notepad .translation-notepad__insert-button {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.12rem 0.3rem 0.12rem 0.4rem;
+  border: 1px solid var(--color-white-t20);
+  background: var(--color-black);
+  color: var(--color-white-t70);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.translation-notepad .translation-notepad__insert-button:hover,
+.translation-notepad .translation-notepad__insert-button:focus {
+  border-color: var(--color-white-t40);
+  color: var(--color-white);
+  outline: none;
+}
+
+.translation-notepad .translation-notepad__insert.is-missing .translation-notepad__insert-button {
+  border-color: var(--success-color);
+  background: color-mix(in srgb, var(--success-color) 22%, #000);
+  color: var(--color-white);
+}
+
+.translation-notepad .translation-notepad__insert-menu {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  top: calc(100%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 8rem;
+  margin: 0;
+  list-style: none;
+  border: 1px solid var(--color-white-t20);
+  background: var(--bg-secondary, #1a1a1a);
+  box-shadow: 0 8px 20px var(--color-black-t60);
+}
+
+.translation-notepad .translation-notepad__insert-menu button {
+  display: block;
+  width: 100%;
+  padding: 0.15rem 0.55rem 0.15rem 0.35rem;
+  border: none;
+  background: transparent;
+  color: var(--color-white);
+  font-family: inherit;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.translation-notepad .translation-notepad__insert-menu button.is-missing {
+  background: color-mix(in srgb, var(--danger-color) 28%, #000);
+  color: var(--color-white);
+}
+
+.translation-notepad .translation-notepad__insert-menu button.is-included {
+  color: var(--color-white-t40);
+}
+
+.translation-notepad .translation-notepad__insert-menu button:hover,
+.translation-notepad .translation-notepad__insert-menu button:focus-visible {
+  outline: none;
+}
+
+.translation-notepad .translation-notepad__placeholder-note {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--danger-color);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .translation-notepad .translation-notepad__lead {
@@ -186,7 +327,6 @@
 
 .translation-notepad .translation-notepad__tok--string {
   color: var(--color-purple-1);
-  background: color-mix(in srgb, var(--color-purple-1) 16%, transparent);
   border-radius: 3px;
   overflow-wrap: anywhere;
   word-break: break-word;

@@ -41,7 +41,9 @@
       },
       "checkboxes": {
         "toRate": "レート対象",
-        "toCuration": "キュレーション対象"
+        "toCuration": "キュレーション対象",
+        "songPassDedupDisabled": "同曲の重複除外を無効化",
+        "songPassDedupDisabledHint": "このレベルのクリアは、同じ曲の他チャートの再クリアとしては扱われません。"
       },
       "buttons": {
         "save": {
