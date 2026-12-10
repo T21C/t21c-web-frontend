@@ -1,0 +1,12 @@
+{
+  "titleCreate": "创建 Discord 子区",
+  "titleClose": "关闭 Discord 子区",
+  "titleReopen": "重新打开 Discord 子区",
+  "pingLabel": "提醒评级团队",
+  "continue": "继续",
+  "willPing": "提醒",
+  "willNotPing": "不提醒",
+  "confirmCreate": "这将创建子区，并在消息中{{ping}}评级团队。",
+  "confirmReopen": "这将重新打开子区，并在消息中{{ping}}评级团队。",
+  "confirmClose": "这将关闭子区，将此谱面恢复为网站评级，并在消息中{{ping}}评级团队。"
+}

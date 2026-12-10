@@ -1,0 +1,62 @@
+{
+  "metaTitle": "规则 — 管理",
+  "metaDescription": "编辑通关规则、Censored 判定条件和警告与封禁机制",
+  "title": "规则",
+  "back": "返回管理后台",
+  "scope": "目录",
+  "language": "语言",
+  "enabled": "显示",
+  "edit": "编辑",
+  "editRule": "规则设置",
+  "editGroup": "分组设置",
+  "editPolicy": "警告策略",
+  "tabs": {
+    "rules": "规则",
+    "groups": "分组"
+  },
+  "ruleCount_one": "{{count}} 条规则",
+  "ruleCount_other": "{{count}} 条规则",
+  "noRules": "此目录中还没有规则。",
+  "noGroups": "此目录中还没有分组。",
+  "save": "保存规则",
+  "savePolicy": "保存策略",
+  "saved": "已保存",
+  "saveError": "保存失败",
+  "loadError": "无法加载目录",
+  "close": "关闭",
+  "up": "上移",
+  "down": "下移",
+  "create": "创建",
+  "newGroup": "新建分组",
+  "newRule": "新建规则",
+  "scopes": {
+    "pass": "通关记录",
+    "level": "Censored 判定条件"
+  },
+  "roles": {
+    "prose": "说明",
+    "offense": "违规项"
+  },
+  "punishments": {
+    "inherit": "继承自分组",
+    "none": "无",
+    "decline": "仅拒绝",
+    "warnings": "警告",
+    "permanent": "永久封禁"
+  },
+  "fields": {
+    "title": "标题",
+    "body": "正文",
+    "punishment": "处罚",
+    "points": "警告点",
+    "role": "类型",
+    "group": "分组",
+    "summary": "摘要"
+  },
+  "policy": {
+    "cap": "封禁前的警告数",
+    "ttl": "警告有效期（月）",
+    "grace": "宽限期（小时）",
+    "ladder": "封禁阶梯（月，或永久）"
+  }
+}
