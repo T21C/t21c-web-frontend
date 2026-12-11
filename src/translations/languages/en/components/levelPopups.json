@@ -41,9 +41,7 @@
       },
       "checkboxes": {
         "toRate": "To Rate",
-        "toCuration": "To Curation",
-        "songPassDedupDisabled": "Disable song dedupe",
-        "songPassDedupDisabledHint": "Clears on this level will not be treated as reclears of other charts with the same song."
+        "toCuration": "To Curation"
       },
       "buttons": {
         "save": {
@@ -219,6 +217,8 @@
     "toastRemoved": "Level unlinked",
     "shareChart": "Chart",
     "shareVfx": "VFX",
+    "shareScore": "Ranked",
+    "subgroupNone": "None",
     "errors": {
       "sameLevel": "Cannot link a level to itself",
       "alreadyLinked": "That level is already in this group",

@@ -137,6 +137,8 @@
     "toastRemoved": "연결이 해제되었습니다",
     "shareChart": "차트",
     "shareVfx": "VFX",
+    "shareScore": "랭크",
+    "subgroupNone": "없음",
     "errors": {
       "sameLevel": "레벨을 자기 자신과 연결할 수 없습니다",
       "alreadyLinked": "이미 이 그룹에 있는 레벨입니다",

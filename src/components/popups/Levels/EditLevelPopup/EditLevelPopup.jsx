@@ -71,7 +71,6 @@ export const EditLevelPopup = ({ level, onClose, onUpdate, isFromAnnouncementPag
   const [formData, setFormData] = useState({
     song: '',
     songId: null,
-    songPassDedupDisabled: false,
     suffix: '',
     creator: '',
     charter: '',
@@ -182,7 +181,6 @@ export const EditLevelPopup = ({ level, onClose, onUpdate, isFromAnnouncementPag
     value?.curationBlockedByCreator === true || value?.curationBlockedByCreator === 1;
   const curationQueueBlocked = curationBlockedByCreator(editorLevel) || curationBlockedByCreator(level);
   const curationBlockedTooltipId = `curation-blocked-by-creator-${level?.id ?? 'level'}`;
-  const songDedupTooltipId = `edit-level-song-pass-dedup-${level?.id ?? 'level'}`;
   const canSettleCuration = hasAnyFlag(user, [
     permissionFlags.CURATOR,
     permissionFlags.HEAD_CURATOR,
@@ -246,7 +244,6 @@ export const EditLevelPopup = ({ level, onClose, onUpdate, isFromAnnouncementPag
         ...prev,
         song: src.songObject?.name || src.song || '',
         songId: src.songId ?? null,
-        songPassDedupDisabled: Boolean(src.songPassDedupDisabled),
         suffix: src.suffix ?? '',
         diffId: src.diffId != null ? src.diffId : 0,
         baseScore: src.baseScore != null ? src.baseScore : null,
@@ -784,7 +781,7 @@ export const EditLevelPopup = ({ level, onClose, onUpdate, isFromAnnouncementPag
               <div className={`form-group ${isFieldAllowed('song') ? 'field-enabled' : ''}`}>
                 <label htmlFor="song">{t('levelPopups.edit.form.labels.song')}</label>
                 <div
-                  className={`song-selector-field${isSuperAdmin ? ' song-selector-field--has-dedup-toggle' : ''}`}
+                  className="song-selector-field"
                   onClick={() => isFieldAllowed('song') && setShowSongSelector(true)}
                 >
                   <input
@@ -801,27 +798,7 @@ export const EditLevelPopup = ({ level, onClose, onUpdate, isFromAnnouncementPag
                   {selectedSong && (
                     <span className="selector-badge">{t('levelPopups.edit.form.badges.selected')}</span>
                   )}
-                  {isSuperAdmin && (
-                    <label
-                      className="song-pass-dedup-toggle"
-                      data-tooltip-id={songDedupTooltipId}
-                      data-tooltip-content={t('levelPopups.edit.form.checkboxes.songPassDedupDisabledHint')}
-                      onClick={(e) => e.stopPropagation()}
-                      onMouseDown={(e) => e.stopPropagation()}
-                    >
-                      <input
-                        type="checkbox"
-                        name="songPassDedupDisabled"
-                        checked={Boolean(formData.songPassDedupDisabled)}
-                        onChange={handleInputChange}
-                        aria-label={t('levelPopups.edit.form.checkboxes.songPassDedupDisabled')}
-                      />
-                    </label>
-                  )}
                 </div>
-                {isSuperAdmin && (
-                  <Tooltip id={songDedupTooltipId} place="top" />
-                )}
               </div>
 
               <div className={`form-group ${isFieldAllowed('suffix') ? 'field-enabled' : ''}`}>

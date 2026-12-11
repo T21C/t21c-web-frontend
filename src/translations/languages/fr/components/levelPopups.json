@@ -134,6 +134,8 @@
     "toastRemoved": "Niveau dissocié",
     "shareChart": "Chart",
     "shareVfx": "VFX",
+    "shareScore": "Classé",
+    "subgroupNone": "Aucun",
     "errors": {
       "sameLevel": "Impossible de lier un niveau à lui-même",
       "alreadyLinked": "Ce niveau est déjà dans ce groupe",

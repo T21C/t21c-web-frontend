@@ -17,6 +17,7 @@ import { routes } from '@/api/routes';
 import './linkedlevelspopup.css';
 
 const CURRENT_LEVEL_TOOLTIP_ID = 'linked-levels-popup-current';
+const NONE_OPTION_VALUE = 'none';
 
 const GOLDEN_ANGLE = 137.508;
 
@@ -38,8 +39,19 @@ function subgroupPalette(groupId, count) {
 }
 
 function parseSubgroup(value) {
+  if (value == null || value === NONE_OPTION_VALUE) return null;
   const n = Number(value);
   return Number.isInteger(n) && n > 0 ? n : null;
+}
+
+function pickerValue(n) {
+  return n == null ? NONE_OPTION_VALUE : n;
+}
+
+function optionMatches(opt, value) {
+  const selected = pickerValue(parseSubgroup(value));
+  if (selected === NONE_OPTION_VALUE) return opt.value === NONE_OPTION_VALUE;
+  return Number(opt.value) === Number(selected);
 }
 
 function SubgroupSwatch({color, label}) {
@@ -75,7 +87,7 @@ function SubgroupPicker({
   disabled,
   onChange,
 }) {
-  const selected = options.find((opt) => Number(opt.value) === Number(value)) ?? options[0];
+  const selected = options.find((opt) => optionMatches(opt, value)) ?? options[0];
 
   if (!canEdit) {
     return (
@@ -94,13 +106,13 @@ function SubgroupPicker({
         value={selected ?? null}
         onChange={(opt) => {
           if (opt == null) return;
-          onChange(Number(opt.value));
+          onChange(parseSubgroup(opt.value));
         }}
         isDisabled={disabled}
         isSearchable={false}
         isClearable={false}
         formatOptionLabel={formatSubgroupOption}
-        width="7rem"
+        width="7.5rem"
         aria-label={label}
       />
     </div>
@@ -126,14 +138,18 @@ export default function LinkedLevelsPopup({
     [groupId, memberCount],
   );
 
+  const noneLabel = t('levelPopups.linkedLevels.subgroupNone');
   const selectOptions = useMemo(() => {
     const nums = Array.from({length: memberCount}, (_, i) => i + 1);
-    return nums.map((n) => ({
-      value: n,
-      label: String(n),
-      color: subgroupColor(palette, n),
-    }));
-  }, [memberCount, palette]);
+    return [
+      {value: NONE_OPTION_VALUE, label: noneLabel, color: null},
+      ...nums.map((n) => ({
+        value: n,
+        label: String(n),
+        color: subgroupColor(palette, n),
+      })),
+    ];
+  }, [memberCount, noneLabel, palette]);
 
   const applyResult = (data) => {
     if (onChange) {
@@ -201,15 +217,38 @@ export default function LinkedLevelsPopup({
   };
 
   const optionsForValue = (value) => {
-    if (value == null || value <= memberCount) return selectOptions;
+    const n = parseSubgroup(value);
+    if (n == null || n <= memberCount) return selectOptions;
     return [
       ...selectOptions,
       {
-        value,
-        label: String(value),
-        color: subgroupColor(palette, value),
+        value: n,
+        label: String(n),
+        color: subgroupColor(palette, n),
       },
     ];
+  };
+
+  const renderSubgroupPickers = (level) => {
+    const chartSubgroup = parseSubgroup(level.chartSubgroup);
+    const vfxSubgroup = parseSubgroup(level.vfxSubgroup);
+    const scoreSubgroup = parseSubgroup(level.scoreSubgroup);
+    const pickers = [
+      {field: 'chartSubgroup', labelKey: 'shareChart', value: chartSubgroup},
+      {field: 'vfxSubgroup', labelKey: 'shareVfx', value: vfxSubgroup},
+      {field: 'scoreSubgroup', labelKey: 'shareScore', value: scoreSubgroup},
+    ];
+    return pickers.map((picker) => (
+      <SubgroupPicker
+        key={picker.field}
+        label={t(`levelPopups.linkedLevels.${picker.labelKey}`)}
+        value={pickerValue(picker.value)}
+        options={optionsForValue(picker.value)}
+        canEdit={canEdit}
+        disabled={isMutating}
+        onChange={(next) => handleSubgroupChange(level.id, picker.field, next)}
+      />
+    ));
   };
 
   return (
@@ -236,15 +275,12 @@ export default function LinkedLevelsPopup({
                 {t('levelPopups.linkedLevels.empty')}
               </p>
             ) : (
-              levels.map((level, index) => {
+              levels.map((level) => {
                 const isCurrent = Number(level.id) === Number(currentLevelId);
                 const icon =
                   level.difficulty?.icon ||
                   difficultyDict[level.diffId]?.icon ||
                   '/default-difficulty-icon.png';
-                const listPosition = index + 1;
-                const chartSubgroup = parseSubgroup(level.chartSubgroup) ?? listPosition;
-                const vfxSubgroup = parseSubgroup(level.vfxSubgroup) ?? listPosition;
                 const rowInner = (
                   <>
                     <img
@@ -290,26 +326,7 @@ export default function LinkedLevelsPopup({
                     )}
                     {Boolean(groupId) && (
                       <div className="linked-levels-popup__subgroups">
-                        <SubgroupPicker
-                          label={t('levelPopups.linkedLevels.shareChart')}
-                          value={chartSubgroup}
-                          options={optionsForValue(chartSubgroup)}
-                          canEdit={canEdit}
-                          disabled={isMutating}
-                          onChange={(next) =>
-                            handleSubgroupChange(level.id, 'chartSubgroup', next)
-                          }
-                        />
-                        <SubgroupPicker
-                          label={t('levelPopups.linkedLevels.shareVfx')}
-                          value={vfxSubgroup}
-                          options={optionsForValue(vfxSubgroup)}
-                          canEdit={canEdit}
-                          disabled={isMutating}
-                          onChange={(next) =>
-                            handleSubgroupChange(level.id, 'vfxSubgroup', next)
-                          }
-                        />
+                        {renderSubgroupPickers(level)}
                       </div>
                     )}
                     {canEdit && (

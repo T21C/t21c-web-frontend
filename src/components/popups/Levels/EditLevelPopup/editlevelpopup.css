@@ -480,22 +480,6 @@
   cursor: pointer;
 }
 
-.edit-level-popup-overlay .song-selector-field--has-dedup-toggle input {
-  padding-right: 36px;
-}
-
-.edit-level-popup-overlay .song-selector-field .song-pass-dedup-toggle {
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  margin: 0;
-  z-index: 1;
-  cursor: pointer;
-}
-
 .edit-level-popup-overlay .song-selector-field .selector-badge {
   position: absolute;
   right: 0;
