@@ -135,6 +135,8 @@
     "toastRemoved": "Usunięto powiązanie",
     "shareChart": "Chart",
     "shareVfx": "VFX",
+    "shareScore": "Ranked",
+    "subgroupNone": "Brak",
     "errors": {
       "sameLevel": "Nie można powiązać poziomu z samym sobą",
       "alreadyLinked": "Ten poziom jest już w tej grupie",

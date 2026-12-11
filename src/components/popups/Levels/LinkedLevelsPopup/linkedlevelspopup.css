@@ -146,9 +146,10 @@
   cursor: not-allowed;
 }
 
-.linked-levels-popup__subgroups {
+.linked-levels-popup .linked-levels-popup__subgroups {
   display: flex;
   align-items: stretch;
+  flex-wrap: wrap;
   flex-shrink: 0;
   gap: 0.5rem;
 }
