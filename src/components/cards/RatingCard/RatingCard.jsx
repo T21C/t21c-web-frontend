@@ -5,7 +5,7 @@ import './ratingcard.css';
 import { calculateRatingValue, formatCreatorDisplay, formatDate } from '@/utils/Utility';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { hasAnyFlag, hasFlag, permissionFlags } from '@/utils/UserPermissions';
+import { canCurate, hasFlag, permissionFlags } from '@/utils/UserPermissions';
 import i18next from 'i18next';
 import { getSongDisplayName } from '@/utils/levelHelpers';
 import { useDifficultyContext } from '@/contexts/DifficultyContext';
@@ -45,11 +45,7 @@ export const RatingCard = ({
     const [isReasonExpanded, setIsReasonExpanded] = useState(false);
     const [copySuccess, setCopySuccess] = useState(false);
     const isCurationMode = mode === 'curation';
-    const canSettleCuration = isCurationMode && hasAnyFlag(user, [
-      permissionFlags.CURATOR,
-      permissionFlags.HEAD_CURATOR,
-      permissionFlags.SUPER_ADMIN,
-    ]);
+    const canSettleCuration = isCurationMode && canCurate(user);
     const isVote = isCurationMode ? Boolean(rating?.isDiscordVote) : isVoteRatingCard(rating);
     const { difficultyDict, curationTypesDict } = useDifficultyContext();
     const userDetail = rating.details?.find(detail => detail.userId === user?.id);

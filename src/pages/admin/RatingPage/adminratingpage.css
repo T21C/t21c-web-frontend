@@ -557,36 +557,36 @@
 }
 
 /* Custom Select Overrides */
-.admin-rating-page .admin-rating-body .custom-select-container {
-  min-width: 14rem;
-  width: 14rem; /* Fixed width */
+.admin-rating-page .rating-queue-search .sort .custom-select-container {
+  min-width: 17rem;
+  width: 17rem;
 }
 
-.admin-rating-page .admin-rating-body .custom-select__control {
+.admin-rating-page .rating-queue-search .sort .custom-select__control {
   background: rgba(255, 255, 255, 0.1) !important;
   border: 1px solid rgba(255, 255, 255, 0.2) !important;
   transition: all 0.2s ease !important;
-  width: 14rem !important; /* Fixed width */
+  width: 17rem !important;
 }
 
-.admin-rating-page .admin-rating-body .custom-select__single-value {
+.admin-rating-page .rating-queue-search .sort .custom-select__single-value {
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   right: 0 !important;
-  max-width: calc(14rem - 40px) !important; /* Account for the dropdown arrow */
+  max-width: calc(17rem - 40px) !important;
 }
 
-.admin-rating-page .admin-rating-body .custom-select__menu {
+.admin-rating-page .rating-queue-search .sort .custom-select__menu {
   background: rgba(20, 20, 20, 0.95) !important;
   -webkit-backdrop-filter: blur(10px) !important;
   backdrop-filter: blur(10px) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3) !important;
-  width: 14rem !important; /* Fixed width */
+  width: 17rem !important;
 }
 
-.admin-rating-page .admin-rating-body .custom-select__option {
+.admin-rating-page .rating-queue-search .sort .custom-select__option {
   color: rgba(255, 255, 255, 0.9) !important;
   transition: all 0.2s ease !important;
   white-space: nowrap !important;
@@ -595,24 +595,24 @@
   padding-right: 24px !important; /* Space for potential scrollbar */
 }
 
-.admin-rating-page .admin-rating-body .custom-select__menu-list {
-  width: 14rem !important; /* Fixed width */
+.admin-rating-page .rating-queue-search .sort .custom-select__menu-list {
+  width: 17rem !important;
   padding: 4px !important;
 }
 
-.admin-rating-page .admin-rating-body .custom-select__option:hover {
+.admin-rating-page .rating-queue-search .sort .custom-select__option:hover {
   background: rgba(255, 255, 255, 0.1) !important;
   color: #fff !important;
 }
 
-.admin-rating-page .admin-rating-body .custom-select__option--is-selected {
+.admin-rating-page .rating-queue-search .sort .custom-select__option--is-selected {
   background: rgba(74, 144, 226, 0.3) !important;
   color: #fff !important;
 }
 
 .admin-rating-page .admin-rating-body .ratings-header {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   margin-bottom: 1rem;
 }
@@ -672,50 +672,24 @@
   color: #fff;
 }
 
-.admin-rating-page .admin-rating-body .search-container {
-  display: flex;
+.admin-rating-page .ratings-header .rating-search.search-section {
+  flex: 1 1 16rem;
+  min-width: 0;
+  width: auto;
+  margin-bottom: 0;
+  flex-direction: row;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem 1rem;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 8px;
-  margin-right: auto;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  transition: all 0.2s ease;
+  z-index: 1;
+}
+
+.admin-rating-page .ratings-header .rating-search .search-row {
   flex: 1;
-  max-width: 400px;
+  min-width: 0;
+  height: 2.25rem;
 }
 
-.admin-rating-page .admin-rating-body .search-container:focus-within {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
-}
-
-.admin-rating-page .admin-rating-body .search-input {
-  background: transparent;
-  resize: none;
-  overflow: hidden;
-  border: none;
-  color: var(--color-white);
-  font-size: 0.95rem;
-  width: 100%;
-  padding: 0.25rem;
-}
-
-.admin-rating-page .admin-rating-body .search-input::placeholder {
-  color: rgba(255, 255, 255, 0.5);
-}
-
-.admin-rating-page .admin-rating-body .search-input:focus {
-  outline: none;
-}
-
-.admin-rating-page .admin-rating-body .search-icon {
-  width: 18px;
-  height: 18px;
-  opacity: 0.7;
+.admin-rating-page .admin-rating-body .rating-search .help-button {
+  height: 2.25rem;
 }
 
 /* Mobile adjustments */
@@ -729,8 +703,9 @@
     gap: 1rem;
   }
 
-  .admin-rating-page .admin-rating-body .search-container {
-    max-width: 100%;
+  .admin-rating-page .ratings-header .rating-search.search-section {
+    flex: 1 1 auto;
+    width: 100%;
   }
 }
 

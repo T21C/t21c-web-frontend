@@ -17,6 +17,7 @@ const RatingDiscordThreadButton = ({ rating, allowed, onUpdated, endpoint }) => 
   const url = rating?.discordMessageUrl || '';
   const closed = Boolean(rating?.discordThreadClosed);
   const action = ratingThreadAction({url, closed});
+  const audience = endpoint === routes.admin.curationRatingDiscord ? 'curation' : 'rating';
   if (!allowed || !rating?.id || rating.confirmedAt) return null;
 
   const labelKey = action === 'close'
@@ -49,6 +50,7 @@ const RatingDiscordThreadButton = ({ rating, allowed, onUpdated, endpoint }) => 
       {prompt && (
         <DiscordThreadPingPopup
           action={action}
+          team={audience}
           onClose={() => setPrompt(false)}
           onConfirm={(ping) => {
             setPrompt(false);

@@ -9,7 +9,7 @@ import { isUnauthorizedError } from '@/utils/authErrors';
 import { routes } from '@/api/routes';
 import { useNotification } from './NotificationContext';
 import { useNavigate } from 'react-router-dom';
-import { hasAnyFlag, hasFlag, permissionFlags } from '@/utils/UserPermissions';
+import { hasFlag, isRatingManager, permissionFlags } from '@/utils/UserPermissions';
 import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
 import { navigateExternal } from '@/utils/externalNavigationGate';
 
@@ -92,7 +92,7 @@ export const AuthProvider = ({ children }) => {
       user: nextUser,
       csrfToken: getCsrfToken() || '',
     });
-    if (hasAnyFlag(nextUser, [permissionFlags.SUPER_ADMIN, permissionFlags.RATER])) {
+    if (isRatingManager(nextUser)) {
       restartNotifications(true);
     }
   }, [commitUser, restartNotifications]);

@@ -70,7 +70,7 @@
     "byAdded": "추가된 날짜"
   },
   "search": {
-    "placeholder": "레벨 이름, 제작자, 난이도로 검색"
+    "placeholder": "레벨 검색 (field:value)"
   },
   "labels": {
     "totalRatings": "{{count}}개의 평가",

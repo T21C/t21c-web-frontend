@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'react-hot-toast';
 import { NavLink, useLocation } from 'react-router-dom';
 import { CurationSelectionPopup } from '@/components/popups/Curations';
-import { hasAnyFlag, permissionFlags } from '@/utils/UserPermissions';
+import { canCurate, canModerateCuration, hasAnyFlag, permissionFlags } from '@/utils/UserPermissions';
 import { canAssignCurationType } from '@/utils/curationTypeUtils';
 import { formatDate } from '@/utils/Utility';
 import i18next from 'i18next';
@@ -177,9 +177,9 @@ const CurationSchedulePage = () => {
 
   // Check if user can access a specific curation
   const canAccessCuration = (curation) => {
-    if (!curation || !user) return false;
+    if (!curation || !user || !canCurate(user)) return false;
 
-    if (hasAnyFlag(user, [permissionFlags.SUPER_ADMIN, permissionFlags.HEAD_CURATOR])) {
+    if (canModerateCuration(user)) {
       return true;
     }
     if (!hasAnyFlag(user, [permissionFlags.CURATOR])) {
@@ -196,7 +196,7 @@ const CurationSchedulePage = () => {
   const excludedIds = schedules.map(s => s.curationId || s.curation?.id).filter(Boolean);
 
   // Check overall access - users need to be able to access at least some curations
-  const hasOverallAccess = hasAnyFlag(user, [permissionFlags.SUPER_ADMIN, permissionFlags.HEAD_CURATOR]) ||
+  const hasOverallAccess = canModerateCuration(user) ||
                           schedules.some(schedule => canAccessCuration(schedule.scheduledCuration));
 
   if (!hasOverallAccess) {
@@ -243,7 +243,7 @@ const CurationSchedulePage = () => {
         </div>
 
         {/* Auto-fill actions */}
-        {hasAnyFlag(user, [permissionFlags.SUPER_ADMIN, permissionFlags.HEAD_CURATOR]) && (
+        {canModerateCuration(user) && (
           <div className="curation-schedule-page__fill-bar curation-schedule-page__panel">
             <div className="curation-schedule-page__fill-text">
               <h3>{t('curationSchedule.fill.title')}</h3>

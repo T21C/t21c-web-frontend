@@ -104,6 +104,7 @@ const LevelRequestDetail = ({
   const [rejectNote, setRejectNote] = useState(request.publicNote || '');
   const isReport = isReportRequestType(request.type);
   const [threadPrompt, setThreadPrompt] = useState(null);
+  const discordThreadTeam = request.type === 'curation' || request.type === 'curation_rerate' ? 'curation' : 'rating';
   const [evidenceGalleryIndex, setEvidenceGalleryIndex] = useState(null);
   const payload = request.payload || {};
   const evidenceUrls = isReport ? reportEvidenceUrls(payload) : [];
@@ -554,6 +555,7 @@ const LevelRequestDetail = ({
       {threadPrompt && (
         <DiscordThreadPingPopup
           action={threadPrompt === 'reopen_discord' ? 'reopen' : threadPrompt === 'delete_discord' ? 'close' : 'create'}
+          team={discordThreadTeam}
           onClose={() => setThreadPrompt(null)}
           onConfirm={(ping) => {
             const action = threadPrompt;

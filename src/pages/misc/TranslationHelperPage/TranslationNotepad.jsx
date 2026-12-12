@@ -150,6 +150,8 @@ const TranslationNotepad = ({
   const [rawText, setRawText] = useState('');
   const [rawParse, setRawParse] = useState({ ok: true, error: null });
   const [markPlaceholderGaps, setMarkPlaceholderGaps] = useState(false);
+  const [currentRowId, setCurrentRowId] = useState(null);
+  const [rawCaret, setRawCaret] = useState(null);
 
   const valueRefs = useRef(new Map());
   const rows = useMemo(() => buildTranslationDiffRows(source, json), [source, json]);
@@ -190,6 +192,19 @@ const TranslationNotepad = ({
       const next = cloneTranslationJson(current);
       setNestedValue(next, path, value);
       return next;
+    });
+  };
+
+  const trackRawCaret = (event) => {
+    const field = event.currentTarget;
+    const style = window.getComputedStyle(field);
+    const lineHeight = Number.parseFloat(style.lineHeight);
+    const padTop = Number.parseFloat(style.paddingTop);
+    if (!Number.isFinite(lineHeight) || !Number.isFinite(padTop)) return;
+    const line = field.value.slice(0, field.selectionStart).split('\n').length - 1;
+    setRawCaret({
+      top: padTop + line * lineHeight - field.scrollTop,
+      height: lineHeight,
     });
   };
 
@@ -350,7 +365,9 @@ const TranslationNotepad = ({
             {rows.map((row) => (
               <div
                 key={row.id}
-                className={`translation-notepad__row translation-notepad__row--${shownStatus(row)}`}
+                className={`translation-notepad__row translation-notepad__row--${shownStatus(row)}${currentRowId === row.id ? ' is-current' : ''}`}
+                onPointerDown={() => setCurrentRowId(row.id)}
+                onFocusCapture={() => setCurrentRowId(row.id)}
               >
                 <span className="translation-notepad__gutter translation-notepad__gutter--source" aria-hidden>
                   {row.sourceGutter === ' ' ? '\u00a0' : row.sourceGutter}
@@ -387,7 +404,8 @@ const TranslationNotepad = ({
               {rows.map((row) => (
                 <div
                   key={row.id}
-                  className={`translation-notepad__row translation-notepad__row--${shownStatus(row)}`}
+                  className={`translation-notepad__row translation-notepad__row--${shownStatus(row)}${currentRowId === row.id ? ' is-current' : ''}`}
+                  onPointerDown={() => setCurrentRowId(row.id)}
                 >
                   <span className="translation-notepad__gutter translation-notepad__gutter--source" aria-hidden>
                     {row.sourceGutter === ' ' ? '\u00a0' : row.sourceGutter}
@@ -396,12 +414,30 @@ const TranslationNotepad = ({
                 </div>
               ))}
             </div>
-            <textarea
-              className={`translation-notepad__raw${jsonValid ? '' : ' translation-notepad__raw--invalid'}`}
-              value={rawText}
-              spellCheck={false}
-              onChange={(event) => onRawChange(event.target.value)}
-            />
+            <div className="translation-notepad__raw-editor">
+              {rawCaret && (
+                <div
+                  className="translation-notepad__raw-caret"
+                  style={{ transform: `translateY(${rawCaret.top}px)`, height: rawCaret.height }}
+                  aria-hidden
+                />
+              )}
+              <textarea
+                className={`translation-notepad__raw${jsonValid ? '' : ' translation-notepad__raw--invalid'}`}
+                value={rawText}
+                spellCheck={false}
+                onChange={(event) => {
+                  onRawChange(event.target.value);
+                  trackRawCaret(event);
+                }}
+                onSelect={trackRawCaret}
+                onKeyUp={trackRawCaret}
+                onClick={trackRawCaret}
+                onScroll={trackRawCaret}
+                onFocus={trackRawCaret}
+                onBlur={() => setRawCaret(null)}
+              />
+            </div>
           </div>
         )}
       </div>

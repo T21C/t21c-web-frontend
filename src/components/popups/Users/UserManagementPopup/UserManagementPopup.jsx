@@ -123,20 +123,18 @@ const UserEntry = ({
     try {
       setIsLoading(true);
       const headers = roleRequestHeaders(role.name, currentUser, superAdminPassword);
-      if (enable) {
-        await api.post(
+      const response = enable
+        ? await api.post(
           routes.admin.users.grantRole(),
           { username: user.username, role: role.name },
           { headers },
-        );
-      } else {
-        await api.post(
+        )
+        : await api.post(
           routes.admin.users.revokeRole(),
           { userId: user.id, role: role.name },
           { headers },
         );
-      }
-      onRoleChanged(user.id, role.flag, enable);
+      onRoleChanged(user.id, response.data?.user, { flag: role.flag, enable });
     } catch (error) {
       console.error('Error updating role:', error);
       reportRoleError(error, t, 'userManagement.errors.updateRoleFailed');
@@ -245,12 +243,19 @@ const UserManagementPopup = ({ onClose, currentUser }) => {
     fetchUsers();
   }, [fetchUsers]);
 
-  const patchUserRole = useCallback((userId, flag, enable) => {
-    setUsers((prev) => prev.map((entry) => (
-      String(entry.id) === String(userId)
-        ? setUserPermission(entry, flag, enable)
-        : entry
-    )));
+  const patchUserRole = useCallback((userId, serverUser, fallback) => {
+    setUsers((prev) => prev.map((entry) => {
+      if (String(entry.id) !== String(userId)) return entry;
+      if (serverUser?.permissionFlags != null) {
+        return {
+          ...entry,
+          ...serverUser,
+          permissionFlags: String(serverUser.permissionFlags),
+        };
+      }
+      if (!fallback) return entry;
+      return setUserPermission(entry, fallback.flag, fallback.enable);
+    }));
   }, []);
 
   const handleAddUser = async () => {
@@ -280,24 +285,26 @@ const UserManagementPopup = ({ onClose, currentUser }) => {
         },
       );
       const granted = data?.user;
+      const grantedId = granted?.id || selectedUser.id;
+      const nextUser = {
+        ...selectedUser,
+        ...granted,
+        id: grantedId,
+        username: granted?.username || selectedUser.username,
+        nickname: granted?.nickname || selectedUser.nickname,
+        avatarUrl: granted?.avatarUrl || selectedUser.avatarUrl,
+        playerId: granted?.playerId ?? selectedUser.playerId,
+        permissionFlags: granted?.permissionFlags != null
+          ? String(granted.permissionFlags)
+          : setUserPermission(selectedUser, role.flag, true).permissionFlags,
+      };
       setUsers((prev) => {
-        const existing = prev.find((entry) => String(entry.id) === String(selectedUser.id || granted?.id));
+        const existing = prev.find((entry) => String(entry.id) === String(grantedId));
         if (existing) {
           return prev.map((entry) => (
-            String(entry.id) === String(existing.id)
-              ? setUserPermission(entry, role.flag, true)
-              : entry
+            String(entry.id) === String(existing.id) ? { ...entry, ...nextUser } : entry
           ));
         }
-        const nextUser = setUserPermission({
-          ...granted,
-          id: granted?.id || selectedUser.id,
-          username: granted?.username || selectedUser.username,
-          nickname: granted?.nickname || selectedUser.nickname,
-          avatarUrl: granted?.avatarUrl || selectedUser.avatarUrl,
-          playerId: granted?.playerId ?? selectedUser.playerId,
-          permissionFlags: granted?.permissionFlags,
-        }, role.flag, true);
         return [nextUser, ...prev];
       });
       setSelectedUser(null);

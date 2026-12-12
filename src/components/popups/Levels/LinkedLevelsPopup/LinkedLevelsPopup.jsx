@@ -119,8 +119,25 @@ function SubgroupPicker({
   );
 }
 
+function toDisplayLevel(level) {
+  return {
+    id: level.id,
+    song: level.song,
+    artist: level.artist,
+    suffix: level.suffix ?? null,
+    diffId: level.diffId,
+    isDeleted: Boolean(level.isDeleted),
+    isHidden: Boolean(level.isHidden),
+    chartSubgroup: level.chartSubgroup ?? null,
+    vfxSubgroup: level.vfxSubgroup ?? null,
+    scoreSubgroup: level.scoreSubgroup ?? null,
+    difficulty: level.difficulty ?? null,
+  };
+}
+
 export default function LinkedLevelsPopup({
   currentLevelId,
+  currentLevel,
   groupId,
   levels,
   canEdit,
@@ -132,15 +149,24 @@ export default function LinkedLevelsPopup({
   const [showPicker, setShowPicker] = useState(false);
   const [isMutating, setIsMutating] = useState(false);
 
-  const memberCount = levels.length;
+  const displayLevels = useMemo(() => {
+    if (levels.some((item) => Number(item.id) === Number(currentLevelId))) {
+      return levels;
+    }
+    if (!currentLevel) return levels;
+    return [toDisplayLevel(currentLevel), ...levels];
+  }, [currentLevel, currentLevelId, levels]);
+
+  const memberCount = displayLevels.length;
+  const optionCount = Math.max(1, memberCount);
   const palette = useMemo(
-    () => subgroupPalette(groupId, memberCount),
-    [groupId, memberCount],
+    () => subgroupPalette(groupId, optionCount),
+    [groupId, optionCount],
   );
 
   const noneLabel = t('levelPopups.linkedLevels.subgroupNone');
   const selectOptions = useMemo(() => {
-    const nums = Array.from({length: memberCount}, (_, i) => i + 1);
+    const nums = Array.from({length: optionCount}, (_, i) => i + 1);
     return [
       {value: NONE_OPTION_VALUE, label: noneLabel, color: null},
       ...nums.map((n) => ({
@@ -149,7 +175,7 @@ export default function LinkedLevelsPopup({
         color: subgroupColor(palette, n),
       })),
     ];
-  }, [memberCount, noneLabel, palette]);
+  }, [noneLabel, optionCount, palette]);
 
   const applyResult = (data) => {
     if (onChange) {
@@ -201,7 +227,7 @@ export default function LinkedLevelsPopup({
   };
 
   const handleSubgroupChange = async (memberLevelId, field, nextValue) => {
-    if (!canEdit || !groupId || isMutating) return;
+    if (!canEdit || isMutating) return;
     setIsMutating(true);
     try {
       const response = await api.patch(
@@ -218,7 +244,7 @@ export default function LinkedLevelsPopup({
 
   const optionsForValue = (value) => {
     const n = parseSubgroup(value);
-    if (n == null || n <= memberCount) return selectOptions;
+    if (n == null || n <= optionCount) return selectOptions;
     return [
       ...selectOptions,
       {
@@ -270,12 +296,12 @@ export default function LinkedLevelsPopup({
           </div>
 
           <div className="linked-levels-popup__list">
-            {levels.length === 0 ? (
+            {displayLevels.length === 0 ? (
               <p className="linked-levels-popup__empty">
                 {t('levelPopups.linkedLevels.empty')}
               </p>
             ) : (
-              levels.map((level) => {
+              displayLevels.map((level) => {
                 const isCurrent = Number(level.id) === Number(currentLevelId);
                 const icon =
                   level.difficulty?.icon ||
@@ -324,12 +350,12 @@ export default function LinkedLevelsPopup({
                         {rowInner}
                       </Link>
                     )}
-                    {Boolean(groupId) && (
+                    {(canEdit || Boolean(groupId)) && (
                       <div className="linked-levels-popup__subgroups">
                         {renderSubgroupPickers(level)}
                       </div>
                     )}
-                    {canEdit && (
+                    {canEdit && displayLevels.length >= 2 && (
                       <button
                         type="button"
                         className="linked-levels-popup__remove btn-fill-danger"
@@ -359,7 +385,7 @@ export default function LinkedLevelsPopup({
               </button>
             </div>
           )}
-        {levels.some((level) => Number(level.id) === Number(currentLevelId)) && (
+        {displayLevels.some((level) => Number(level.id) === Number(currentLevelId)) && (
           <Tooltip
             id={CURRENT_LEVEL_TOOLTIP_ID}
             place="left"

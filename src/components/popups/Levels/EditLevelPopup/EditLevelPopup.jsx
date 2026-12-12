@@ -17,7 +17,7 @@ import { TagManagementPopup } from './TagManagementPopup';
 import { ICON_SIZE, isCdnUrl, selectIconSize } from '@/utils/Utility';
 import { useUnsavedClose } from '@/hooks/useUnsavedClose';
 import { useAuth } from '@/contexts/AuthContext';
-import { hasAnyFlag, hasFlag, permissionFlags } from '@/utils/UserPermissions';
+import { canCurate, hasFlag, permissionFlags } from '@/utils/UserPermissions';
 import { CurationSettlePopup } from './CurationSettlePopup';
 import { CurationDisplayPopup } from './CurationDisplayPopup';
 import { Tooltip } from '@/components/common/display/Tooltip';
@@ -181,11 +181,7 @@ export const EditLevelPopup = ({ level, onClose, onUpdate, isFromAnnouncementPag
     value?.curationBlockedByCreator === true || value?.curationBlockedByCreator === 1;
   const curationQueueBlocked = curationBlockedByCreator(editorLevel) || curationBlockedByCreator(level);
   const curationBlockedTooltipId = `curation-blocked-by-creator-${level?.id ?? 'level'}`;
-  const canSettleCuration = hasAnyFlag(user, [
-    permissionFlags.CURATOR,
-    permissionFlags.HEAD_CURATOR,
-    permissionFlags.SUPER_ADMIN,
-  ]);
+  const canSettleCuration = canCurate(user);
   const hasOpenCurationRating = Boolean(editorLevel?.toCuration || level?.toCuration);
   const canManageCharterTags = (() => {
     if (isSuperAdmin) return true;

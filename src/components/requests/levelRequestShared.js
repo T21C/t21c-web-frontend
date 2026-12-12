@@ -1,4 +1,4 @@
-import { hasFlag, permissionFlags } from '@/utils/UserPermissions';
+import { canCurate, hasFlag, isRatingManager, permissionFlags } from '@/utils/UserPermissions';
 
 export const REQUEST_TYPES = ['rerate', 'info_change', 'tag', 'curation', 'curation_rerate', 'level_report', 'pass_report'];
 export const REPORT_REQUEST_TYPES = ['level_report', 'pass_report'];
@@ -482,19 +482,15 @@ export function actionButtonClass(action) {
 export function canViewRequestType(user, type) {
   if (!user) return false;
   if (hasFlag(user, permissionFlags.SUPER_ADMIN)) return true;
-  if (type === 'rerate') return hasFlag(user, permissionFlags.RATER);
-  if (type === 'curation' || type === 'curation_rerate') {
-    return hasFlag(user, permissionFlags.CURATOR) || hasFlag(user, permissionFlags.HEAD_CURATOR);
-  }
+  if (type === 'rerate') return isRatingManager(user);
+  if (type === 'curation' || type === 'curation_rerate') return canCurate(user);
   return false;
 }
 
 export function canManageRequestType(user, type) {
   if (!user) return false;
   if (hasFlag(user, permissionFlags.SUPER_ADMIN)) return true;
-  if (type === 'curation' || type === 'curation_rerate') {
-    return hasFlag(user, permissionFlags.CURATOR) || hasFlag(user, permissionFlags.HEAD_CURATOR);
-  }
+  if (type === 'curation' || type === 'curation_rerate') return canCurate(user);
   return false;
 }
 

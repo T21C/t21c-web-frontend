@@ -7,7 +7,7 @@ import { ItemPickManager } from '@/components/common/selectors';
 import { parseLevelIdsInput } from '@/utils/packTreePlacement';
 import { canAssignCurationType } from '@/utils/curationTypeUtils';
 import { collapseCurationTypeIdsByFamilyTier } from '@/utils/curationTypeFamilies';
-import { hasAnyFlag, permissionFlags } from '@/utils/UserPermissions';
+import { canModerateCuration } from '@/utils/UserPermissions';
 import { useAuth } from '@/contexts/AuthContext';
 import './BulkCreateCurationsPopup.css';
 
@@ -32,8 +32,7 @@ const BulkCreateCurationsPopup = ({
     return undefined;
   }, [isOpen]);
 
-  const isElevatedCurationUser =
-    user && hasAnyFlag(user, [permissionFlags.SUPER_ADMIN, permissionFlags.HEAD_CURATOR]);
+  const isElevatedCurationUser = Boolean(user && canModerateCuration(user));
 
   const curationTypePoolFilter = useCallback(
     (type) =>

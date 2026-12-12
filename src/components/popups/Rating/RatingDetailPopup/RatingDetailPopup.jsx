@@ -20,7 +20,7 @@ import { mergeRatingThreadState } from '@/components/discord/ratingThread';
 import { isVoteRatingCard } from '@/utils/ratingRequestBand';
 import { formatCreatorDisplay, ICON_SIZE, selectIconSize } from "@/utils/Utility";
 import { useDifficultyContext } from "@/contexts/DifficultyContext";
-import { canModerateCuration, hasAnyFlag, hasFlag, permissionFlags } from "@/utils/UserPermissions";
+import { canCurate, canModerateCuration, isRatingManager, hasFlag, permissionFlags } from "@/utils/UserPermissions";
 import toast from 'react-hot-toast';
 import { RatingFlowActions, RatingFlowMarks } from '@/components/cards/RatingCard/RatingFlowActions';
 import autoratercato from "@/assets/icons/autorater-v2.png";
@@ -464,9 +464,7 @@ export const RatingDetailPopup = ({
     .filter(r => r.isCommunityRating)
     .sort((a, b) => compareAccuracyDetails(a, b, ratingAccuracyStats));
 
-  const isAdminRater = () => {
-    return user && (hasAnyFlag(user, [permissionFlags.SUPER_ADMIN, permissionFlags.RATER]));
-  };
+  const isAdminRater = () => isRatingManager(user);
 
   const applyCurationSavePayload = (updatePayload) => {
     const updatedRating = updatePayload.complete || updatePayload.listRow || updatePayload.rating;
@@ -690,17 +688,8 @@ export const RatingDetailPopup = ({
     ? Boolean(selectedRating?.isDiscordVote)
     : isVoteRatingCard(selectedRating, linkedRequest);
   const showDiscordSettlement = isVoteCard;
-  const canSaveCuration = hasAnyFlag(currentUser, [
-    permissionFlags.RATER,
-    permissionFlags.CURATOR,
-    permissionFlags.HEAD_CURATOR,
-    permissionFlags.SUPER_ADMIN,
-  ]);
-  const canSettleCuration = hasAnyFlag(currentUser, [
-    permissionFlags.CURATOR,
-    permissionFlags.HEAD_CURATOR,
-    permissionFlags.SUPER_ADMIN,
-  ]);
+  const canSaveCuration = canCurate(currentUser);
+  const canSettleCuration = canCurate(currentUser);
   const applyPostedRating = (next) => {
     if (!next) return;
     setSelectedRating((current) => mergeRatingThreadState(current, next));
