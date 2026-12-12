@@ -20,6 +20,8 @@ export const UpdateTab = ({
   verificationStateOptions,
   tufVerified,
   setTufVerified,
+  dedupeClears,
+  setDedupeClears,
   handleUpdate,
   isLoading,
   tEntity
@@ -102,6 +104,16 @@ export const UpdateTab = ({
           />
           {tEntity('form.tufVerified')}
         </label>
+        {type === 'song' && (
+          <label className="checkbox-label">
+            <input
+              type="checkbox"
+              checked={!!dedupeClears}
+              onChange={(e) => setDedupeClears(e.target.checked)}
+            />
+            {tEntity('form.dedupeClears')}
+          </label>
+        )}
       </div>
 
       <div className="form-actions">

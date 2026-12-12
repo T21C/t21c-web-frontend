@@ -12,7 +12,8 @@
   "form": {
     "name": "名前",
     "verificationState": "検証状態",
-    "tufVerified": "TUF認証済み"
+    "tufVerified": "TUF認証済み",
+    "dedupeClears": "クリアを重複除外"
   },
   "merge": {
     "info": "この曲を別の曲に統合します。すべてのデータが引き継がれます。",

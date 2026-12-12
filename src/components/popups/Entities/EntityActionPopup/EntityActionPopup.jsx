@@ -33,6 +33,7 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
       : (artist?.verificationState || 'unverified')
   );
   const [tufVerified, setTufVerified] = useState(!!entity?.tufVerified);
+  const [dedupeClears, setDedupeClears] = useState(!!(type === 'song' && song?.dedupeClears));
   const [aliases, setAliases] = useState(artist?.aliases?.map(a => a.alias) || []);
   const [links, setLinks] = useState(artist?.links?.map(l => l.link) || []);
   const [evidences, setEvidences] = useState(artist?.evidences || []);
@@ -92,6 +93,9 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
       }
       setVerificationState(entity.verificationState || (type === 'song' ? 'pending' : 'unverified'));
       setTufVerified(!!entity.tufVerified);
+      if (type === 'song') {
+        setDedupeClears(!!entity.dedupeClears);
+      }
       setAliases(entity.aliases?.map(a => a.alias) || []);
       setLinks(entity.links?.map(l => l.link) || []);
       setEvidences(entity.evidences || []);
@@ -390,6 +394,7 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
         name: name.trim(),
         verificationState,
         tufVerified,
+        ...(type === 'song' ? {dedupeClears} : {}),
       });
 
       // Update aliases
@@ -1006,6 +1011,8 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
               verificationStateOptions={verificationStateOptions}
               tufVerified={tufVerified}
               setTufVerified={setTufVerified}
+              dedupeClears={dedupeClears}
+              setDedupeClears={setDedupeClears}
               handleUpdate={handleUpdate}
               isLoading={isLoading}
               tEntity={tEntity}
