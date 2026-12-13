@@ -3,8 +3,8 @@ import { routes } from '@/api/routes';
 
 import { MetaTags } from "@/components/common/display";
 import { buildStaticPageMeta } from '@/utils/meta';
-import { SearchField } from "@/components/common/SearchField";
-import { StateDisplay } from "@/components/common/selectors";
+import { RatingQueueSearch } from "./RatingQueueSearch";
+import { useRatingQueueLevelFilters } from "./useRatingQueueLevelFilters";
 import "./adminratingpage.css";
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { Link, useLocation, useParams, useNavigate } from 'react-router-dom';
@@ -21,16 +21,13 @@ import { CurationSettlePopup } from "@/components/popups/Levels/EditLevelPopup/C
 import { RaterManagementPopup, RatingDetailPopup, TopRatersPopup } from "@/components/popups/Rating";
 import { ReferencesPopup } from "@/components/popups/Difficulties";
 import { ScrollButton, ReferencesButton } from "@/components/common/buttons";
-import { RefreshIcon, ShuffleIcon } from '@/components/common/icons';
-import { CustomSelect } from "@/components/common/selectors";
+import { LeaderboardIcon, RefreshIcon, ShuffleIcon } from '@/components/common/icons';
 import api from "@/utils/api";
 import { apiUrl } from '@/config/urls';
-import { LeaderboardIcon, SortAscIcon, SortDescIcon } from "@/components/common/icons";
-import { Tooltip } from '@/components/common/display/Tooltip';
 import { RatingHelpPopup } from "@/components/popups/Rating";
-import { canAnnounceCurations, canModerateCuration, canUseCurationZen, hasFlag, permissionFlags } from "@/utils/UserPermissions";
+import { canAnnounceCurations, canModerateCuration, canUseCurationZen, hasFlag, isRatingManager, permissionFlags } from "@/utils/UserPermissions";
 import toast from 'react-hot-toast';
-import { REQUEST_BANDS, autoraterHideBand } from '@/utils/ratingRequestBand';
+import { autoraterHideBand } from '@/utils/ratingRequestBand';
 import { formatRequestCount, pendingRequestTotal, usePendingRequestCounts } from '@/components/requests/pendingRequestCounts';
 
 const RATINGS_BATCH = 30;
@@ -104,6 +101,7 @@ const RatingPage = ({ mode = 'difficulty' }) => {
         setShowHelpPopup: () => {},
       }
     : difficultyFilters;
+  const levelFilters = useRatingQueueLevelFilters(isCurationMode ? 'curationRatingQueue' : 'ratingQueue');
 
   const [ratings, setRatings] = useState(null);
   const [totalCount, setTotalCount] = useState(0);
@@ -123,6 +121,7 @@ const RatingPage = ({ mode = 'difficulty' }) => {
   const [weeklyRaterActivity, setWeeklyRaterActivity] = useState([]);
   const [ratingAccuracyStats, setRatingAccuracyStats] = useState([]);
   const fetchGenRef = useRef(0);
+  const randomSeedRef = useRef(null);
   const deepLinkHandledRef = useRef(false);
   const selectedRatingIdRef = useRef(null);
   const selectedLevelIdRef = useRef(null);
@@ -131,7 +130,7 @@ const RatingPage = ({ mode = 'difficulty' }) => {
   const zenAllowed = isCurationMode ? canUseCurationZen(user) : Boolean(user?.id);
   const showCurationAnnouncements = isCurationMode && canAnnounceCurations(user);
   const canModerateQueue = isCurationMode ? canModerateCuration(user) : isSuperAdmin;
-  const canReviewRerates = hasFlag(user, permissionFlags.RATER) || isSuperAdmin;
+  const canReviewRerates = isRatingManager(user);
   const { counts: pendingRequestCounts } = usePendingRequestCounts(canReviewRerates);
   const pendingRerateLabel = formatRequestCount(pendingRequestTotal(pendingRequestCounts, ['rerate']));
 
@@ -172,8 +171,15 @@ const RatingPage = ({ mode = 'difficulty' }) => {
     if (debouncedQuery) {
       params.query = debouncedQuery;
     }
+    Object.assign(params, levelFilters.apiParams);
+    if (sortType === 'RANDOM') {
+      if (randomSeedRef.current == null) {
+        randomSeedRef.current = Math.floor(Math.random() * 0x100000000) >>> 0;
+      }
+      params.seed = randomSeedRef.current;
+    }
     return params;
-  }, [sortType, sortOrder, includeP, includeG, includeU, rankStateFilter, myRatedFilter, debouncedQuery, ratingFlow, isCurationMode]);
+  }, [sortType, sortOrder, includeP, includeG, includeU, rankStateFilter, myRatedFilter, debouncedQuery, ratingFlow, isCurationMode, levelFilters.apiParams]);
 
   const normalizePageResults = (data) => {
     // New API: { results, total, hasMore }. Guard against accidental bare/non-array bodies.
@@ -224,6 +230,13 @@ const RatingPage = ({ mode = 'difficulty' }) => {
         accuracyPromise,
       ]);
       if (gen !== fetchGenRef.current) return;
+
+      if (ratingsResponse.data?.seed != null) {
+        const nextSeed = Number(ratingsResponse.data.seed);
+        if (Number.isInteger(nextSeed) && nextSeed >= 0) {
+          randomSeedRef.current = nextSeed >>> 0;
+        }
+      }
 
       const page = normalizePageResults(ratingsResponse.data);
       const results = page.results;
@@ -276,7 +289,7 @@ const RatingPage = ({ mode = 'difficulty' }) => {
 
   const listRowMatchesFilters = useCallback((listRow) => {
     if (!listRow?.id) return false;
-    if (debouncedQuery) return false;
+    if (debouncedQuery || levelFilters.active) return false;
     const details = Array.isArray(listRow.details) ? listRow.details : [];
     if (isCurationMode) {
       if (listRow.level?.curationFlow && listRow.level.curationFlow !== ratingFlow) return false;
@@ -295,7 +308,7 @@ const RatingPage = ({ mode = 'difficulty' }) => {
       if (myRatedFilter === 'only' && !hasMyRating) return false;
     }
     return true;
-  }, [debouncedQuery, includeP, includeG, includeU, rankStateFilter, myRatedFilter, user?.id, ratingFlow, isCurationMode]);
+  }, [debouncedQuery, includeP, includeG, includeU, rankStateFilter, myRatedFilter, user?.id, ratingFlow, isCurationMode, levelFilters.active]);
 
   const upsertRatingRow = useCallback((listRow) => {
     if (!listRow?.id) return;
@@ -315,7 +328,12 @@ const RatingPage = ({ mode = 'difficulty' }) => {
       if (!listRowMatchesFilters(listRow)) return prev;
       didInsert = true;
       const isDesc = String(sortOrder).toUpperCase() !== 'ASC';
-      const prepend = (sortType === 'id' || sortType === 'updatedAt' || sortType === 'createdAt') && isDesc;
+      const prepend = (
+        sortType === 'id'
+        || sortType === 'RECENT'
+        || sortType === 'updatedAt'
+        || sortType === 'createdAt'
+      ) && isDesc;
       return prepend ? [listRow, ...prev] : [...prev, listRow];
     });
     if (didInsert) {
@@ -522,9 +540,26 @@ const RatingPage = ({ mode = 'difficulty' }) => {
     navigate(`/rating/${hashMatch[1]}`, { replace: true });
   }, [levelIdParam, navigate, isCurationMode, listPath]);
 
-  const handleLocalSort = (order) => {
-    setSortOrder(order);
-  };
+  const resetSearchControls = useCallback(() => {
+    setSearchQuery('');
+    setSortType('ratings');
+    setSortOrder('ASC');
+    randomSeedRef.current = null;
+    setMyRatedFilter('show');
+    setIncludeBands({ includeP: true, includeG: true, includeU: true });
+    setRankStateFilter('all');
+    setShowDetailedView(false);
+    levelFilters.reset();
+  }, [
+    levelFilters.reset,
+    setIncludeBands,
+    setMyRatedFilter,
+    setRankStateFilter,
+    setSearchQuery,
+    setShowDetailedView,
+    setSortOrder,
+    setSortType,
+  ]);
 
   const handleEditLevel = (levelId) => {
     setSelectedLevel({ id: levelId, _ratingListMinimal: true });
@@ -565,29 +600,50 @@ const RatingPage = ({ mode = 'difficulty' }) => {
   }, [levelIdParam, navigate, listPath]);
 
   const sortOptions = useMemo(() => [
-    { value: 'id', label: t('rating.sort.byId') },
+    { value: 'RECENT', label: t('level.settings.sort.recent') },
+    { value: 'DIFF', label: t('level.settings.sort.difficulty') },
+    { value: 'CLEARS', label: t('level.settings.sort.clears') },
+    { value: 'TOTAL_CLEARS', label: t('level.settings.sort.totalClears') },
+    { value: 'LIKES', label: t('level.settings.sort.likes') },
+    { value: 'BASESCORE', label: t('level.settings.sort.baseScore') },
+    { value: 'BPM', label: t('level.settings.sort.bpm') },
+    { value: 'TILES', label: t('level.settings.sort.tiles') },
+    { value: 'TIME', label: t('level.settings.sort.time') },
+    { value: 'RANDOM', label: t('level.settings.sort.random') },
     { value: 'ratings', label: t('rating.sort.byRatings'), title: t('rating.sort.byRatingsFull') },
     { value: 'updatedAt', label: t('rating.sort.byDate') },
-    { value: 'createdAt', label: t('rating.sort.byAdded') }
+    { value: 'createdAt', label: t('rating.sort.byAdded') },
+    { value: 'id', label: t('rating.sort.byId') },
   ], [t]);
 
-  const selectedSortOption = useMemo(() => 
-    sortOptions.find(option => option.value === sortType),
+  const selectedSortOption = useMemo(() =>
+    sortOptions.find(option => option.value === sortType) || sortOptions[0],
     [sortOptions, sortType]
   );
+
+  const handleSortTypeChange = useCallback((option) => {
+    if (!option?.value) return;
+    if (option.value === 'RANDOM') {
+      randomSeedRef.current = Math.floor(Math.random() * 0x100000000) >>> 0;
+    }
+    setSortType(option.value);
+  }, [setSortType]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (showHelpPopup) return;
       if (e.ctrlKey && e.altKey && e.key.toLowerCase() === 'f') {
         e.preventDefault();
+        if (sortType === 'RANDOM') {
+          randomSeedRef.current = Math.floor(Math.random() * 0x100000000) >>> 0;
+        }
         setRatings(null);
         reloadFromStart();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [reloadFromStart, showHelpPopup]);
+  }, [reloadFromStart, showHelpPopup, sortType]);
 
   useEffect(() => {
     if (!zenAllowed || !sessionHydrated || !hasUnfinishedDeck) return;
@@ -694,125 +750,32 @@ const RatingPage = ({ mode = 'difficulty' }) => {
             </Link>
           )}
         </div>
-        <div className="view-controls">
-          
-          <div className="sort-controls">
-            <CustomSelect
-              options={sortOptions}
-              value={selectedSortOption}
-              onChange={(option) => setSortType(option.value)}
-              width="14rem"
-              menuPlacement="bottom"
-              isSearchable={false}
-            />
-            <div className="sort-buttons">
-              <Tooltip id="sa" place="top" noArrow>
-                {t('rating.tooltips.sortAsc')}
-              </Tooltip>
-              <Tooltip id="sd" place="top" noArrow>
-                {t('rating.tooltips.sortDesc')}
-              </Tooltip>
-              <SortAscIcon
-                className="svg-fill"
-                style={{
-                  backgroundColor: sortOrder === 'ASC' ? "rgba(255, 255, 255, 0.4)" : "",
-                }}
-                onClick={() => handleLocalSort('ASC')}
-                data-tooltip-id="sa"
-              />
-              <SortDescIcon
-                className="svg-fill"
-                style={{
-                  backgroundColor: sortOrder === 'DESC' ? "rgba(255, 255, 255, 0.4)" : "",
-                }}
-                onClick={() => handleLocalSort('DESC')}
-                data-tooltip-id="sd"
-              />
-            </div>
-          </div>
-          {canModerateQueue && (
-            <div className="view-mode-toggle">
-              <span className="toggle-label">{t('rating.toggles.detailedView.label')}</span>
-              <label className="switch">
-                <input
-                  type="checkbox"
-                  checked={showDetailedView}
-                  onChange={(e) => setShowDetailedView(e.target.checked)}
-                />
-                <span className="slider round"></span>
-              </label>
-            </div>
-          )}
-          <StateDisplay
-            currentState={myRatedFilter}
-            states={['show', 'hide', 'only']}
-            onChange={setMyRatedFilter}
-            label={t('rating.toggles.myRated.label')}
-            width={60}
-          />
-            {!isCurationMode && (
-            <>
-            <div
-              className="pgu-band-filter"
-              title={t('rating.toggles.requestBands.hint')}
-            >
-              <span className="toggle-label">{t('rating.toggles.requestBands.label')}</span>
-              <div className="pgu-band-filter__items">
-                {REQUEST_BANDS.map(([band, key]) => {
-                  const included =
-                    key === 'includeP'
-                      ? includeP
-                      : key === 'includeG'
-                        ? includeG
-                        : includeU;
-                  return (
-                    <label key={band} className="pgu-band-filter__item">
-                      <input
-                        type="checkbox"
-                        checked={!included}
-                        onChange={(e) =>
-                          setIncludeBands((prev) => ({
-                            ...prev,
-                            [key]: !e.target.checked,
-                          }))
-                        }
-                      />
-                      <span>{band}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
-            <StateDisplay
-              currentState={rankStateFilter}
-              states={['all', 'rankable', 'ratingOff']}
-              onChange={setRankStateFilter}
-              label={t('rating.toggles.rankState.label')}
-              width={60}
-            />
-            </>
-            )}
-        </div>
-
+        <RatingQueueSearch
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          searchPending={searchQuery !== debouncedQuery}
+          sortOptions={sortOptions}
+          selectedSortOption={selectedSortOption}
+          onSortTypeChange={handleSortTypeChange}
+          sortOrder={sortOrder}
+          onSortOrderChange={setSortOrder}
+          levelFilters={levelFilters}
+          isCurationMode={isCurationMode}
+          canModerateQueue={canModerateQueue}
+          myRatedFilter={myRatedFilter}
+          setMyRatedFilter={setMyRatedFilter}
+          includeP={includeP}
+          includeG={includeG}
+          includeU={includeU}
+          setIncludeBands={setIncludeBands}
+          rankStateFilter={rankStateFilter}
+          setRankStateFilter={setRankStateFilter}
+          showDetailedView={showDetailedView}
+          setShowDetailedView={setShowDetailedView}
+          onReset={resetSearchControls}
+        />
 
             <div className="ratings-header">
-              <div className="search-container">
-                <svg className="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="11" cy="11" r="8"></circle>
-                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
-                <SearchField
-                  className="search-input"
-                  type="text"
-                  placeholder={t('rating.search.placeholder')}
-                  name="rating-level-search"
-                  autoComplete="off"
-                  aria-autocomplete="none"
-                  data-form-type="other"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-              </div>
               <div className="ratings-header-container">
               {!isCurationMode && (
               <button 

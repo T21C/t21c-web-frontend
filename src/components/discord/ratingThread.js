@@ -6,11 +6,16 @@ export function ratingThreadAction({url, closed}) {
   return 'close';
 }
 
-export function ratingThreadConfirmMessage(t, {action, ping}) {
+export function discordThreadTeamName(t, team) {
+  return t(team === 'curation' ? 'discordThread.teamCuration' : 'discordThread.teamRating');
+}
+
+export function ratingThreadConfirmMessage(t, {action, ping, team}) {
   const mark = ping ? t('discordThread.willPing') : t('discordThread.willNotPing');
-  if (action === 'reopen') return t('discordThread.confirmReopen', {ping: mark});
-  if (action === 'close') return t('discordThread.confirmClose', {ping: mark});
-  return t('discordThread.confirmCreate', {ping: mark});
+  const values = {ping: mark, team: discordThreadTeamName(t, team)};
+  if (action === 'reopen') return t('discordThread.confirmReopen', values);
+  if (action === 'close') return t('discordThread.confirmClose', values);
+  return t('discordThread.confirmCreate', values);
 }
 
 export function mergeRatingThreadState(card, next) {

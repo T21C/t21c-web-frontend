@@ -101,9 +101,14 @@ export const canAssignCurationType = (userFlags, curationAbilities) => {
   const userFlagsBigInt = BigInt(userFlags || 0);
   const curationAbilitiesBigInt = BigInt(curationAbilities || 0);
   
-  // Super admins and head curators can assign all curation types
-  if ((userFlagsBigInt & permissionFlags.SUPER_ADMIN) !== 0n || // SUPER_ADMIN
-      (userFlagsBigInt & permissionFlags.HEAD_CURATOR) !== 0n) {  // HEAD_CURATOR
+  if ((userFlagsBigInt & permissionFlags.SUPER_ADMIN) !== 0n) {
+    return true;
+  }
+  // Rating managers never assign curation types, even if a curator bit is also set.
+  if ((userFlagsBigInt & permissionFlags.RATER) !== 0n) {
+    return false;
+  }
+  if ((userFlagsBigInt & permissionFlags.HEAD_CURATOR) !== 0n) {
     return true;
   }
 

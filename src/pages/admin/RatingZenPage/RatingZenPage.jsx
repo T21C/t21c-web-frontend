@@ -32,7 +32,7 @@ import {
   communityTagHoverTitle,
   selectLevelCardDisplayTags,
 } from '@/utils/communityTags';
-import { canModerateCuration, canUseCurationZen, hasAnyFlag, hasFlag, permissionFlags } from '@/utils/UserPermissions';
+import { canModerateCuration, canUseCurationZen, hasFlag, isRatingManager, permissionFlags } from '@/utils/UserPermissions';
 import toast from 'react-hot-toast';
 import { createViewDurationTracker } from '@/utils/viewDurationTracker';
 import { isAutoraterDetail } from '@/utils/autorater';
@@ -334,13 +334,7 @@ const RatingZenPage = ({ mode = 'difficulty' }) => {
     || (currentRequestBand === 'P' && includeP)
     || (currentRequestBand === 'G' && includeG)
     || (currentRequestBand === 'U' && includeU);
-  const isAdminRater = Boolean(
-    user && hasAnyFlag(user, [
-      permissionFlags.SUPER_ADMIN,
-      permissionFlags.RATER,
-      ...(isCurationMode ? [permissionFlags.CURATOR, permissionFlags.HEAD_CURATOR] : []),
-    ])
-  );
+  const isAdminRater = isRatingManager(user);
   const alreadyRated = Boolean(
     cardOutcomes[index] === 'rated' ||
       cardOutcomes[index] === 'peeked' ||

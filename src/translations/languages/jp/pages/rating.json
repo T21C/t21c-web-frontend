@@ -78,7 +78,7 @@
     "byAdded": "追加日"
   },
   "search": {
-    "placeholder": "レベル名、クリエイター、難易度で検索"
+    "placeholder": "レベルを検索（field:value）"
   },
   "labels": {
     "totalRatings": "{{count}}件のレーティング",

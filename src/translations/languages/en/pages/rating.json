@@ -78,7 +78,7 @@
     "byAdded": "Date added"
   },
   "search": {
-    "placeholder": "Search by level name, creator, or difficulty"
+    "placeholder": "Search levels (field:value)"
   },
   "labels": {
     "totalRatings": "{{count}} ratings",

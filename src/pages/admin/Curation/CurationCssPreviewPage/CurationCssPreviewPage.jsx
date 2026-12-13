@@ -8,7 +8,7 @@ import toast from 'react-hot-toast';
 import LevelDetailPage from '@/pages/common/Level/LevelDetailPage/LevelDetailPage';
 import { ABILITIES, hasBit } from '@/utils/Abilities';
 import { canAssignCurationType, getCurationTypesResolved } from '@/utils/curationTypeUtils';
-import { hasAnyFlag, permissionFlags } from '@/utils/UserPermissions';
+import { canCurate, canModerateCuration, hasAnyFlag, permissionFlags } from '@/utils/UserPermissions';
 import { useAuth } from "@/contexts/AuthContext";
 import { useDifficultyContext } from '@/contexts/DifficultyContext';
 import './curationcsspreviewpage.css';
@@ -33,9 +33,9 @@ const CurationCssPreviewPage = () => {
 
   // Check if user can access this curation
   const canAccessCuration = (curation) => {
-    if (!curation || !user) return false;
+    if (!curation || !user || !canCurate(user)) return false;
 
-    if (hasAnyFlag(user, [permissionFlags.SUPER_ADMIN, permissionFlags.HEAD_CURATOR])) {
+    if (canModerateCuration(user)) {
       return true;
     }
     if (!hasAnyFlag(user, [permissionFlags.CURATOR])) {

@@ -8,7 +8,7 @@ import './curationeditpopup.css';
 import toast from 'react-hot-toast';
 import ThumbnailUpload from '@/components/common/upload/ThumbnailUpload';
 import { hasAbility, canAssignCurationType } from '@/utils/curationTypeUtils';
-import { hasAnyFlag, permissionFlags } from '@/utils/UserPermissions';
+import { canCurate, canModerateCuration, hasAnyFlag, permissionFlags } from '@/utils/UserPermissions';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatCreatorDisplay, ICON_SIZE, selectIconSize } from '@/utils/Utility';
 import { ItemPickManager } from '@/components/common/selectors';
@@ -80,10 +80,10 @@ const CurationEditPopup = ({
       .filter(Boolean);
   }, [form.typeIds, curationTypes, typesFromApi]);
 
-  const isElevatedCurationUser = user && hasAnyFlag(user, [permissionFlags.SUPER_ADMIN, permissionFlags.HEAD_CURATOR]);
+  const isElevatedCurationUser = user && canModerateCuration(user);
 
   const canManageThisCuration = useMemo(() => {
-    if (!user) return false;
+    if (!user || !canCurate(user)) return false;
     if (isElevatedCurationUser) return true;
     // Empty-type curations: only curator (matches server requireCurationPermission).
     if (!hasAnyFlag(user, [permissionFlags.CURATOR])) {

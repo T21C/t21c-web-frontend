@@ -20,7 +20,7 @@ import { UserManagementPopup } from '@/components/popups/Users';
 import { toast } from 'react-hot-toast';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { CurationModeHeader } from '../CurationModeSwitch';
-import { canModerateCuration, hasAnyFlag, hasFlag, permissionFlags } from '@/utils/UserPermissions';
+import { canCurate, canModerateCuration, hasAnyFlag, hasFlag, permissionFlags } from '@/utils/UserPermissions';
 import { canAssignCurationType } from '@/utils/curationTypeUtils';
 import { formatCreatorDisplay, ICON_SIZE, selectIconSize } from '@/utils/Utility';
 import { FacetQueryBuilder } from '@/components/common/selectors';
@@ -277,8 +277,8 @@ const CurationPage = () => {
 
   /** Same rules as CurationEditPopup `canManageThisCuration`: every type must be assignable (strict); OR was wrong here. */
   const canManageCuration = (curation) => {
-    if (!curation || !user) return false;
-    if (hasAnyFlag(user, [permissionFlags.SUPER_ADMIN, permissionFlags.HEAD_CURATOR])) {
+    if (!curation || !user || !canCurate(user)) return false;
+    if (canModerateCuration(user)) {
       return true;
     }
     // Empty-type curations: only curator (matches server requireCurationPermission).
@@ -621,7 +621,7 @@ const CurationPage = () => {
             />
             </div>
           </div>
-          { hasAnyFlag(user, [permissionFlags.SUPER_ADMIN, permissionFlags.HEAD_CURATOR, permissionFlags.CURATOR]) && (
+          { canCurate(user) && (
           <div className="curation-add-buttons__group">
             <button
               type="button"

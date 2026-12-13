@@ -1,0 +1,76 @@
+/* tuf-search: #ratingQueueSearch #rating #search */
+
+.admin-rating-page .rating-queue-search {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-bottom: 0.75rem;
+}
+
+.admin-rating-page .admin-rating-body .rating-queue-search .search-section,
+.admin-rating-page .admin-rating-body .rating-queue-search .input-setting {
+  margin: 0;
+}
+
+.admin-rating-page .rating-queue-search .tuf-collapsible--open {
+  margin-top: 0.75rem;
+}
+
+.admin-rating-page .rating-queue-search .filter,
+.admin-rating-page .rating-queue-search .sort,
+.admin-rating-page .rating-queue-search .state-switches {
+  margin-bottom: 0;
+  gap: 0.75rem;
+}
+
+.admin-rating-page .admin-rating-body .rating-queue-search .setting-title {
+  margin-bottom: 0;
+}
+
+.admin-rating-page .admin-rating-body .rating-queue-search .sort .sort-option,
+.admin-rating-page .rating-queue-search .filter-section {
+  gap: 0.75rem;
+}
+
+.admin-rating-page .rating-queue-search .filter-row--slider {
+  width: 100%;
+}
+
+.admin-rating-page .rating-queue-search .filter-row--slider .difficulty-slider-container {
+  width: 100%;
+}
+
+.admin-rating-page .rating-queue-search .q-toggle-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0.2rem;
+  border: none;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+}
+
+.admin-rating-page .rating-queue-search .q-toggle-button.active {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.admin-rating-page .rating-queue-search .q-toggle-button img {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.admin-rating-page .rating-queue-search .state-switches .pgu-band-filter,
+.admin-rating-page .rating-queue-search .state-switches .view-mode-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.admin-rating-page .rating-queue-search .state-switches .pgu-band-filter__items {
+  display: flex;
+  gap: 0.75rem;
+}

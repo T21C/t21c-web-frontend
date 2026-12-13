@@ -4186,6 +4186,7 @@ const LevelDetailPageContent = ({ mockData = null }) => {
       {showLinkedLevelsPopup && (
         <LinkedLevelsPopup
           currentLevelId={Number(effectiveId)}
+          currentLevel={res.level}
           groupId={linkedShare.groupId}
           levels={linkedLevels}
           canEdit={isSuperAdmin}
