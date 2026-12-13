@@ -48,6 +48,7 @@ import {
   reportEvidenceUrls,
 } from './levelRequestShared';
 import { useUnsavedClose } from '@/hooks/useUnsavedClose';
+import { isBuiltinOtherSlug } from '@/utils/ruleOther';
 import { useArchiveFilePaste } from '@/hooks/useArchiveFilePaste';
 import { collectLevelReferenceIds, getLevelReferences, peekLevelReferences } from '@/utils/levelReferences';
 import { LevelMentionField } from '@/components/misc';
@@ -397,10 +398,14 @@ const LevelRequestFormPopup = ({
   const reportOptions = useMemo(() => {
     const groups = reportGroups || [];
     const grouped = groups
-      .filter((group) => (group.rules || []).length > 0)
+      .map((group) => ({
+        ...group,
+        rules: (group.rules || []).filter((rule) => !isBuiltinOtherSlug(rule.slug)),
+      }))
+      .filter((group) => group.rules.length > 0)
       .map((group) => ({
         label: group.title || group.slug,
-        options: (group.rules || []).map((rule) => ({
+        options: group.rules.map((rule) => ({
           value: rule.slug,
           label: rule.title || rule.slug,
         })),

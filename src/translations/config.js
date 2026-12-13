@@ -3,7 +3,7 @@ import { initReactI18next } from 'react-i18next';
 import { loadTranslations } from './utils/loadTranslations';
 import { translationKeyMarkProcessor } from './translationKeyMark';
 
-import { persistAppLanguage, readBootLanguage } from '@/utils/clientPreferences';
+import { persistAppLanguage, persistBrowserLanguage, readBootLanguage } from '@/utils/clientPreferences';
 
 const DEFAULT_LANGUAGE = 'en';
 const NAMESPACES = ['common', 'pages', 'components'];
@@ -43,20 +43,47 @@ export const ensureLanguageLoaded = async (lang) => {
   return normalizedLanguage;
 };
 
-export const changeAppLanguage = async (lang, { persist = true } = {}) => {
-  const normalizedLanguage = await ensureLanguageLoaded(lang);
+let languageRequestId = 0;
+let languageChangeQueue = Promise.resolve();
 
-  await i18next.changeLanguage(normalizedLanguage);
-  if (persist) {
-    try {
-      localStorage.setItem('appLanguage', normalizedLanguage);
-    } catch {
-      /* ignore quota / private mode */
-    }
-    persistAppLanguage(normalizedLanguage);
+/**
+ * `persist: true` saves the account preference and this browser.
+ * `persist: 'browser'` saves only the manual pick in localStorage.
+ * `persist: false` changes the live language and writes neither.
+ * A newer call wins if an older load is still in flight.
+ */
+export const changeAppLanguage = (lang, { persist = true } = {}) => {
+  const requestId = ++languageRequestId;
+  const requested = normalizeLanguage(lang);
+  if (persist === true || persist === 'browser') {
+    persistBrowserLanguage(requested);
   }
 
-  return normalizedLanguage;
+  const task = languageChangeQueue.then(async () => {
+    if (requestId !== languageRequestId) {
+      return normalizeLanguage(i18next.resolvedLanguage || i18next.language);
+    }
+
+    const normalizedLanguage = await ensureLanguageLoaded(requested);
+    if (requestId !== languageRequestId) {
+      return normalizeLanguage(i18next.resolvedLanguage || i18next.language);
+    }
+
+    await i18next.changeLanguage(normalizedLanguage);
+    if (requestId !== languageRequestId) return normalizedLanguage;
+
+    if (persist === true || persist === 'browser') {
+      persistBrowserLanguage(normalizedLanguage);
+    }
+    if (persist === true) {
+      persistAppLanguage(normalizedLanguage);
+    }
+
+    return normalizedLanguage;
+  });
+
+  languageChangeQueue = task.then(() => undefined, () => undefined);
+  return task;
 };
 
 const initializeTranslations = async () => {
@@ -91,6 +118,7 @@ const initializeTranslations = async () => {
     await ensureLanguageLoaded(currentLang);
   }
 
+  if (languageRequestId !== 0) return;
   await i18next.changeLanguage(currentLang);
 };
 

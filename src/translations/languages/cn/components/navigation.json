@@ -64,11 +64,11 @@
         "privacyPolicy": "隐私政策",
         "aboutUs": "关于我们",
         "resources": "资料",
-        "censorRules": "Censored 判定条件",
         "mods": "模组",
         "apiDocs": "API 文档",
         "assets": "资源",
-        "developers": "开发者门户"
+        "developers": "开发者门户",
+        "rules": "规则"
       },
       "user": {
         "myProfile": "个人资料",
@@ -94,7 +94,7 @@
         "artists": "艺术家",
         "keyboards": "键盘信息",
         "resources": "资料",
-        "badges": "徽章",
+        "badges": "勋章",
         "rules": "规则"
       }
     },

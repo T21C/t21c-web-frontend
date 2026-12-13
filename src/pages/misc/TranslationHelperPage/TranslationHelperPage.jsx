@@ -29,10 +29,10 @@ import {
 import { watchLanguageFolder } from '@/utils/translationHelper/folderWatch';
 import {
   createLanguageFile,
+  enqueueLanguageFileWrite,
   initializeEmptyLanguageFolder,
   loadEnglishTranslationCatalog,
   readLanguageFolder,
-  writeLanguageFile,
 } from '@/utils/translationHelper/languageFolder';
 import {
   diffTranslationFile,
@@ -61,6 +61,7 @@ const TranslationHelperPage = () => {
   const attachFolderRef = useRef(async () => false);
   const rememberedHandleRef = useRef(null);
   const ownWriteUntilRef = useRef(0);
+  const pendingWritesRef = useRef(0);
   const reloadFromDiskRef = useRef(async () => {});
   const [folderEpoch, setFolderEpoch] = useState(0);
   const [active, setActive] = useState(true);
@@ -113,6 +114,19 @@ const TranslationHelperPage = () => {
 
   const markOwnWrite = () => {
     ownWriteUntilRef.current = Date.now() + 2000;
+  };
+
+  const diskWritePending = () => (
+    pendingWritesRef.current > 0 || Date.now() < ownWriteUntilRef.current
+  );
+
+  const queueLanguageWrite = (record) => {
+    pendingWritesRef.current += 1;
+    markOwnWrite();
+    return enqueueLanguageFileWrite(record).finally(() => {
+      pendingWritesRef.current -= 1;
+      markOwnWrite();
+    });
   };
 
   refreshFileProgressRef.current = (relativePath, json) => {
@@ -242,12 +256,17 @@ const TranslationHelperPage = () => {
         }
         setNestedValue(record.json, located.innerPath, incoming.value);
         setNestedValue(resourcesRef.current[located.ns], located.resourcePath, incoming.value);
-        markOwnWrite();
-        await writeLanguageFile(record);
         revisionRef.current += 1;
         publishBundleRef.current();
         refreshFileProgressRef.current(located.relativePath, record.json);
         replySaved(incoming.tabId, incoming.fullKey, true);
+        queueLanguageWrite(record).catch(() => {
+          try {
+            replySaved(incoming.tabId, incoming.fullKey, false, 'write');
+          } catch {
+            // The helper channel can close before a background write finishes.
+          }
+        });
       } catch {
         replySaved(incoming.tabId, incoming.fullKey, false, 'write');
       }
@@ -319,7 +338,7 @@ const TranslationHelperPage = () => {
 
   reloadFromDiskRef.current = async () => {
     const root = folderRef.current;
-    if (!root || Date.now() < ownWriteUntilRef.current) return;
+    if (!root || diskWritePending()) return;
     try {
       const loaded = await readLanguageFolder(root, filesRef.current);
       let changed = loaded.files.size !== filesRef.current.size;
@@ -354,7 +373,7 @@ const TranslationHelperPage = () => {
     return watchLanguageFolder({
       root: folderRef.current,
       getFiles: () => filesRef.current,
-      isOwnWrite: () => Date.now() < ownWriteUntilRef.current,
+      isOwnWrite: diskWritePending,
       onExternalChange: () => {
         reloadFromDiskRef.current();
       },
@@ -506,8 +525,7 @@ const TranslationHelperPage = () => {
     try {
       record.json = json;
       applyFileToResources(notepad.relativePath, json);
-      markOwnWrite();
-      await writeLanguageFile(record);
+      await queueLanguageWrite(record);
       revisionRef.current += 1;
       publishBundleRef.current();
       refreshFileProgressRef.current(notepad.relativePath, json);

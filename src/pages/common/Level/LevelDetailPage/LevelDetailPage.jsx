@@ -35,7 +35,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useZenMode } from "@/contexts/ZenModeContext";
 import api from "@/utils/api";
 import { useDifficultyContext } from "@/contexts/DifficultyContext";
-import { MetaTags, ScoreV2GraphDropdown, PpBasescoreEditTooltip } from "@/components/common/display";
+import { ArtistGenAiChip, MetaTags, ScoreV2GraphDropdown, PpBasescoreEditTooltip } from "@/components/common/display";
 import { buildLevelMeta } from "@/utils/meta";
 import { StatusBanner } from "@/components/common/display/StatusBanner/StatusBanner";
 import LevelCensorReasons from "@/components/levels/LevelCensorReasons";
@@ -477,6 +477,7 @@ const FullInfoPopup = ({ level, onClose, videoDetail, difficulty, onArtistClick 
               >
                 {artist?.name ?? '—'}
               </span>
+              <ArtistGenAiChip artist={artist} />
               {idx < artists.length - 1 ? <span className="each-info__artist-sep"> & </span> : null}
             </span>
           ))}
@@ -1098,10 +1099,7 @@ const CurationHistoryList = ({ curationHistory, curationTypesDict }) => {
               <span className="curation-history-arrow">➔</span>
               <CurationHistoryTypeIcons typeIds={entry.newTypeIds} curationTypesDict={curationTypesDict} />
               <div className="curation-history-meta">
-                <span>{formatDate(entry.createdAt, i18next?.language)}</span>
-                {entry.user && (
-                  <span className="curation-history-user">{entry.user.username || entry.changedBy}</span>
-                )}
+                <span className="curation-history-date">{formatDate(entry.createdAt, i18next?.language)}</span>
               </div>
             </div>
           </div>
@@ -2603,6 +2601,7 @@ const LevelDetailPageContent = ({ mockData = null }) => {
             >
               {artist.name}
             </span>
+            <ArtistGenAiChip artist={artist} />
             {index < level.songObject?.artists.length - 1 && 
               <span className="level-artist-separator"> & </span>}
           </div>

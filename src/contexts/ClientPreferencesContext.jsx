@@ -6,6 +6,7 @@ import { useClientPreference } from '@/hooks/useClientPreference';
 import { getTranslationHighlight } from '@/utils/translationHelper/highlightState';
 import {
   CLIENT_PREF_KEYS,
+  readStoredAppLanguage,
   setAccountPreferencesListener,
   syncClientPreferencesWithUser,
 } from '@/utils/clientPreferences';
@@ -32,11 +33,11 @@ export function ClientPreferencesProvider({ children }) {
   useEffect(() => installConfirmShortcutListener(), []);
 
   useEffect(() => {
-    const lang = typeof savedLanguage === 'string' && savedLanguage
-      ? savedLanguage
-      : suggestedLanguage;
-    if (typeof lang !== 'string' || !lang) return;
     if (getTranslationHighlight().preview) return;
+    const stored = readStoredAppLanguage();
+    const lang = stored
+      || (typeof savedLanguage === 'string' && savedLanguage ? savedLanguage : suggestedLanguage);
+    if (typeof lang !== 'string' || !lang) return;
     const current = normalizeLanguage(i18next.resolvedLanguage || i18next.language);
     if (current === normalizeLanguage(lang)) return;
     void changeAppLanguage(lang, { persist: false });

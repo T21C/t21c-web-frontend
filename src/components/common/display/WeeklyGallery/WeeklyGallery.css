@@ -129,6 +129,7 @@
 .weekly-gallery__curation-icons-row {
   display: flex;
   gap: 0.15rem;
+  height: fit-content;
   margin-left: auto;
   justify-content: flex-end;
 }

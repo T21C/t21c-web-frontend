@@ -32,8 +32,8 @@
     "submitterRecordTooltip": "已通过 {{accepted}} 个，已拒绝 {{declined}} 个",
     "evidence": "凭证：",
     "notes": "备注",
-    "tagsEmpty": "未申请标签",
-    "notesPlaceholder": "可选备注，供管理员查看"
+    "notesPlaceholder": "可选备注，供管理员查看",
+    "tagsEmpty": "未申请任何标签"
   },
   "buttons": {
     "manageCreator": "管理创作者",

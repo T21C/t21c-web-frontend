@@ -9,7 +9,7 @@ import { useDifficultyContext } from '@/contexts/DifficultyContext';
 import { getYouTubeThumbnailUrl } from '@/utils/videoLink';
 import { getBilibiliCoverUrl } from '@/utils/bilibiliCover';
 import { getDouyinCoverUrl } from '@/utils/douyinCover';
-
+import { Tooltip } from 'react-tooltip';
 const WeeklyGallery = ({ 
   curations = [], 
   autoScroll = false, 
@@ -330,7 +330,7 @@ const WeeklyGallery = ({
                         <div className="weekly-gallery__song-title">{levelRow?.song || 'Unknown Song'}</div>
                         <div className="weekly-gallery__artist-name">{levelRow?.artist || 'Unknown Artist'}</div>
                       </div>
-                      <div className="weekly-gallery__curation-icons-row">
+                      <div className="weekly-gallery__curation-icons-row" data-tooltip-id={`weekly-gallery-curation-icons-tooltip-${index}`}>
                         {typeIcons.map((t, ti) => {
                           const iconSrc =
                             (t?.id != null && curationTypesDict?.[t.id]?.icon) || t?.icon || null;
@@ -340,6 +340,7 @@ const WeeklyGallery = ({
                             </div>
                           ) : null;
                         })}
+                        <Tooltip place="bottom" id={`weekly-gallery-curation-icons-tooltip-${index}`} content={typeIcons.map((t) => t.name).join(', ')}/>
                       </div>
                     </div>
                   </div>

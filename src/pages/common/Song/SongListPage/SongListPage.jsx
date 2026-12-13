@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import { VirtualList } from '@/components/common/VirtualList';
 import api from '@/utils/api';
-import { MetaTags } from '@/components/common/display';
+import { ArtistGenAiChip, MetaTags } from '@/components/common/display';
 import { buildStaticPageMeta } from '@/utils/meta';
 import { normalizeSongSearchQuery } from '@/utils/normalizeEntitySearchQuery';
 import { AdvancedSearchBar } from '@/components/common/AdvancedSearch';
@@ -384,6 +384,7 @@ const SongListPage = () => {
                             />
                           )}
                           <span className="artist-name">{credit.artist?.name || 'Unknown'}</span>
+                          <ArtistGenAiChip artist={credit.artist} link={false} />
                         </div>
                       ))}
                       {song.credits.length > 2 && (

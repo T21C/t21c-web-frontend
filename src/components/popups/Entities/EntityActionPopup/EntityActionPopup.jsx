@@ -11,6 +11,7 @@ import { isCdnSupportedImageMimeType } from '@/config/constants/cdnImageAccept';
 import { UpdateTab, MergeTab, SplitTab, AliasesTab, LinksTab, CreditsTab, EvidenceTab, LevelSuffixTab, RelationsTab } from './tabs';
 import { CloseButton } from '@/components/common/buttons';
 import {
+  artistGenAiStanceSelectOptions,
   artistVerificationSelectOptions,
   songVerificationSelectOptions,
 } from '@/utils/verificationStates';
@@ -33,6 +34,7 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
       : (artist?.verificationState || 'unverified')
   );
   const [tufVerified, setTufVerified] = useState(!!entity?.tufVerified);
+  const [genAiStance, setGenAiStance] = useState(artist?.genAiStance || 'none');
   const [dedupeClears, setDedupeClears] = useState(!!(type === 'song' && song?.dedupeClears));
   const [aliases, setAliases] = useState(artist?.aliases?.map(a => a.alias) || []);
   const [links, setLinks] = useState(artist?.links?.map(l => l.link) || []);
@@ -69,6 +71,7 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
   const verificationStateOptions = type === 'song'
     ? songVerificationSelectOptions(t)
     : artistVerificationSelectOptions(t);
+  const genAiStanceOptions = artistGenAiStanceSelectOptions(t);
 
   // Song-specific state
   const [credits, setCredits] = useState(type === 'song' ? (song?.credits || []) : []);
@@ -93,6 +96,9 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
       }
       setVerificationState(entity.verificationState || (type === 'song' ? 'pending' : 'unverified'));
       setTufVerified(!!entity.tufVerified);
+      if (type === 'artist') {
+        setGenAiStance(entity.genAiStance || 'none');
+      }
       if (type === 'song') {
         setDedupeClears(!!entity.dedupeClears);
       }
@@ -394,7 +400,7 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
         name: name.trim(),
         verificationState,
         tufVerified,
-        ...(type === 'song' ? {dedupeClears} : {}),
+        ...(type === 'song' ? {dedupeClears} : {genAiStance}),
       });
 
       // Update aliases
@@ -1011,6 +1017,9 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
               verificationStateOptions={verificationStateOptions}
               tufVerified={tufVerified}
               setTufVerified={setTufVerified}
+              genAiStance={genAiStance}
+              setGenAiStance={setGenAiStance}
+              genAiStanceOptions={genAiStanceOptions}
               dedupeClears={dedupeClears}
               setDedupeClears={setDedupeClears}
               handleUpdate={handleUpdate}

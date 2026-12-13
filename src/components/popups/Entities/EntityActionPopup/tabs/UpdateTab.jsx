@@ -20,6 +20,9 @@ export const UpdateTab = ({
   verificationStateOptions,
   tufVerified,
   setTufVerified,
+  genAiStance,
+  setGenAiStance,
+  genAiStanceOptions = [],
   dedupeClears,
   setDedupeClears,
   handleUpdate,
@@ -94,6 +97,18 @@ export const UpdateTab = ({
           width="100%"
         />
       </div>
+
+      {type === 'artist' && (
+        <div className="form-group">
+          <CustomSelect
+            label={tEntity('form.genAiStance', { defaultValue: 'GenAI stance' })}
+            options={genAiStanceOptions}
+            value={genAiStanceOptions.find(opt => opt.value === genAiStance) || genAiStanceOptions[0]}
+            onChange={(option) => setGenAiStance(option?.value || 'none')}
+            width="100%"
+          />
+        </div>
+      )}
 
       <div className="form-group">
         <label className="checkbox-label">

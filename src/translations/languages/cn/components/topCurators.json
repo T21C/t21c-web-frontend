@@ -1,10 +1,11 @@
 {
-  "title": "精选排行榜",
-  "loading": "正在加载精选排行榜……",
-  "noRaters": "未找到所选时间的精选人员",
-  "loadError": "加载精选排行榜失败",
+  "title": "精选委员排行榜",
+  "loading": "正在加载精选委员排行榜……",
+  "noRaters": "未找到所选时间的精选委员",
+  "loadError": "获取精选委员排行榜失败",
   "filters": {
-    "title": "筛选 & 数据"
+    "title": "筛选 & 数据",
+    "tl_comment": "???"
   },
   "dateSelector": {
     "startDate": "起始日期",
@@ -22,7 +23,7 @@
   "raterEntry": {
     "unknown": "未知用户",
     "stats": {
-      "totalRatings": "合计",
+      "totalRatings": "总计",
       "averagePerDay": "平均每天"
     }
   },

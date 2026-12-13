@@ -8,7 +8,7 @@ import { Link } from 'react-router-dom';
 import { VirtualList } from '@/components/common/VirtualList';
 import api from '@/utils/api';
 import { useDebouncedRequest } from '@/hooks/useDebouncedRequest';
-import { MetaTags } from '@/components/common/display';
+import { ArtistGenAiChip, MetaTags } from '@/components/common/display';
 import { buildStaticPageMeta } from '@/utils/meta';
 import { normalizeArtistSearchQuery } from '@/utils/normalizeEntitySearchQuery';
 import { SearchField } from '@/components/common/SearchField';
@@ -251,6 +251,7 @@ const ArtistListPage = () => {
                         {t('verification.tuf_verified', { ns: 'common' })}
                       </span>
                     )}
+                    <ArtistGenAiChip artist={artist} link={false} />
                   </div>
                 </div>
               </Link>

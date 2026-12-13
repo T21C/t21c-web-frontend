@@ -29,7 +29,7 @@
     "muteChartClears": "关闭此谱面的通关通知",
     "unmuteChartClears": "开启此谱面的通关通知",
     "purePerfectScore": "完美无瑕分数：{{score}}",
-    "referenceLevel": "这是 {{diffName}} 的参考关卡"
+    "referenceLevel": "此关卡为{{diffName}}的参考关卡"
   },
   "links": {
     "download": "下载关卡",
@@ -140,9 +140,9 @@
   },
   "curationHistory": {
     "header": "精选历史",
-    "open": "显示精选历史",
+    "open": "查看精选历史",
     "close": "关闭精选历史",
-    "empty": "无"
+    "empty": "暂无记录"
   },
   "rerateHistory": {
     "header": "重评历史",
@@ -168,7 +168,7 @@
     "tooltipEPerfect": "稍快/慢",
     "tooltipEarly": "太快/慢",
     "disablePP": "隐藏完美无瑕",
-    "legendThisLevel": "本关",
+    "legendThisLevel": "本关卡",
     "legendDefault": "默认",
     "judgementsAria": "判定分布",
     "judgementMiss": "提前",
@@ -179,14 +179,14 @@
     "judgementLate": "太慢"
   },
   "toCurationPending": {
-    "header": "精选进行中……",
-    "number": "精选编号",
+    "header": "正在精选评级中……",
+    "number": "精选评级",
     "message": "精选信息",
-    "noDetails": "未填写精选详情。",
-    "open": "查看精选"
+    "noDetails": "未填写额外精选信息。",
+    "open": "在精选页面中查看"
   },
   "toRatePending": {
-    "header": "重评进行中……",
+    "header": "正在重评中……",
     "rerateNumber": "请求评级",
     "requesterFR": "请求评级",
     "rerateMessage": "重评信息",

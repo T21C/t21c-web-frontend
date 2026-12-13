@@ -227,6 +227,30 @@
   margin: 1rem auto auto auto;
 }
 
+.level-submission-page .level-submission-page__genai-ack {
+  display: flex;
+  margin: 1rem 1rem 0;
+}
+
+.level-submission-page .level-submission-page__genai-ack-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  color: var(--color-white);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.level-submission-page .level-submission-page__genai-ack-label a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.level-submission-page .level-submission-page__submit-wrap {
+  display: flex;
+  width: 100%;
+}
+
 .level-submission-page .thumbnail-container {
   position: relative;
   width: 100%;
@@ -365,10 +389,16 @@
 }
 
 .level-submission-page form .info .creator-row {
+  position: relative;
   display: flex;
   gap: 1rem;
   align-items: center;
   margin-bottom: 0.5rem;
+}
+
+
+.level-submission-page form .info .add-creator-btn.pad {
+  margin-right: 3.5rem;
 }
 
 .level-submission-page form .info .creator-action-btn {
@@ -385,8 +415,23 @@
 }
 
 .level-submission-page form .info .add-creator-btn {
-  margin-top: 0.5rem;
-  font-size: 0.9rem;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 0.1rem 0.35rem;
+  width: fit-content;
+  transform: translateY(100%);
+  justify-content: flex-start;
+  align-self: flex-start;
+  font-size: 0.8rem;
+  font-weight: 400;
+  text-shadow: none;
+}
+
+.level-submission-page form .info .add-creator-btn__mark {
+  font-size: 0.95em;
+  line-height: 1;
+  opacity: 0.75;
 }
 
 .level-submission-page form .info .remove-creator-btn {
@@ -442,8 +487,7 @@
 }
 
 .level-submission-page .pending-profiles-warning {
-  background-color: var(--btn-neutral-dark);
-  border: 1px solid var(--btn-neutral-elevated);
+  background-color: var(--color-white-t5);
   border-radius: 8px;
   padding: 20px;
   margin: 20px 0;
@@ -677,20 +721,27 @@
   }
 
   .level-submission-page form .info .creator-row {
-    flex-direction: column;
-    gap: 0.5rem;
     align-items: stretch;
   }
 
   .level-submission-page form .info .creator-action-btn {
-    width: 100%;
+
     justify-content: center;
-    padding: 0.8rem 1rem;
+    padding: 0.5rem;
   }
+
+  .level-submission-page form .info .add-creator-btn {
+    width: fit-content;
+    justify-content: flex-start;
+    margin-left: 0.5rem;
+    padding: 0.1rem 0.35rem;
+    font-size: 0.8rem;
+  }
+
 
   .level-submission-page form .info .remove-creator-btn {
     min-width: auto;
-    width: 100%;
+
   }
 
   .level-submission-page .zip-upload-section {

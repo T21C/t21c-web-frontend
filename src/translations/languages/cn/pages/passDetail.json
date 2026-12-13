@@ -82,7 +82,7 @@
     "baseScore": "{{score}}分",
     "credits": {
       "team": "{{team}}",
-      "charter": "由 {{charter}} 制作轨道",
+      "charter": "由 {{charter}} 采音",
       "vfxer": "由 {{vfxer}} 制作特效"
     }
   },
@@ -151,7 +151,7 @@
         "value": "{{count}}"
       },
       "perfectMinus": {
-        "label": "完美-",
+        "label": "-完美",
         "value": "{{count}}"
       },
       "perfectPlus": {
@@ -177,6 +177,10 @@
       "tooLate": {
         "label": "太慢！！",
         "value": "{{count}}"
+      },
+      "xPerfect": {
+        "label": "X完美",
+        "value": "{{count}}"
       }
     }
   },
@@ -184,8 +188,8 @@
     "label": "体感说明"
   },
   "details": {
-    "label": "详细说明",
-    "showMore": "阅读更多",
+    "label": "补充说明",
+    "showMore": "展开",
     "showLess": "收起"
   },
   "video": {
@@ -200,7 +204,7 @@
   "actions": {
     "hide": "隐藏",
     "unhide": "取消隐藏",
-    "report": "举报通关"
+    "report": "举报通关记录"
   },
   "confirm": {
     "hide": {

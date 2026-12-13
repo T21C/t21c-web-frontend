@@ -32,12 +32,12 @@
       "copyNotes": "复制备注",
       "discordThread": "创建 Discord 子区",
       "discordThreadClose": "关闭 Discord 子区",
-      "discordThreadReopen": "重新打开 Discord 子区",
-      "discordThreadClosed": "已关闭的 Discord 子区"
+      "discordThreadReopen": "重开 Discord 子区",
+      "discordThreadClosed": "已关闭 Discord 子区"
     },
     "errors": {
-      "commentLength": "理由必须不超过{{max}}个字符",
-      "commentRequired": "Censored 评级需要理由",
+      "commentLength": "理由最多 {{max}} 个字符",
+      "commentRequired": "对于 Censored 评级需要理由",
       "saveFailed": "更改保存失败",
       "updateFailed": "评级更新失败",
       "unsavedChanges": "你有未保存的更改，确定要退出吗？",
@@ -52,7 +52,7 @@
     },
     "placeholders": {
       "requiredComment": "请解释为什么你给这个关卡评 Censored……",
-      "difficultyInput": "输入难度……",
+      "difficultyInput": "请输入难度……",
       "communityComment": "请提供一个你的评级的理由……"
     },
     "accuracy": {
@@ -66,7 +66,7 @@
     },
     "confirmations": {
       "deleteRating": "你确定删除 {{username}} 的评级吗？",
-      "discordThread": "为此评级创建一个 Discord 投票子区？该谱面将作为投票卡片保留在评级页面上。",
+      "discordThread": "为此评级创建 Discord 投票子区？此关卡将在评级页面中标记为投票卡片。",
       "unsavedDraft": {
         "title": "未保存评级",
         "body": "暂存为草稿，可放弃修改或以后继续编辑。",
@@ -75,29 +75,29 @@
       }
     },
     "curation": {
-      "chart": "Chart (C/O)",
-      "vfx": "VFX (V)",
-      "misc": "Misc",
+      "chart": "谱面 (C/O)",
+      "vfx": "特效 (V)",
+      "misc": "杂项",
       "chartPlaceholder": "C2 或 C0-1",
       "chartHighPlaceholder": "范围上限（可选）",
       "vfxPlaceholder": "V2 或 V0-1",
       "vfxHighPlaceholder": "范围上限（可选）",
-      "commentPlaceholder": "评论（可选）",
+      "commentPlaceholder": "备注（可选）",
       "otherPicks": "其他选择",
       "currentTypes": "当前类型：",
       "notRequested": "未请求",
-      "columnChart": "Chart",
-      "columnVfx": "VFX",
-      "columnMisc": "Misc",
+      "columnChart": "谱面",
+      "columnVfx": "特效",
+      "columnMisc": "杂项",
       "average": "平均值：",
       "noAverage": "无",
       "noCurrentTypes": "无",
-      "noPicks": "尚未选择",
-      "settle": "确定",
+      "noPicks": "暂无选择",
+      "settle": "定级",
       "saved": "选择已保存",
       "settled": "精选类型已确定",
-      "settleRequired": "确定前至少需要选择一种类型",
-      "settleFailed": "确定精选类型失败"
+      "settleRequired": "至少需要一个类型才能定级",
+      "settleFailed": "无法确定精选类型"
     },
     "messages": {
       "ratingBanned": "你没有评级权限",
@@ -105,9 +105,9 @@
       "voteThread": "打开 Discord 子区",
       "discordThreadStarted": "Discord 子区已创建",
       "discordThreadClosed": "Discord 子区已关闭",
-      "discordThreadReopened": "Discord 子区已重新打开",
+      "discordThreadReopened": "Discord 子区已重新开启",
       "autorateSuccess": "自动评级成功",
-      "notesCopied": "已复制备注"
+      "notesCopied": "备注已复制"
     }
   },
   "ratingCard": {
@@ -138,27 +138,27 @@
       "editLevel": "编辑关卡",
       "copied": "已复制！",
       "copyLink": "复制链接",
-      "settle": "确定 {{difficulty}}",
-      "block": "屏蔽自动评级",
-      "unblock": "取消屏蔽"
+      "settle": "定级为 {{difficulty}}",
+      "block": "停用自动评级",
+      "unblock": "恢复自动评级"
     },
     "marks": {
-      "rankable": "可评级",
-      "ratingOff": "评级关闭",
-      "judgementLimit": "判定上限",
-      "keyLimit": "键数上限",
-      "blockedBy": "屏蔽者"
+      "rankable": "可定级",
+      "ratingOff": "评级已关闭",
+      "judgementLimit": "判定限制",
+      "keyLimit": "键数限制",
+      "blockedBy": "操作者"
     },
     "prompts": {
-      "blockReason": "为什么要屏蔽自动评级？留空则跳过原因。"
+      "blockReason": "请填写禁用自动评级的原因，留空可跳过。"
     },
     "messages": {
       "settleSuccess": "评级已确定",
-      "settleFailed": "无法确定该评级",
-      "blockSuccess": "已屏蔽自动评级",
-      "blockFailed": "无法屏蔽自动评级",
-      "unblockSuccess": "已取消屏蔽自动评级",
-      "unblockFailed": "无法取消屏蔽自动评级"
+      "settleFailed": "无法确定评级",
+      "blockSuccess": "已禁用自动评级",
+      "blockFailed": "禁用自动评级失败",
+      "unblockSuccess": "已恢复自动评级",
+      "unblockFailed": "恢复自动评级失败"
     }
   },
   "helpPopup": {
@@ -214,12 +214,10 @@
         "title": "可用筛选条件",
         "myRated": "我评过的",
         "myRatedDesc": "显示，隐藏，或仅显示你评过的关卡",
-        "requestBands": "AutoRater 等级",
-        "requestBandsDesc": "按 AutoRater 平均分隐藏行星(P)、银河(G)或宇宙(U)卡片",
-        "rankState": "状态",
-        "rankStateDesc": "显示所有卡片、仅显示可评级卡片，或仅显示评级关闭的卡片",
-        "fourVote": "评级数量",
-        "fourVoteDesc": "隐藏、显示或仅显示达到该评级数量的卡片"
+        "requestBands": "自动评级 PGU",
+        "requestBandsDesc": "隐藏自动评级为 P 级、G 级或 U 级的关卡",
+        "rankState": "评级状态",
+        "rankStateDesc": "显示所有卡片，或仅显示“可评级”或“评级已关闭”的卡片。"
       },
       "requirements": {
         "title": "需求",

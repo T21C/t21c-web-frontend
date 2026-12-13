@@ -9,7 +9,6 @@
   "emailVerification": "请验证邮箱地址以访问所有功能",
   "emailMissing": "请添加邮箱地址以访问所有功能",
   "banned": "你的账号已被封禁",
-  "passWarnings": "{{active}} 个警告已生效，{{pending}} 个正在等待宽限期结束。累计 {{cap}} 个警告后将封禁。",
   "bannedUntil": "你的账号已被封禁至 {{date}}",
   "accountScheduledDeletion": "你的账号已安排在 {{date}} 注销。在此之前可在“编辑个人资料”中取消。",
   "accountScheduledDeletionWithCreator": "你的账号已安排在 {{date}} 注销，并将移除创作者资料（删除参与信息、单人谱面软删除）。在此之前可在“编辑个人资料”中取消。",
@@ -72,7 +71,7 @@
       "open": "备注",
       "empty": "暂无备注。",
       "saved": "备注已保存",
-      "error": "无法保存备注"
+      "error": "备注保存失败"
     }
   },
   "bio": {
@@ -143,9 +142,9 @@
     "difficultyBreakdown": {
       "title": "通关记录统计列表",
       "includeDupes": "包含重击破",
-      "display": "显示",
       "expand": "展开",
-      "collapse": "收起"
+      "collapse": "收起",
+      "display": "显示为"
     },
     "rankHistory": {
       "title": "名次变化",
@@ -191,8 +190,6 @@
     "expandAria": "显示所有统计数据",
     "collapseAria": "收起统计数据",
     "difficultyHeaderGridCellTooltip": "{{name}} · {{count}} 个通关记录",
-    "difficultyFrameCreditPp": "{{count}} PP",
-    "difficultyFrameCreditWf": "{{count}} WF",
     "clearsByTypeTooltip": "通过的关卡数：{{count}}",
     "clearsByTypeTooltipWithReclears": "共{{unique}}个关卡，{{total}}个通关记录",
     "groups": {
@@ -269,7 +266,9 @@
       "GALACTIC": "G级谱面",
       "UNIVERSAL": "U级谱面",
       "SPECIAL": "特殊"
-    }
+    },
+    "difficultyFrameCreditPp": "{{count}}个完美无瑕",
+    "difficultyFrameCreditWf": "{{count}}个世界首通"
   },
   "modules": {
     "missing": "此模块无可展示项目。",
@@ -377,28 +376,28 @@
     "clears": "清除键位",
     "autoBind": "自动",
     "bindField": "键盘布局",
-    "clickLayout": "点击按键以切换。按住 Shift 拖动可翻转框内的每个按键。",
-    "clickSelect": "点击按键以切换。按住 Shift 拖动可翻转框内的每个按键。",
+    "clickLayout": "点击按键可切换其选中状态。按住 Shift 拖动，可反转框选范围内所有按键的选中状态。",
+    "clickSelect": "点击按键可切换其选中状态。按住 Shift 拖动，可反转框选范围内所有按键的选中状态。",
     "legend": {
       "toggle": "切换按键",
       "multiple": "多选",
-      "ghost": "切换幽灵键"
+      "ghost": "切换鬼键"
     },
     "selectAll": "全选",
     "deselectAll": "取消全选",
     "selectKeys": "请选择要编辑的按键。",
-    "layoutHint": "为本布局绑定按键。其他标签页会编辑已选按键。",
+    "layoutHint": "为此布局设置键位。其他选项卡用于编辑所选按键的设置。",
     "addSwitch": "添加轴体",
     "removeSwitch": "移除轴体",
     "switchN": "轴体 {{n}}",
-    "actuationVaries": "触发行程因键而异",
-    "rapidTriggerVaries": "Rapid Trigger 因键而异",
+    "actuationVaries": "各按键的触发行程不同",
+    "rapidTriggerVaries": "各按键的快速触发设置不同",
     "modes": {
       "label": "编辑模式",
-      "layout": "游戏布局",
+      "layout": "游戏键位",
       "switches": "轴体",
-      "actuation": "触发行程",
-      "rapidTrigger": "Rapid Trigger"
+      "actuation": "触发点",
+      "rapidTrigger": "快速触发"
     },
     "replaceLayout": "已有一个{{count}}键布局。是否使用已选键位替换？ ",
     "layoutCollision": "此键位已在一个现有{{count}}键布局中应用。如若替换请切换至那个布局。",
@@ -440,5 +439,6 @@
       "generic": "Discord 身份组刷新失败",
       "tooManyRequests": "请求过多。请稍后再试。（{{retryAfter}}）"
     }
-  }
-} 
+  },
+  "passWarnings": "已有{{active}}次警告生效，{{pending}}次警告处于宽限期内。{{cap}}次警告将导致封禁。"
+}

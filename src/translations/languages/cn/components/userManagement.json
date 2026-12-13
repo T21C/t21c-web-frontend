@@ -10,10 +10,10 @@
     }
   },
   "addUser": {
-    "placeholder": "搜索用户……",
+    "placeholder": "输入用户名",
     "button": "添加用户",
     "rolePlaceholder": "身份组",
-    "change": "更换"
+    "change": "更改"
   },
   "userEntry": {
     "unknown": "未知",
@@ -25,7 +25,7 @@
     "curator": "精选委员",
     "headCurator": "精选委员长",
     "submissionManager": "提交管理员",
-    "translator": "翻译"
+    "translator": "翻译员"
   },
   "errors": {
     "passwordRequired": "需要密码",
@@ -33,8 +33,8 @@
     "updateRoleFailed": "更新身份组失败",
     "loadFailed": "加载用户失败",
     "addFailed": "添加用户失败",
-    "selectUser": "请先选择用户",
-    "cannotRemoveOwnRole": "不能移除自己的管理身份组",
+    "selectUser": "请先选择一个用户",
+    "cannotRemoveOwnRole": "不能移除你自己的管理身份组",
     "userNotFound": "未找到用户"
   }
 }

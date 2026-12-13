@@ -20,6 +20,28 @@ export const ARTIST_VERIFICATION_STATES = [
   'ysmod_only',
 ];
 
+export const ARTIST_GEN_AI_STANCES = ['none', 'conditional', 'declined'];
+
+const ARTIST_GEN_AI_STANCE_DEFAULTS = {
+  none: 'None',
+  conditional: 'Conditional',
+  declined: 'Declined',
+};
+
+export function isRestrictingArtistGenAiStance(stance) {
+  return stance === 'conditional' || stance === 'declined';
+}
+
+export function artistGenAiStanceSelectOptions(t) {
+  return ARTIST_GEN_AI_STANCES.map((value) => ({
+    value,
+    label: t(`genAi.stance.${value}`, {
+      ns: 'common',
+      defaultValue: ARTIST_GEN_AI_STANCE_DEFAULTS[value],
+    }),
+  }));
+}
+
 export function verificationStateSelectOptions(t, states) {
   return states.map((value) => ({
     value,

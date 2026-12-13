@@ -446,7 +446,16 @@
 }
 
 .translation-notepad .translation-notepad__footer {
-  justify-content: flex-end;
+  justify-content: space-between;
+  margin: 0;
+}
+
+.translation-notepad .translation-notepad__position {
+  color: var(--color-white-t60);
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
 }
 
 @media (max-width: 800px) {

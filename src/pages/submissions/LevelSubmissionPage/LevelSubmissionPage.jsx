@@ -4,7 +4,7 @@ import { routes } from '@/api/routes';
 import "./levelsubmission.css";
 import placeholder from "@/assets/placeholder/3.png";
 import { useEffect, useRef, useState, useMemo } from "react";
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { resolveSubmissionVideoUrl } from "@/utils/resolveVideoUrl";
 import { getLocalVideoPreview, getVideoEmbedModifierClass, getVideoIframeReferrerPolicy, getVideoIframeScrolling } from "@/utils/videoLink";
 import { loadSubmissionVideoDetail } from "@/utils/fetchVideoDetail";
@@ -15,7 +15,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { validateFeelingRating, formatDate, truncateString } from "@/utils/Utility";
 import { Trans, useTranslation } from "react-i18next";
 import i18next from "i18next";
-import { StagingModeWarning, MetaTags } from "@/components/common/display";
+import { ArtistGenAiChip, StagingModeWarning, MetaTags } from "@/components/common/display";
 import { buildStaticPageMeta } from '@/utils/meta';
 import { ProfileSelector } from "@/components/common/selectors";
 import { LevelSelectionPopup, CDNTosPopup, ChartClearNotifyOptInPopup } from "@/components/popups/Levels";
@@ -30,7 +30,7 @@ import {
   ARCHIVE_ACCEPT_ATTR,
 } from '@/utils/zipUtils';
 import { zipLevelFileKey } from '@/components/popups/Levels/ZipLevelFilesList/ZipLevelFilesList';
-import { useNavigate } from "react-router-dom";
+import { isRestrictingArtistGenAiStance } from '@/utils/verificationStates';
 import { hasFlag, isUserBanned, permissionFlags } from "@/utils/UserPermissions";
 import { QuestionmarkCircleIcon } from "@/components/common/icons";
 import { Tooltip } from '@/components/common/display/Tooltip';
@@ -93,6 +93,19 @@ const displayArtistEvidenceLikelyRequired = (artistList) =>
     if (!a.id) return true;
     return !artistStateDoesNotRequireEvidenceDisplay(a.verificationState);
   });
+
+function AddCreatorButton({ onClick, children, pad = false }) {
+  return (
+    <button
+      className={`add-creator-btn btn-fill-ghost btn-sm ${pad ? 'pad' : ''}`}
+      onClick={onClick}
+      type="button"
+    >
+      <span className="add-creator-btn__mark" aria-hidden="true">+</span>
+      {children}
+    </button>
+  );
+}
 
 const LevelSubmissionPage = () => {
   const initialFormState = {
@@ -170,6 +183,7 @@ const LevelSubmissionPage = () => {
   // State for song/artist selection
   const [selectedSong, setSelectedSong] = useState(null);
   const [artists, setArtists] = useState([{ name: '', id: null, isNewRequest: false }]);
+  const [genAiAcknowledged, setGenAiAcknowledged] = useState(false);
   const [showSongSelector, setShowSongSelector] = useState(false);
   const [showArtistSelector, setShowArtistSelector] = useState({ show: false, index: 0 });
   const [evidenceFiles, setEvidenceFiles] = useState([]);
@@ -193,6 +207,17 @@ const LevelSubmissionPage = () => {
   const formDomRef = useRef(null);
   const formValueRef = useRef(form);
   formValueRef.current = form;
+
+  const restrictingGenAiArtists = useMemo(
+    () => artists.filter((artist) => (
+      artist.id && !artist.isNewRequest && isRestrictingArtistGenAiStance(artist.genAiStance)
+    )),
+    [artists],
+  );
+  const restrictingGenAiKey = restrictingGenAiArtists.map((artist) => artist.id).join(',');
+  useEffect(() => {
+    setGenAiAcknowledged(false);
+  }, [restrictingGenAiKey]);
 
   useDomFieldSync(formDomRef, form, (patch) => {
     setForm((prev) => {
@@ -261,6 +286,7 @@ const LevelSubmissionPage = () => {
 
     // Validate download links - only required if no zip is uploaded
     validationResult.directLink = source.levelZip || source.dlLink?.trim?.() !== '' || source.workshopLink?.trim?.() !== '';
+    validationResult.genAiAcknowledged = restrictingGenAiArtists.length === 0 || genAiAcknowledged;
     
     // Check for pending profile creations
     const newPendingProfiles = [];
@@ -411,6 +437,7 @@ const LevelSubmissionPage = () => {
     // Reset song/artist selection
     setSelectedSong(null);
     setArtists([{ name: '', id: null, isNewRequest: false }]);
+    setGenAiAcknowledged(false);
     setEvidenceFiles([]);
     setEvidenceType('song');
     // Note: Artist selector will be re-enabled automatically when selectedSong is null
@@ -445,9 +472,16 @@ const LevelSubmissionPage = () => {
           videoLink: 'Video link',
           charter: 'Charter',
           directLink: 'Download/Workshop/Zip',
+          genAiAcknowledged: 'GenAI confirmation',
         };
         return t(`levelSubmission.fieldShort.${k}`, { defaultValue: fallback[k] || k });
       };
+
+      if (invalidKeys.includes('genAiAcknowledged')) {
+        toast.error(t('levelSubmission.warnings.genAiRequired', {
+          defaultValue: 'Confirm you followed the genAI requirements of the credited artists',
+        }));
+      }
 
       const shownCount = 3;
       const invalidFieldsText = invalidKeys.map(labelForKey).slice(0, shownCount).join(', ');
@@ -547,6 +581,7 @@ const LevelSubmissionPage = () => {
         creatorRequests,
         teamRequest,
         artistRequests,
+        genAiAcknowledged,
         hasZip: Boolean(submittedForm.levelZip),
         evidenceType: evidenceFiles.length > 0 ? evidenceType : null,
         originalname: submittedForm.levelZip
@@ -998,7 +1033,9 @@ const LevelSubmissionPage = () => {
                       .map(artist => ({
                         name: artist.name,
                         id: artist.id,
-                        isNewRequest: false
+                        isNewRequest: false,
+                        verificationState: artist.verificationState || null,
+                        genAiStance: artist.genAiStance || 'none',
                       }));
                     
                     if (songArtists.length > 0) {
@@ -1061,7 +1098,8 @@ const LevelSubmissionPage = () => {
                 name: finalArtistData.artistName || '',
                 id: finalArtistData.artistId || null,
                 isNewRequest: finalArtistData.isNewRequest || false,
-                verificationState: finalArtistData.verificationState || null
+                verificationState: finalArtistData.verificationState || null,
+                genAiStance: finalArtistData.genAiStance || 'none',
               };
               setArtists(updatedArtists);
               
@@ -1198,7 +1236,13 @@ const LevelSubmissionPage = () => {
                         {artist.isNewRequest ? 'New Request' : selectedSong?.songId && !selectedSong?.isNewRequest ? 'Auto-assigned' : 'Selected'}
                       </span>
                     )}
+                    {index === artists.length - 1 && (
+                <AddCreatorButton onClick={addArtist}>
+                  {t('levelSubmission.buttons.addArtist')}
+                </AddCreatorButton>
+              )}
                   </div>
+                  <ArtistGenAiChip artist={artist} />
                   {index > 0 && (
                     <button 
                       className="creator-action-btn remove-creator-btn btn-fill-danger"
@@ -1211,15 +1255,7 @@ const LevelSubmissionPage = () => {
                   )}
                 </div>
               ))}
-              {(!selectedSong?.songId || selectedSong?.isNewRequest) && (
-                <button 
-                  className="creator-action-btn add-creator-btn btn-fill-neutral"
-                  onClick={addArtist}
-                  type="button"
-                >
-                  ➕ {t('levelSubmission.buttons.addArtist')}
-                </button>
-              )}
+
             </div>
 
 
@@ -1502,15 +1538,13 @@ const LevelSubmissionPage = () => {
                       🗑️
                     </button>
                   )}
+                  {index === charters.length - 1 && ( 
+                    <AddCreatorButton onClick={addCharter} pad={charters.length > 1}>
+                      {t('levelSubmission.buttons.addCharter')}
+                    </AddCreatorButton>
+                  )}
                 </div>
               ))}
-              <button 
-                className="creator-action-btn add-creator-btn btn-fill-neutral"
-                onClick={addCharter}
-                type="button"
-              >
-                ➕ {t('levelSubmission.buttons.addCharter')}
-              </button>
             </div>
 
             <div className="creators-section">
@@ -1535,15 +1569,14 @@ const LevelSubmissionPage = () => {
                       🗑️
                     </button>
                   )}
+                  
+              {index === vfxers.length - 1 && (
+                <AddCreatorButton onClick={addVfxer} pad={vfxers.length > 1}>
+                  {t('levelSubmission.buttons.addVfxer')}
+                </AddCreatorButton>
+              )}
                 </div>
               ))}
-              <button 
-                className="creator-action-btn add-creator-btn btn-fill-neutral"
-                onClick={addVfxer}
-                type="button"
-              >
-                ➕ {t('levelSubmission.buttons.addVfxer')}
-              </button>
             </div>
 
             <div className="creators-section">
@@ -1568,15 +1601,13 @@ const LevelSubmissionPage = () => {
                       🗑️
                     </button>
                   )}
+                  {index === specialThanks.length - 1 && (
+                    <AddCreatorButton onClick={addSpecialThanks} pad={specialThanks.length > 1}>
+                      {t('levelSubmission.buttons.addSpecialThanks')}
+                    </AddCreatorButton>
+                  )}
                 </div>
               ))}
-              <button 
-                className="creator-action-btn add-creator-btn btn-fill-neutral"
-                onClick={addSpecialThanks}
-                type="button"
-              >
-                ➕ {t('levelSubmission.buttons.addSpecialThanks')}
-              </button>
             </div>
 
             <SubmissionTagRequest
@@ -1654,13 +1685,55 @@ const LevelSubmissionPage = () => {
               </p>
             )}
 
-            <button
-              type="submit"
-              className="submit btn-fill-primary alt"
-              disabled={submission}
+            {restrictingGenAiArtists.length > 0 && (
+              <div className="level-submission-page__genai-ack">
+                <label className="level-submission-page__genai-ack-label">
+                  <input
+                    type="checkbox"
+                    checked={genAiAcknowledged}
+                    onChange={(event) => setGenAiAcknowledged(event.target.checked)}
+                  />
+                  <span>
+                    {t('levelSubmission.warnings.genAiAcknowledge', {
+                      defaultValue: 'I followed the genAI requirements of',
+                    })}
+                    {' '}
+                    {restrictingGenAiArtists.map((artist, index) => (
+                      <span key={artist.id}>
+                        {index > 0 && ', '}
+                        <Link
+                          to={`/artists/${artist.id}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(event) => event.stopPropagation()}
+                        >
+                          {artist.name}
+                        </Link>
+                      </span>
+                    ))}
+                  </span>
+                </label>
+              </div>
+            )}
+
+            <div
+              className="level-submission-page__submit-wrap"
+              onClick={() => {
+                if (restrictingGenAiArtists.length > 0 && !genAiAcknowledged && !submission) {
+                  toast.error(t('levelSubmission.warnings.genAiRequired', {
+                    defaultValue: 'Confirm you followed the genAI requirements of the credited artists',
+                  }));
+                }
+              }}
             >
-              {t('levelSubmission.buttons.submit')}{submission && (<>{t('levelSubmission.buttons.submitWait')}</>)}
-            </button>
+              <button
+                type="submit"
+                className="submit btn-fill-primary alt"
+                disabled={submission || (restrictingGenAiArtists.length > 0 && !genAiAcknowledged)}
+              >
+                {t('levelSubmission.buttons.submit')}{submission && (<>{t('levelSubmission.buttons.submitWait')}</>)}
+              </button>
+            </div>
           </div>
         </form>      
       </div>
