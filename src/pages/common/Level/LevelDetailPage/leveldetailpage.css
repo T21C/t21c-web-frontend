@@ -408,6 +408,13 @@
   text-decoration-color: rgba(255, 255, 255, 0.7);
 }
 
+.level-detail-popup .each-info__artist-item {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
 .level-detail-popup .each-info__artist-name {
   cursor: pointer;
   text-decoration: underline;
@@ -2850,6 +2857,12 @@
   white-space: nowrap;
 }
 
+
+.curation-history-dropdown .curation-history-date {
+  margin-left: auto;
+}
+
+
 .curation-history-dropdown .curation-history-user,
 .curation-tooltip-dropdown .curation-history-user {
   color: var(--color-purple-1);
@@ -4357,7 +4370,9 @@
   position: fixed;
   opacity: 1;
   visibility: visible;
+  background-color: var(--color-black-t80);
   pointer-events: auto;
+  padding: 0.5rem;
 }
 
 .level-detail .level-detail__curation-type-icon-img {

@@ -70,10 +70,13 @@
     "videoLink": "Video link",
     "charter": "Charter",
     "directLink": "Download/Workshop/Zip",
-    "evidence": "Evidence"
+    "evidence": "Evidence",
+    "genAiAcknowledged": "GenAI confirmation"
   },
   "warnings": {
-    "pendingProfiles": "The following profiles will be created:"
+    "pendingProfiles": "The following profiles will be created:",
+    "genAiAcknowledge": "I followed the genAI requirements of",
+    "genAiRequired": "Confirm you followed the genAI requirements of the credited artists"
   },
   "roles": {
     "charters": "Charters",

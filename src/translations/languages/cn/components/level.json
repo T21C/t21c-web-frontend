@@ -3,21 +3,21 @@
     "title": "搜索帮助",
     "closeButton": "关闭",
     "v2": {
-      "subtitle": "高级搜索是一套简短的查询语法。通过组合字段、运算符与范围可以快速缩小结果。",
+      "subtitle": "高级搜索是一套简短的搜索语法。通过组合字段、运算符与范围来缩小结果范围。",
       "examplesTitle": "示例",
       "groups": {
         "basics": {
           "title": "基础（解析规则）",
-          "intro": "用 field:value 或 field=value 输入搜索条件。英文逗号 , 表示与（AND）条件，竖线 | 表示且用来分开或（OR）条件。",
+          "intro": "用“field:value”或“field=value”输入搜索条件。英文逗号“,”表示“与”条件，竖线“|”表示且用来分开“或”条件。",
           "examples": {
-            "and": "<b><code>song:hello, artist:camellia</code></b><br/>两个条件都要满足（AND），这将寻找由“camellia”作曲、带有“hello”的关卡。",
-            "or": "<b><code>song=goTe | song:xnor</code></b><br/>满足任一条件即可（OR），这将搜索任何曲名中带有 goTe 的关卡（不带 EX）或带有 XNOR 的关卡。",
-            "not": "<b><code>song:onus, \\!nerfed</code></b><br/>排除包含某词语的结果（NOT），这将排除曲名中含 Onus 的带“nerfed”的关卡。"
+            "and": "<b><code>song:hello, artist:camellia</code></b><br/>两个条件都要满足，这将寻找由“camellia”作曲、带有“hello”的关卡。",
+            "or": "<b><code>song=goTe | song:xnor</code></b><br/>满足任一条件即可，这将搜索任何曲名中带有 goTe 的关卡（不带 EX）或带有 XNOR 的关卡。",
+            "not": "<b><code>song:onus, \\!nerfed</code></b><br/>排除包含某词语的结果，这将排除曲名中含 Onus 的带“nerfed”的关卡。"
           }
         },
         "text": {
           "title": "文本（名称/身份组）",
-          "intro": "不区分大小写。: 表示部分匹配， = 表示完全匹配。",
+          "intro": "不区分大小写。“:”表示部分匹配，“=”表示完全匹配。",
           "examples": {
             "partialVsExact": "<b><code>song:go</code></b> 为部分匹配，<b><code>song=goTe</code></b> 为完全匹配。",
             "multiWord": "值中允许空格：<b><code>artist:Camellia (feat. Nanahira)</code></b> 有效。",
@@ -53,29 +53,29 @@
             "spacesAllowed": "值中允许空格：song:Example Song 有效。",
             "orderDoesNotMatter": "同组内条件顺序无关：artist:foo, song:bar 和 song:bar, artist:foo 效果相同。",
             "aliasesMayMatch": "歌曲名或曲师名可能会匹配已知别名，不只匹配显示名称。",
-            "groupingMentalModel": "A,B|C,D 可理解为 (A AND B) OR (C AND D)：逗号构造 AND 组，| 分割 OR 组。"
+            "groupingMentalModel": "A,B|C,D 可理解为 (A AND B) OR (C AND D)：逗号为 “与” ，| 用来分开两个 “或” 条件。"
           }
         }
       },
       "fields": {
         "operatorColon": {
           "title": "部分匹配",
-          "desc": "用 : 进行部分匹配（例：song:go）。"
+          "desc": "使用 “:” 进行部分匹配搜索，如：song:go。"
         },
         "operatorEquals": {
           "title": "完全匹配",
-          "desc": "用 = 进行完全匹配（例：song=goTe）。"
+          "desc": "使用 “=” 进行完全匹配搜索，如：song=goTe。"
         },
         "operatorComma": {
-          "title": "AND（与）",
+          "title": "与（AND）",
           "desc": "所有条件都必须满足。"
         },
         "operatorPipe": {
-          "title": "OR（或）",
+          "title": "或（OR）",
           "desc": "满足任一条件即可。"
         },
         "operatorNot": {
-          "title": "NOT（排除）",
+          "title": "非（NOT）",
           "desc": "用 \\! 排除包含某词语的结果。"
         },
         "song": {
@@ -216,8 +216,8 @@
     "unavailableTitle": "未找到 TUFHelperLite",
     "unavailableDescription": "请确认已安装 AdofaiIpc 和 TUFHelperLite模组，并且 ADOFAI 正在运行，然后重试。",
     "ipcUpdateTitle": "需要安装 AdofaiIpc 模组",
-    "contractUpdateTitle": "TUFHelperLite API 需要更新",
-    "contractUpdateDescription": "请更新 TUFHelperLite 并刷新此页面，使两者使用相同的 API 版本。",
+    "contractUpdateTitle": "需要更新 TUFHelperLite API",
+    "contractUpdateDescription": "更新 TUFHelperLite 并且刷新此页面以使用相同的 API 版本。",
     "ipcUpdateDescription": "关闭游戏，重新安装最新版本的 AdofaiIpc 模组，并重启游戏。",
     "downloadIpc": "下载 AdofaiIpc",
     "clientUpdateTitle": "网站信息需要更新",
@@ -235,22 +235,22 @@
     "title": "TUFHelperLite 设置",
     "close": "关闭 TUFHelperLite 设置",
     "tempMode": "临时下载模式",
-    "tempDescription": "只保留一个临时关卡。每次新下载都会替换上一个临时关卡；你保存的库不会改变。",
+    "tempDescription": "下载的关卡仅作临时保留，下次下载时会被替换。已保存的关卡库不受影响。",
     "flush": "清空临时文件",
     "flushing": "正在清空……",
     "flushInfo": "关于临时下载",
-    "flushTooltip": "下载的内容会直接存入 Mods/TUFHelperLite/Downloads/temp。下一次下载会替换其中的内容。“清空临时文件”会删除此文件夹中的所有内容。",
-    "flushWarning": "删除临时下载文件夹中的所有文件？此操作无法撤销。",
-    "flushed": "临时下载已清空。",
-    "busy": "请等待当前下载、更新或存储操作完成后再更改临时下载模式或清空其文件。",
+    "flushTooltip": "文件会直接下载到 Mods/TUFHelperLite/Downloads/temp 文件夹。下次下载会替换其中的内容。点击“清空临时文件”会删除此文件夹中的全部内容。",
+    "flushWarning": "确定删除临时下载文件夹中的所有文件？此操作无法撤销。",
+    "flushed": "临时文件已清空。",
+    "busy": "请等待当前下载、更新或存储操作完成后，再切换临时下载模式或清空临时文件。",
     "disconnected": "正在等待 TUFHelperLite 重新连接。",
     "updateRequired": "请更新 TUFHelperLite 以使用临时下载模式。",
-    "failed": "操作失败。",
+    "failed": "设置操作失败。",
     "errors": {
-      "download_jobs_active": "请等待当前下载完成。",
-      "downloaded_level_batch_check_in_progress": "请等待当前库检查或更新完成。",
+      "download_jobs_active": "请等待正在进行的下载完成。",
+      "downloaded_level_batch_check_in_progress": "请等待当前关卡库检查或更新完成。",
       "storage_migration_in_progress": "请等待存储操作完成。",
-      "downloaded_level_in_use": "请先在 ADOFAI 中关闭该临时关卡再清空。"
+      "downloaded_level_in_use": "请先在 ADOFAI 中关闭该临时关卡，再清空临时文件。"
     }
   },
   "tufHelperLiteDownloadManager": {
@@ -262,15 +262,15 @@
     "deleting": "正在删除……",
     "deleteLevel": "删除 {{name}}",
     "deleteTitle": "删除已下载的关卡",
-    "deleteWarning": "确定删除“{{name}}”的已下载文件吗？此操作无法撤销。你之后可以重新下载该关卡。",
+    "deleteWarning": "确定删除“{{name}}”的已下载文件？此操作无法撤销，之后您仍可重新下载此关卡。",
     "deleteFailed": "无法删除该关卡。",
     "deleteErrors": {
-      "downloaded_level_in_use": "请先在 ADOFAI 中关闭该关卡再删除。",
-      "download_jobs_active": "请等待当前下载完成。",
-      "downloaded_level_batch_check_in_progress": "请等待当前库检查或更新完成。",
+      "downloaded_level_in_use": "请先在 ADOFAI 中关闭该关卡，再将其删除。",
+      "download_jobs_active": "请等待正在进行的下载完成。",
+      "downloaded_level_batch_check_in_progress": "请等待当前关卡库检查或更新完成。",
       "storage_migration_in_progress": "请等待存储操作完成。",
-      "temp_download_mode_enabled": "请关闭临时下载模式以管理已保存的关卡。",
-      "download_path_invalid": "无法安全删除关卡文件夹。"
+      "temp_download_mode_enabled": "请先关闭临时下载模式，再管理已保存的关卡。",
+      "download_path_invalid": "无法安全删除该关卡文件夹。"
     },
     "libraryTitle": "已下载关卡",
     "checkAll": "检查所有",

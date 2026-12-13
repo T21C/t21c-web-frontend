@@ -158,6 +158,10 @@
 }
 
 .song-detail-page .artist-name {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
   font-weight: 500;
   color: var(--color-white);
 }

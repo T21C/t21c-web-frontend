@@ -7,7 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { hasFlag, permissionFlags } from '@/utils/UserPermissions';
 import { getVerificationClass, isImageUrl } from '@/utils/Utility';
 import api from '@/utils/api';
-import { MetaTags } from '@/components/common/display';
+import { ArtistGenAiChip, MetaTags } from '@/components/common/display';
 import { buildArtistMeta } from '@/utils/meta';
 import { GalleryInspectPopup } from '@/components/popups/Evidence';
 import { EntityActionPopup } from '@/components/popups/Entities';
@@ -105,6 +105,7 @@ const ArtistDetailPage = () => {
                   {t('verification.tuf_verified', { ns: 'common' })}
                 </span>
               )}
+              <ArtistGenAiChip artist={artist} link={false} />
             </div>
           </div>
         </div>

@@ -110,3 +110,16 @@ export const writeLanguageFile = async (record) => {
   await writable.close();
   record.size = new Blob([text]).size;
 };
+
+const writeTails = new WeakMap();
+
+/** Serialize disk writes for one file. Each write reads `record.json` when it runs. */
+export const enqueueLanguageFileWrite = (record) => {
+  const previous = writeTails.get(record) || Promise.resolve();
+  const next = previous.catch(() => {}).then(() => writeLanguageFile(record));
+  writeTails.set(record, next);
+  next.finally(() => {
+    if (writeTails.get(record) === next) writeTails.delete(record);
+  });
+  return next;
+};

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import api from '@/utils/api';
 import { routes } from '@/api/routes';
+import { isBuiltinOtherSlug } from '@/utils/ruleOther';
 import MarkdownText from '@/components/common/display/MarkdownText/MarkdownText';
 import './ruleCatalog.css';
 
@@ -80,7 +81,13 @@ const RuleCatalogView = ({ scope = 'pass', showPolicy = true, showGroupNav = fal
   if (error) return <p className="rule-catalog__error">{t('rules.loadError')}</p>;
   if (!catalog) return <p className="rule-catalog__status">{t('rules.loading')}</p>;
 
-  const groups = (catalog.groups || []).filter((group) => group.rules.length > 0 || group.summary || group.punishment);
+  const groups = (catalog.groups || [])
+    .filter((group) => !isBuiltinOtherSlug(group.slug))
+    .map((group) => ({
+      ...group,
+      rules: (group.rules || []).filter((rule) => !isBuiltinOtherSlug(rule.slug)),
+    }))
+    .filter((group) => group.rules.length > 0 || group.summary || group.punishment);
 
   return (
     <div className="rule-catalog">

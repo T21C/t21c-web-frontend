@@ -15,6 +15,7 @@ import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
 import { buildStaticPageMeta } from '@/utils/meta';
 import api from '@/utils/api';
 import { routes } from '@/api/routes';
+import { isBuiltinOtherSlug } from '@/utils/ruleOther';
 import './rulesAdminPage.css';
 
 const SCOPES = [
@@ -189,6 +190,7 @@ const RulesAdminPage = () => {
     : [{ value: 'en', label: 'English' }];
   const scopeOptions = labeled(SCOPES, t);
   const groups = catalog?.groups || [];
+  const builtinOther = isBuiltinOtherSlug(popup?.slug);
 
   const closePopup = () => setPopup(null);
 
@@ -203,7 +205,7 @@ const RulesAdminPage = () => {
       punishmentKind: group.punishmentKind || 'none',
       warningPoints: group.warningPoints ?? '',
     });
-    setPopup({ kind: 'group', id: group.id });
+    setPopup({ kind: 'group', id: group.id, slug: group.slug });
   };
 
   const openRule = (group, rule) => {
@@ -217,7 +219,7 @@ const RulesAdminPage = () => {
       punishmentKind: rule.punishmentKind || 'inherit',
       warningPoints: rule.warningPoints ?? '',
     });
-    setPopup({ kind: 'rule', id: rule.id, groupId: group.id });
+    setPopup({ kind: 'rule', id: rule.id, groupId: group.id, slug: rule.slug });
   };
 
   const openNewRule = (groupId) => {
@@ -594,14 +596,16 @@ const RulesAdminPage = () => {
           <Field label={t('rulesAdmin.fields.summary')}>
             <input value={draft.summary} onChange={(event) => setDraft((prev) => ({ ...prev, summary: event.target.value }))} />
           </Field>
-          <CustomSelect
-            label={t('rulesAdmin.fields.role')}
-            width="100%"
-            options={labeled(ROLES, t)}
-            value={optionOf(ROLES, draft.role, t)}
-            onChange={(option) => setDraft((prev) => ({ ...prev, role: option.value }))}
-          />
-          {draft.role === 'offense' && (
+          {!builtinOther && (
+            <CustomSelect
+              label={t('rulesAdmin.fields.role')}
+              width="100%"
+              options={labeled(ROLES, t)}
+              value={optionOf(ROLES, draft.role, t)}
+              onChange={(option) => setDraft((prev) => ({ ...prev, role: option.value }))}
+            />
+          )}
+          {!builtinOther && draft.role === 'offense' && (
             <CustomSelect
               label={t('rulesAdmin.fields.punishment')}
               width="100%"
@@ -610,18 +614,20 @@ const RulesAdminPage = () => {
               onChange={(option) => setDraft((prev) => ({ ...prev, punishmentKind: option.value }))}
             />
           )}
-          {showPoints && (
+          {!builtinOther && showPoints && (
             <Field label={t('rulesAdmin.fields.points')}>
               <input value={draft.warningPoints} onChange={(event) => setDraft((prev) => ({ ...prev, warningPoints: event.target.value }))} />
             </Field>
           )}
-          <StateDisplay
-            label={t('rulesAdmin.enabled')}
-            currentState={draft.enabled}
-            states={['off', 'on']}
-            activeStates={['on']}
-            onChange={(next) => setDraft((prev) => ({ ...prev, enabled: next }))}
-          />
+          {!builtinOther && (
+            <StateDisplay
+              label={t('rulesAdmin.enabled')}
+              currentState={draft.enabled}
+              states={['off', 'on']}
+              activeStates={['on']}
+              onChange={(next) => setDraft((prev) => ({ ...prev, enabled: next }))}
+            />
+          )}
         </SettingsPopup>
       )}
 
@@ -633,38 +639,44 @@ const RulesAdminPage = () => {
           onSave={saveRule}
           saveLabel={t('buttons.save', { ns: 'common' })}
         >
-          <CustomSelect
-            label={t('rulesAdmin.fields.group')}
-            width="100%"
-            options={groups.map((group) => ({ value: String(group.id), label: groupTitle(group, language) }))}
-            value={groups.map((group) => ({ value: String(group.id), label: groupTitle(group, language) })).find((item) => item.value === draft.groupId) || null}
-            onChange={(option) => setDraft((prev) => ({ ...prev, groupId: option.value }))}
-          />
+          {!builtinOther && (
+            <CustomSelect
+              label={t('rulesAdmin.fields.group')}
+              width="100%"
+              options={groups.map((group) => ({ value: String(group.id), label: groupTitle(group, language) }))}
+              value={groups.map((group) => ({ value: String(group.id), label: groupTitle(group, language) })).find((item) => item.value === draft.groupId) || null}
+              onChange={(option) => setDraft((prev) => ({ ...prev, groupId: option.value }))}
+            />
+          )}
           <Field label={t('rulesAdmin.fields.title')}>
             <input value={draft.title} onChange={(event) => setDraft((prev) => ({ ...prev, title: event.target.value }))} />
           </Field>
           <Field label={t('rulesAdmin.fields.body')}>
             <LargeTextarea rows={8} value={draft.body} onChange={(event) => setDraft((prev) => ({ ...prev, body: event.target.value }))} />
           </Field>
-          <CustomSelect
-            label={t('rulesAdmin.fields.punishment')}
-            width="100%"
-            options={labeled(RULE_PUNISHMENTS, t)}
-            value={optionOf(RULE_PUNISHMENTS, draft.punishmentKind, t)}
-            onChange={(option) => setDraft((prev) => ({ ...prev, punishmentKind: option.value }))}
-          />
-          {draft.punishmentKind === 'warnings' && (
+          {!builtinOther && (
+            <CustomSelect
+              label={t('rulesAdmin.fields.punishment')}
+              width="100%"
+              options={labeled(RULE_PUNISHMENTS, t)}
+              value={optionOf(RULE_PUNISHMENTS, draft.punishmentKind, t)}
+              onChange={(option) => setDraft((prev) => ({ ...prev, punishmentKind: option.value }))}
+            />
+          )}
+          {!builtinOther && draft.punishmentKind === 'warnings' && (
             <Field label={t('rulesAdmin.fields.points')}>
               <input value={draft.warningPoints} onChange={(event) => setDraft((prev) => ({ ...prev, warningPoints: event.target.value }))} />
             </Field>
           )}
-          <StateDisplay
-            label={t('rulesAdmin.enabled')}
-            currentState={draft.enabled}
-            states={['off', 'on']}
-            activeStates={['on']}
-            onChange={(next) => setDraft((prev) => ({ ...prev, enabled: next }))}
-          />
+          {!builtinOther && (
+            <StateDisplay
+              label={t('rulesAdmin.enabled')}
+              currentState={draft.enabled}
+              states={['off', 'on']}
+              activeStates={['on']}
+              onChange={(next) => setDraft((prev) => ({ ...prev, enabled: next }))}
+            />
+          )}
         </SettingsPopup>
       )}
 

@@ -7,22 +7,22 @@
     "password": {
       "match": "密码必须匹配",
       "requirements": "密码必须包含至少8个字符",
-      "missingLength": "至少 8 个字符",
+      "missingLength": "至少8个字符",
       "missingLower": "一个小写字母",
       "missingUpper": "一个大写字母",
       "missingDigit": "一个数字",
       "missingSymbol": "一个符号",
       "common": "不能是常见密码",
-      "commonIdle": "满足其他要求后检查",
+      "commonIdle": "在其他要求满足后检查",
       "rating": {
         "weak": "弱",
-        "fair": "一般",
+        "fair": "中等",
         "strong": "强",
-        "common": "过于常见"
+        "common": "太常见"
       },
       "error": {
-        "requirements": "密码缺少：{{list}}",
-        "common": "此密码过于常见"
+        "requirements": "密码还需满足以下要求: {{list}}",
+        "common": "密码过于常见"
       }
     }
   },
@@ -133,15 +133,18 @@
     "empty": "没有匹配的关卡"
   },
   "youtubePicker": {
-    "linkChannel": "关联 YouTube 频道后即可从你的视频中选择",
+    "linkChannel": "连接到YouTube频道以选择你的视频",
     "yourVideos": "我的视频",
-    "hideVideos": "收起视频",
-    "searchPlaceholder": "搜索我的视频",
+    "hideVideos": "隐藏视频",
+    "searchPlaceholder": "搜索你的视频",
     "empty": "没有匹配的视频",
     "loadOlder": "加载更早的视频",
     "unlisted": "不公开列出",
-    "unlistedNote": "无法查看不公开列出的视频。",
-    "allowAccess": "允许读取频道",
-    "loadFailed": "无法加载你的 YouTube 视频"
+    "unlistedNote": "不公开列出的视频将保持隐藏。",
+    "allowAccess": "允许访问频道",
+    "loadFailed": "无法加载你的YouTube视频"
+  },
+  "videoResolver": {
+    "resolving": "正在解析短链接……"
   }
-} 
+}

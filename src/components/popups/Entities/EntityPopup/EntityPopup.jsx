@@ -8,6 +8,7 @@ import api from '@/utils/api';
 import './entityPopup.css';
 import { ExternalLinkIcon } from '@/components/common/icons';
 import { CloseButton } from '@/components/common/buttons';
+import { ArtistGenAiChip } from '@/components/common/display';
 import { getVerificationClass } from '@/utils/Utility';
 
 export const EntityPopup = ({ artist, song, onClose, type = 'artist' }) => {
@@ -197,7 +198,10 @@ export const EntityPopup = ({ artist, song, onClose, type = 'artist' }) => {
                       />
                     )}
                     <div className="popup-artist-info">
-                      <span className="popup-artist-name">{credit.artist?.name || 'Unknown'}</span>
+                      <span className="popup-artist-name">
+                        {credit.artist?.name || 'Unknown'}
+                        <ArtistGenAiChip artist={credit.artist} link={false} />
+                      </span>
                       {credit.role && (
                         <span className="popup-artist-role">{credit.role}</span>
                       )}

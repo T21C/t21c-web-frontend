@@ -76,6 +76,7 @@
     "notepadFillMode": "Fill strings",
     "notepadRawMode": "Raw JSON",
     "notepadSave": "Save file",
+    "notepadPosition": "Ln {{line}}, Col {{col}}",
     "notepadClose": "Close",
     "notepadInvalid": "That file is not valid JSON.",
     "notepadError": "Could not open that file.",

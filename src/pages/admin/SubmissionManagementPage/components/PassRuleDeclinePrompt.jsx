@@ -5,29 +5,35 @@ import { CloseButton } from '@/components/common/buttons';
 import { LargeTextarea } from '@/components/common/LargeTextarea';
 import api from '@/utils/api';
 import { routes } from '@/api/routes';
+import { isBuiltinOtherSlug, splitDeclineSelection, withBuiltinOther } from '@/utils/ruleOther';
 import './passRuleDeclinePrompt.css';
 
 const PassRuleDeclinePrompt = ({
   isOpen,
+  scope = 'pass',
   playerId = null,
   onConfirm,
   onCancel,
 }) => {
   const { t, i18n } = useTranslation(['components', 'pages']);
+  const promptKey = scope === 'level' ? 'levelSubmissions' : 'passSubmissions';
   const [groups, setGroups] = useState([]);
   const [selected, setSelected] = useState([]);
   const [note, setNote] = useState('');
+  const otherLabel = t(`${promptKey}.declinePrompt.other`);
 
   useEffect(() => {
     if (!isOpen) return undefined;
     setSelected([]);
     setNote('');
     let cancelled = false;
-    api.get(routes.rules.catalog('pass', i18n.language))
+    api.get(routes.rules.catalog(scope, i18n.language))
       .then((response) => {
         if (cancelled) return;
-        const offense = (response.data?.groups || []).filter((group) => group.role === 'offense');
-        setGroups(offense);
+        const loaded = response.data?.groups || [];
+        setGroups(scope === 'pass'
+          ? loaded.filter((group) => group.role === 'offense')
+          : loaded);
       })
       .catch(() => {
         if (!cancelled) setGroups([]);
@@ -35,16 +41,22 @@ const PassRuleDeclinePrompt = ({
     return () => {
       cancelled = true;
     };
-  }, [isOpen, i18n.language]);
+  }, [isOpen, i18n.language, scope]);
 
-  const chosen = useMemo(() => {
-    const rules = groups.flatMap((group) => group.rules || []);
-    return rules.filter((rule) => selected.includes(rule.id));
-  }, [groups, selected]);
-  const needsPlayer = chosen.some((rule) => (
+  const visibleGroups = useMemo(
+    () => withBuiltinOther(groups, scope, otherLabel),
+    [groups, otherLabel, scope],
+  );
+  const selection = useMemo(
+    () => splitDeclineSelection(selected, visibleGroups),
+    [selected, visibleGroups],
+  );
+  const needsPlayer = scope === 'pass' && selection.rules.some((rule) => (
     rule.punishment?.kind === 'warnings' || rule.punishment?.kind === 'permanent'
   ));
-  const canConfirm = (chosen.length > 0 || note.trim().length > 0) && (!needsPlayer || playerId);
+  const canConfirm = (selection.ruleIds.length > 0 || selection.other)
+    && (!selection.other || note.trim().length > 0)
+    && (!needsPlayer || playerId);
 
   if (!isOpen) return null;
 
@@ -63,27 +75,32 @@ const PassRuleDeclinePrompt = ({
       mount="documentBody"
     >
       <CloseButton variant="floating" onClick={onCancel} aria-label={t('buttons.close', { ns: 'common' })} />
-      <h2 id="pass-rule-decline-title">{t('passSubmissions.declinePrompt.title')}</h2>
-      <p>{t('passSubmissions.declinePrompt.rulesMessage')}</p>
+      <h2 id="pass-rule-decline-title">{t(`${promptKey}.declinePrompt.title`)}</h2>
+      <p>{t(`${promptKey}.declinePrompt.rulesMessage`)}</p>
       <div className="pass-rule-decline__groups">
-        {groups.map((group) => (
-          <section key={group.id}>
-            <h3>{group.title}{group.summary ? ` · ${group.summary}` : ''}</h3>
-            <div className="pass-rule-decline__rules">
-              {(group.rules || []).map((rule) => (
-                <button
-                  key={rule.id}
-                  type="button"
-                  className="pass-rule-decline__rule"
-                  aria-pressed={selected.includes(rule.id)}
-                  onClick={() => toggle(rule.id)}
-                >
-                  {rule.title}
-                </button>
-              ))}
-            </div>
-          </section>
-        ))}
+        {visibleGroups.map((group) => {
+          const heading = isBuiltinOtherSlug(group.slug)
+            ? group.summary
+            : `${group.title}${group.summary ? ` · ${group.summary}` : ''}`;
+          return (
+            <section key={group.id}>
+              {heading && <h3>{heading}</h3>}
+              <div className="pass-rule-decline__rules">
+                {(group.rules || []).map((rule) => (
+                  <button
+                    key={rule.id}
+                    type="button"
+                    className="pass-rule-decline__rule"
+                    aria-pressed={selected.includes(rule.id)}
+                    onClick={() => toggle(rule.id)}
+                  >
+                    {rule.title}
+                  </button>
+                ))}
+              </div>
+            </section>
+          );
+        })}
       </div>
       {needsPlayer && !playerId && (
         <p>{t('passSubmissions.declinePrompt.needPlayer')}</p>
@@ -91,7 +108,10 @@ const PassRuleDeclinePrompt = ({
       <LargeTextarea
         value={note}
         onChange={(event) => setNote(event.target.value)}
-        placeholder={t('passSubmissions.declinePrompt.notePlaceholder')}
+        placeholder={selection.other
+          ? t(`${promptKey}.declinePrompt.otherNotePlaceholder`)
+          : t(`${promptKey}.declinePrompt.notePlaceholder`)}
+        aria-required={selection.other || undefined}
         rows={3}
       />
       <div className="pass-rule-decline__actions">
@@ -102,9 +122,14 @@ const PassRuleDeclinePrompt = ({
           type="button"
           className="btn-fill-danger btn-sm"
           disabled={!canConfirm}
-          onClick={() => onConfirm({ ruleIds: selected, note: note.trim() })}
+          onClick={() => onConfirm({
+            ruleIds: selection.ruleIds,
+            other: selection.other,
+            note: note.trim(),
+            titles: selection.titles,
+          })}
         >
-          {t('passSubmissions.buttons.decline')}
+          {t(`${promptKey}.buttons.decline`)}
         </button>
       </div>
     </PopupShell>

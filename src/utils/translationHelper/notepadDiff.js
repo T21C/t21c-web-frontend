@@ -94,6 +94,9 @@ export const tokenizeJsonLine = (text) => {
 
 const pad = (indent) => '  '.repeat(indent);
 
+/** 1-based column of the first character inside a JSON string value. */
+const jsonValueColumn = (indentText, keyJson) => indentText.length + keyJson.length + 4;
+
 const hasOwn = (obj, key) => Boolean(obj) && Object.prototype.hasOwnProperty.call(obj, key);
 
 const leafStatus = (srcVal, tgtObj, key, tgtVal) => {
@@ -158,6 +161,7 @@ const walkObject = (rows, srcObj, tgtObj, indent, pathParts) => {
         targetGutter: '+',
         sourceText: '',
         sourceValue: '',
+        valueColumn: jsonValueColumn(indentText, keyJson),
         targetLead: `${indentText}${keyJson}: `,
         targetValue: tgtVal == null ? '' : String(tgtVal),
         targetTrail: comma,
@@ -204,6 +208,7 @@ const walkObject = (rows, srcObj, tgtObj, indent, pathParts) => {
       targetGutter: status === 'ok' ? ' ' : '-',
       sourceText: `${indentText}${keyJson}: ${JSON.stringify(srcVal == null ? '' : String(srcVal))}${comma}`,
       sourceValue: srcVal == null || typeof srcVal === 'object' ? '' : String(srcVal),
+      valueColumn: jsonValueColumn(indentText, keyJson),
       targetLead: `${indentText}${keyJson}: `,
       targetValue: isBranch(tgtVal) || !hasOwn(tgtObj, item.key) ? '' : String(tgtVal),
       targetTrail: comma,

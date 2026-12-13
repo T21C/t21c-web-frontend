@@ -3,6 +3,7 @@ import AccessDenied from './AccessDenied/AccessDenied';
 import MetaTags from './MetaTags/MetaTags';
 import StagingModeWarning from './StagingModeWarning/StagingModeWarning';
 import WeeklyGallery from './WeeklyGallery/WeeklyGallery';
+import ArtistGenAiChip from './ArtistGenAiChip/ArtistGenAiChip';
 import CreatorStatusBadge from './CreatorStatusBadge/CreatorStatusBadge';
 import CurationTypeCountView from './CurationTypeCountView/CurationTypeCountView';
 import { DifficultyGraph } from './DifficultyGraph/DifficultyGraph';
@@ -19,6 +20,7 @@ export {
     MetaTags,
     StagingModeWarning,
     WeeklyGallery,
+    ArtistGenAiChip,
     CreatorStatusBadge,
     CurationTypeCountView,
     DifficultyGraph,

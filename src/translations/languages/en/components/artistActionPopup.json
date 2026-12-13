@@ -15,7 +15,8 @@
     "avatarUrlPlaceholder": "Enter avatar URL",
     "avatarCdnInfo": "CDN-hosted avatar can only be changed via upload/delete",
     "verificationState": "Verification State",
-    "tufVerified": "TUF Verified"
+    "tufVerified": "TUF Verified",
+    "genAiStance": "GenAI stance"
   },
   "merge": {
     "info": "Merge this artist into another. All data will be transferred.",

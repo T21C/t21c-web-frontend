@@ -8,7 +8,7 @@ import { hasFlag, permissionFlags } from '@/utils/UserPermissions';
 import { getVerificationClass, isImageUrl } from '@/utils/Utility';
 import { formatDuration } from '@/utils/levelHelpers';
 import api from '@/utils/api';
-import { MetaTags } from '@/components/common/display';
+import { ArtistGenAiChip, MetaTags } from '@/components/common/display';
 import { buildSongMeta } from '@/utils/meta';
 import { GalleryInspectPopup } from '@/components/popups/Evidence';
 import { EntityActionPopup } from '@/components/popups/Entities';
@@ -172,7 +172,10 @@ const SongDetailPage = () => {
                       />
                     )}
                     <div className="artist-info">
-                      <span className="artist-name">{credit.artist?.name || 'Unknown'}</span>
+                      <span className="artist-name">
+                        {credit.artist?.name || 'Unknown'}
+                        <ArtistGenAiChip artist={credit.artist} link={false} />
+                      </span>
                       {credit.role && (
                         <span className="artist-role">{credit.role}</span>
                       )}

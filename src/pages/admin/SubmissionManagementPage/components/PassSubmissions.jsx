@@ -209,6 +209,7 @@ const PassSubmissions = ({ setIsAutoAllowing, searchQuery = '', hiddenSubtypes =
             ruleIds: extra.ruleIds || [],
             playerId: submission.assignedPlayerId ?? null,
             note: extra.note || '',
+            other: extra.other === true,
           }
           : {},
       );

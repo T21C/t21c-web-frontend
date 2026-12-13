@@ -1,0 +1,27 @@
+/* tuf-search: #ArtistGenAiChip #artistGenAiChip #display #genAi */
+.artist-genai-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  vertical-align: middle;
+}
+
+.artist-genai-chip--conditional {
+  background-color: rgba(255, 152, 0, 0.2);
+  color: #ff9800;
+}
+
+.artist-genai-chip--declined {
+  background-color: var(--danger-color-tint-20);
+  color: #f44336;
+}
+
+.artist-genai-chip__label {
+  color: inherit;
+}

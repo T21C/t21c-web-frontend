@@ -114,6 +114,17 @@
     "allowed": "Allowed",
     "tuf_verified": "TUF Verified"
   },
+  "genAi": {
+    "stance": {
+      "none": "None",
+      "conditional": "Conditional",
+      "declined": "Declined"
+    },
+    "chip": {
+      "conditional": "GenAI conditional",
+      "declined": "No genAI"
+    }
+  },
   "pass": {
     "updated": "Pass updated",
     "deleted": "Pass deleted",

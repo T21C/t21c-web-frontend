@@ -184,6 +184,10 @@
 }
 
 .entity-popup .popup-artist-name {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
   font-size: 14px;
   font-weight: 500;
   color: #ffffff;

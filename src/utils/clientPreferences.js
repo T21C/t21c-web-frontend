@@ -284,13 +284,17 @@ function watchReducedMotion() {
   window.matchMedia(REDUCED_MOTION_QUERY).addEventListener('change', syncReduceOptionalAnimationsClass);
 }
 
-function applyMemory(next, { writeCookie = true, clearLanguage = false } = {}) {
+function applyMemory(next, { writeCookie = true, syncLanguageStore = false } = {}) {
   memory = next;
   cacheHiddenTags(memory[CLIENT_PREF_KEYS.DISPLAY_HIDDEN_LEVEL_CARD_TAG_IDS]);
   syncReduceOptionalAnimationsClass();
   syncAppFontFamily();
   if (writeCookie) writeGuestCookie(memory);
-  mirrorLanguageCache(memory[CLIENT_PREF_KEYS.APP_LANGUAGE], { clear: clearLanguage });
+  // localStorage keeps the manual language until the preference control edits it.
+  if (syncLanguageStore) {
+    const lang = memory[CLIENT_PREF_KEYS.APP_LANGUAGE];
+    mirrorLanguageCache(lang, { clear: typeof lang !== 'string' || !lang });
+  }
   notify();
 }
 
@@ -332,9 +336,11 @@ export function subscribeClientPreferences(onStoreChange) {
 
 export function setClientPreferences(partial) {
   if (!isPlainObject(partial) || !Object.keys(partial).length) return;
-  const clearLanguage = Object.prototype.hasOwnProperty.call(partial, CLIENT_PREF_KEYS.APP_LANGUAGE)
-    && partial[CLIENT_PREF_KEYS.APP_LANGUAGE] == null;
-  applyMemory(mergePrefs(memory, partial), { clearLanguage });
+  const syncLanguageStore = Object.prototype.hasOwnProperty.call(
+    partial,
+    CLIENT_PREF_KEYS.APP_LANGUAGE,
+  );
+  applyMemory(mergePrefs(memory, partial), { syncLanguageStore });
   enqueuePatch(partial);
 }
 
@@ -346,21 +352,37 @@ export function setTufHelperLiteNeverShowListener(listener) {
   tufHelperLiteNeverShowListener = listener;
 }
 
-/** Cookie, localStorage, then cached account language for i18n boot. Missing key is not `en`. */
+/** Manual language in localStorage. `us` is the old English code. */
+export function readStoredAppLanguage() {
+  const local = localGet('appLanguage');
+  if (local && local !== 'us') return local;
+  if (local === 'us') return 'en';
+  return null;
+}
+
+/**
+ * Browser pick, then cookie, cached account language, then country suggestion.
+ * A missing key is not `en`. The stored pick wins over the account preference.
+ */
 export function readBootLanguage() {
+  const stored = readStoredAppLanguage();
+  if (stored) return stored;
   const cookie = parseCookieObject();
   if (typeof cookie[CLIENT_PREF_KEYS.APP_LANGUAGE] === 'string' && cookie[CLIENT_PREF_KEYS.APP_LANGUAGE]) {
     return cookie[CLIENT_PREF_KEYS.APP_LANGUAGE];
   }
-  const local = localGet('appLanguage');
-  if (local && local !== 'us') return local;
-  if (local === 'us') return 'en';
   const cached = readCachedUser();
   const accountLang = cached?.clientPreferences?.[CLIENT_PREF_KEYS.APP_LANGUAGE];
   if (typeof accountLang === 'string' && accountLang) return accountLang;
   const suggested = cached?.suggestedAppLanguage;
   if (typeof suggested === 'string' && suggested) return suggested;
   return null;
+}
+
+/** Header language pick: this browser only, not the account preference. */
+export function persistBrowserLanguage(lang) {
+  if (typeof lang !== 'string' || !lang) return;
+  localSet('appLanguage', lang);
 }
 
 export function persistAppLanguage(lang) {

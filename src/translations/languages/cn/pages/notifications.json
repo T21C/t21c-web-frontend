@@ -61,8 +61,8 @@
       },
       "level": {
         "rerated": {
-          "title": "你通过的关卡已重评",
-          "body": "你通过的关卡 {{artist}} - {{song}} 已从 {{previousDifficultyName}} 重评为 {{difficultyName}}。"
+          "title": "已通关关卡重评",
+          "body": "你通关的关卡 {{artist}} - {{song}} 已从 {{previousDifficultyName}} 重评为 {{difficultyName}}。"
         }
       }
     },
@@ -109,7 +109,7 @@
       },
       "rerated": {
         "title": "关卡已重评",
-        "body": "你的关卡 {{artist}} - {{song}} 已从 {{previousDifficultyName}} 重评为 {{difficultyName}}。"
+        "body": "{{artist}} - {{song}} 已从 {{previousDifficultyName}} 重评为 {{difficultyName}}。"
       },
       "curated": {
         "title": "关卡被精选",
@@ -150,11 +150,11 @@
         },
         "rejectedWithActor": {
           "title": "请求已拒绝",
-          "body": "你发送的 {{artist}} - {{song}} 的{{requestTypeLabel}}请求已被拒绝。 — {{actorName}}"
+          "body": "你发送的 {{artist}} - {{song}} 的{{requestTypeLabel}}请求已被拒绝。 处理者：{{actorName}}。"
         },
         "rejectedWithNoteAndActor": {
           "title": "请求已拒绝",
-          "body": "你发送的 {{artist}} - {{song}} 的{{requestTypeLabel}}请求已被拒绝：\"{{publicNote}}\"。 — {{actorName}}"
+          "body": "你发送的 {{artist}} - {{song}} 的{{requestTypeLabel}}请求已被拒绝：\"{{publicNote}}\"。 处理者：{{actorName}}。"
         },
         "completed": {
           "title": "请求已完成",
@@ -162,44 +162,44 @@
         },
         "completedWithNote": {
           "title": "请求已完成",
-          "body": "你发送的 {{artist}} - {{song}} 的{{requestTypeLabel}}请求已完成：“{{publicNote}}”。"
+          "body": "你对关卡 {{artist}} - {{song}} 的 {{requestTypeLabel}} 请求已完成：\\\"{{publicNote}}\\\"。"
         },
         "reportItem": {
-          "pass": "通关",
+          "pass": "通关记录",
           "level": "关卡",
           "other": "其他"
         },
         "reportCompleted": {
           "title": "举报已确认",
-          "body": "经人工审核，管理组认定此{{item}}违反了我们的规则，具体为 {{rule}}。"
+          "body": "在经人工审核后，管理层已确认该{{item}}违反了我们的规则，具体为{{rule}}。"
         },
         "reportCompletedWithNote": {
           "title": "举报已确认",
-          "body": "你发送的 {{artist}} - {{song}} 的{{requestTypeLabel}}请求已完成：\"{{publicNote}}\"。"
+          "body": "你对关卡 {{artist}} - {{song}} 的 {{requestTypeLabel}} 请求已完成：\\\"{{publicNote}}\\\"。"
         },
         "reportCompletedWithActor": {
           "title": "举报已确认",
-          "body": "经人工审核，管理组认定此{{item}}违反了我们的规则，具体为 {{rule}} — {{actorName}}。"
+          "body": "在经人工审核后，管理层已确认该{{item}}违反了我们的规则，具体为{{rule}}。处理者：{{actorName}}。"
         },
         "reportCompletedWithNoteAndActor": {
           "title": "举报已确认",
-          "body": "你发送的 {{artist}} - {{song}} 的{{requestTypeLabel}}请求已完成：\"{{publicNote}}\" — {{actorName}}。"
+          "body": "你对关卡 {{artist}} - {{song}} 的 {{requestTypeLabel}} 请求已完成：\\\"{{publicNote}}\\\"。处理者：{{actorName}}。"
         },
         "reportRejected": {
-          "title": "举报已驳回",
-          "body": "经人工审核，管理组认定此{{item}}未违反我们的规则，具体为 {{rule}}。"
+          "title": "举报已拒绝",
+          "body": "在经人工审核后，管理层已确认该{{item}}未违反我们的规则，具体为{{rule}}。"
         },
         "reportRejectedWithNote": {
-          "title": "举报已驳回",
-          "body": "你发送的 {{artist}} - {{song}} 的{{requestTypeLabel}}请求已被拒绝：\"{{publicNote}}\"。"
+          "title": "举报已拒绝",
+          "body": "你对关卡 {{artist}} - {{song}} 的 {{requestTypeLabel}} 请求已拒绝：\\\"{{publicNote}}\\\"。"
         },
         "reportRejectedWithActor": {
-          "title": "举报已驳回",
-          "body": "经人工审核，管理组认定此{{item}}未违反我们的规则，具体为 {{rule}} — {{actorName}}。"
+          "title": "举报已拒绝",
+          "body": "在经人工审核后，管理层已确认该{{item}}未违反我们的规则，具体为{{rule}}。处理者：{{actorName}}。"
         },
         "reportRejectedWithNoteAndActor": {
-          "title": "举报已驳回",
-          "body": "你发送的 {{artist}} - {{song}} 的{{requestTypeLabel}}请求已被拒绝：\"{{publicNote}}\" — {{actorName}}。"
+          "title": "举报已拒绝",
+          "body": "你对关卡 {{artist}} - {{song}} 的 {{requestTypeLabel}} 请求已拒绝：\\\"{{publicNote}}\\\"。处理者：{{actorName}}。"
         },
         "completed_changed": {
           "title": "请求已完成",
@@ -233,8 +233,8 @@
     },
     "admin": {
       "notice": {
-        "title": "管理员通知",
-        "inboxTitle": "来自{{actorName}}的通知",
+        "title": "Staff 提醒",
+        "inboxTitle": "来自 {{actorName}} 的提醒",
         "fallbackActor": "管理员",
         "body": "{{message}}"
       }
@@ -255,35 +255,35 @@
     },
     "reference": {
       "changed": {
-        "title": "参考谱面已更新",
-        "body": "{{song}} — {{artist}} 已更新。它是 {{difficultyNames}} 的参考谱面。",
+        "title": "参考关卡已更改",
+        "body": "{{artist}} - {{song}} 已更改。它是 {{difficultyNames}} 的参考关卡。",
         "added": {
-          "title": "已加入参考",
-          "body": "{{song}} — {{artist}} 已加入 {{difficultyNames}} 参考。"
+          "title": "已添加为参考关卡",
+          "body": "{{artist}} - {{song}} 已被添加为 {{difficultyNames}} 的参考关卡。"
         },
         "removed": {
-          "title": "已移出参考",
-          "body": "{{song}} — {{artist}} 已从 {{difficultyNames}} 参考中移除。"
+          "title": "已从参考关卡中移除",
+          "body": "{{artist}} - {{song}} 已从 {{difficultyNames}} 的参考关卡中移除。"
         },
         "type": {
-          "title": "参考类型已更改",
-          "body": "{{song}} — {{artist}} 现在是 {{difficultyNames}} 的 {{type}} 参考。"
+          "title": "参考关卡类型已更改",
+          "body": "{{artist}} - {{song}} 现已设为 {{difficultyNames}} 的 {{type}} 参考关卡。"
         },
         "file": {
-          "title": "参考谱面文件已更改",
-          "body": "{{song}} — {{artist}} 已更新。它是 {{difficultyNames}} 的参考谱面。"
+          "title": "参考关卡文件已更改",
+          "body": "{{artist}} - {{song}} 已更改。它是 {{difficultyNames}} 的参考关卡。"
         },
         "rerated": {
-          "title": "参考谱面难度已更改",
-          "body": "{{song}} — {{artist}} 的难度已更改。它是 {{difficultyNames}} 的参考谱面。"
+          "title": "参考关卡已重评",
+          "body": "{{artist}} - {{song}} 已被重评。它是 {{difficultyNames}} 的参考关卡。"
         },
         "hidden": {
-          "title": "参考谱面可见性已更改",
-          "body": "{{song}} — {{artist}} 的可见性已更改。它是 {{difficultyNames}} 的参考谱面。"
+          "title": "参考关卡可见性已更改",
+          "body": "{{artist}} - {{song}} 的可见性已更改。它是 {{difficultyNames}} 的参考关卡。"
         },
         "deleted": {
-          "title": "参考谱面已删除",
-          "body": "{{song}} — {{artist}} 已删除。它是 {{difficultyNames}} 的参考谱面。"
+          "title": "参考关卡已删除",
+          "body": "{{artist}} - {{song}} 已被删除。它是 {{difficultyNames}} 的参考关卡。"
         }
       }
     }

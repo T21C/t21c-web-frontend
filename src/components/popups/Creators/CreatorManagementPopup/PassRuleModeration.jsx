@@ -6,6 +6,7 @@ import { routes } from '@/api/routes';
 import { LargeTextarea } from '@/components/common/LargeTextarea';
 import { CustomSelect } from '@/components/common/selectors';
 import { CrossIcon } from '@/components/common/icons';
+import { splitDeclineSelection, withBuiltinOther } from '@/utils/ruleOther';
 import './passRuleModeration.css';
 
 function apiError(error, fallback) {
@@ -39,9 +40,15 @@ const PassRuleModeration = ({ playerId }) => {
     };
   }, [load]);
 
+  const otherLabel = t('creatorManagementPopup.player.clearRules.other');
+  const visibleGroups = useMemo(
+    () => withBuiltinOther(groups, 'pass', otherLabel),
+    [groups, otherLabel],
+  );
+
   const allRules = useMemo(
-    () => groups.flatMap((group) => group.rules || []),
-    [groups],
+    () => visibleGroups.flatMap((group) => group.rules || []),
+    [visibleGroups],
   );
 
   const ruleById = useMemo(() => {
@@ -61,10 +68,20 @@ const PassRuleModeration = ({ playerId }) => {
     setSelected((current) => current.filter((id) => id !== ruleId));
   };
 
+  const selection = useMemo(
+    () => splitDeclineSelection(selected, visibleGroups),
+    [selected, visibleGroups],
+  );
+
   const apply = async () => {
+    if (selection.other && !note.trim()) {
+      toast.error(tt('player.clearRules.otherNote'));
+      return;
+    }
     try {
       const response = await api.post(routes.admin.rules.playerActions(playerId), {
-        ruleIds: selected,
+        ruleIds: selection.ruleIds,
+        other: selection.other,
         note,
       });
       setHistory(response.data);
@@ -157,13 +174,13 @@ const PassRuleModeration = ({ playerId }) => {
         rows={2}
         value={note}
         onChange={(event) => setNote(event.target.value)}
-        placeholder={tt('player.clearRules.note')}
+        placeholder={selection.other ? tt('player.clearRules.otherNote') : tt('player.clearRules.note')}
       />
       <div className="pass-rule-moderation__actions popup-btn-grid">
         <button
           type="button"
           className="action-button"
-          disabled={!selected.length}
+          disabled={!selected.length || (selection.other && !note.trim())}
           onClick={apply}
         >
           {tt('player.clearRules.apply')}

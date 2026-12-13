@@ -137,6 +137,10 @@
   color: rgba(255, 255, 255, 0.8);
 }
 
+.song-list-container .artist-item .artist-genai-chip {
+  flex-shrink: 0;
+}
+
 .song-list-container .artist-more {
   color: rgba(255, 255, 255, 0.5);
   font-size: 0.85rem;

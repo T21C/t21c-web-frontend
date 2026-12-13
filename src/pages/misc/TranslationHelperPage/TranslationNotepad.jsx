@@ -49,6 +49,7 @@ const PlaceholderField = ({
   valueRef,
   onChange,
   onInsert,
+  onCaret,
   insertLabel,
   extraLabel,
   markMissing = false,
@@ -63,6 +64,13 @@ const PlaceholderField = ({
   );
   useDismissOnOutsidePointer(open, () => setOpen(false), { rootRef: menuRef });
 
+  const reportCaret = (event) => {
+    const field = event.currentTarget;
+    const start = field.selectionStart ?? 0;
+    const encoded = JSON.stringify(field.value.slice(0, start)).length - 2;
+    onCaret?.((row.valueColumn || 1) + Math.max(0, encoded));
+  };
+
   return (
     <div className="translation-notepad__target-field">
       <label className="translation-notepad__target">
@@ -74,7 +82,14 @@ const PlaceholderField = ({
           value={row.targetValue}
           spellCheck={false}
           rows={1}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(event) => {
+            onChange(event.target.value);
+            reportCaret(event);
+          }}
+          onSelect={reportCaret}
+          onKeyUp={reportCaret}
+          onClick={reportCaret}
+          onFocus={reportCaret}
         />
         <span className="translation-notepad__tok translation-notepad__tok--string">{'"'}</span>
         {row.targetTrail && (
@@ -151,7 +166,9 @@ const TranslationNotepad = ({
   const [rawParse, setRawParse] = useState({ ok: true, error: null });
   const [markPlaceholderGaps, setMarkPlaceholderGaps] = useState(false);
   const [currentRowId, setCurrentRowId] = useState(null);
+  const [fillColumn, setFillColumn] = useState(1);
   const [rawCaret, setRawCaret] = useState(null);
+  const [rawPosition, setRawPosition] = useState({ line: 1, col: 1 });
 
   const valueRefs = useRef(new Map());
   const rows = useMemo(() => buildTranslationDiffRows(source, json), [source, json]);
@@ -201,9 +218,13 @@ const TranslationNotepad = ({
     const lineHeight = Number.parseFloat(style.lineHeight);
     const padTop = Number.parseFloat(style.paddingTop);
     if (!Number.isFinite(lineHeight) || !Number.isFinite(padTop)) return;
-    const line = field.value.slice(0, field.selectionStart).split('\n').length - 1;
+    const offset = field.selectionStart ?? 0;
+    const before = field.value.slice(0, offset);
+    const lineIndex = before.split('\n').length - 1;
+    const lastBreak = before.lastIndexOf('\n');
+    setRawPosition({ line: lineIndex + 1, col: offset - lastBreak });
     setRawCaret({
-      top: padTop + line * lineHeight - field.scrollTop,
+      top: padTop + lineIndex * lineHeight - field.scrollTop,
       height: lineHeight,
     });
   };
@@ -215,6 +236,9 @@ const TranslationNotepad = ({
     const next = `${currentValue.slice(0, start)}${token}${currentValue.slice(end)}`;
     updateLeaf(path, next);
     const caret = start + token.length;
+    const leaf = rows.find((item) => item.kind === 'leaf' && item.path === path);
+    const encoded = JSON.stringify(next.slice(0, caret)).length - 2;
+    setFillColumn((leaf?.valueColumn || 1) + Math.max(0, encoded));
     requestAnimationFrame(() => {
       const node = valueRefs.current.get(path);
       node?.focus();
@@ -366,7 +390,10 @@ const TranslationNotepad = ({
               <div
                 key={row.id}
                 className={`translation-notepad__row translation-notepad__row--${shownStatus(row)}${currentRowId === row.id ? ' is-current' : ''}`}
-                onPointerDown={() => setCurrentRowId(row.id)}
+                onPointerDown={(event) => {
+                  setCurrentRowId(row.id);
+                  if (!(event.target instanceof HTMLTextAreaElement)) setFillColumn(1);
+                }}
                 onFocusCapture={() => setCurrentRowId(row.id)}
               >
                 <span className="translation-notepad__gutter translation-notepad__gutter--source" aria-hidden>
@@ -385,6 +412,7 @@ const TranslationNotepad = ({
                       else valueRefs.current.delete(row.path);
                     }}
                     onChange={(value) => updateLeaf(row.path, value)}
+                    onCaret={setFillColumn}
                     onInsert={(token) => insertPlaceholder(row.path, row.targetValue, token)}
                     insertLabel={t('translations.helper.insertPlaceholder')}
                     extraLabel={t('translations.helper.placeholderExtraNote')}
@@ -442,16 +470,29 @@ const TranslationNotepad = ({
         )}
       </div>
 
-      <div className="translation-notepad__footer">
+      <form
+        className="translation-notepad__footer"
+        onSubmit={(event) => {
+          event.preventDefault();
+          save();
+        }}
+      >
+        <span className="translation-notepad__position">
+          {t('translations.helper.notepadPosition', {
+            line: mode === 'raw'
+              ? rawPosition.line
+              : Math.max(1, rows.findIndex((row) => row.id === currentRowId) + 1),
+            col: mode === 'raw' ? rawPosition.col : fillColumn,
+          })}
+        </span>
         <button
-          type="button"
+          type="submit"
           className="btn-fill-primary btn-sm"
-          onClick={save}
           disabled={saving || !jsonValid || !isDirty}
         >
           {t('translations.helper.notepadSave')}
         </button>
-      </div>
+      </form>
     </PopupShell>
   );
 };
