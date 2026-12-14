@@ -100,7 +100,8 @@
 }
 
 .entity-action-popup .form-group input,
-.entity-action-popup .form-group select {
+.entity-action-popup .form-group select,
+.entity-action-popup .form-group textarea {
   padding: 10px;
   background-color: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -110,9 +111,16 @@
 }
 
 .entity-action-popup .form-group input:focus,
-.entity-action-popup .form-group select:focus {
+.entity-action-popup .form-group select:focus,
+.entity-action-popup .form-group textarea:focus {
   outline: none;
   border-color: rgba(255, 255, 255, 0.4);
+}
+
+.entity-action-popup .form-group textarea {
+  font-family: inherit;
+  resize: vertical;
+  min-height: 5rem;
 }
 
 .entity-action-popup .avatar-section {

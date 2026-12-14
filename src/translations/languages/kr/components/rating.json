@@ -1,6 +1,10 @@
 {
   "detailPopup": {
     "closeButton": "팝업 닫기",
+    "kinds": {
+      "difficulty": "책정",
+      "curation": "큐레이션"
+    },
     "labels": {
       "creator": "제작자:",
       "currentDifficulty": "현재 난이도:",

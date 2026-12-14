@@ -123,6 +123,9 @@
     "chip": {
       "conditional": "GenAI conditional",
       "declined": "No genAI"
+    },
+    "conditions": {
+      "tooltipAria": "View genAI conditions"
     }
   },
   "pass": {

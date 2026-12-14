@@ -1,6 +1,10 @@
 {
   "detailPopup": {
     "closeButton": "Fermer le popup",
+    "kinds": {
+      "difficulty": "Notation",
+      "curation": "Curation"
+    },
     "labels": {
       "creator": "Createur:",
       "currentDifficulty": "Difficulté actuelle:",

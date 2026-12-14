@@ -1,6 +1,10 @@
 {
   "detailPopup": {
     "closeButton": "Close popup",
+    "kinds": {
+      "difficulty": "Rating",
+      "curation": "Curation"
+    },
     "labels": {
       "creator": "Creator:",
       "currentDifficulty": "Current Difficulty:",

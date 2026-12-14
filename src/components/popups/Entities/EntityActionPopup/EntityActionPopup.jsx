@@ -35,6 +35,7 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
   );
   const [tufVerified, setTufVerified] = useState(!!entity?.tufVerified);
   const [genAiStance, setGenAiStance] = useState(artist?.genAiStance || 'none');
+  const [genAiConditions, setGenAiConditions] = useState(artist?.genAiConditions || '');
   const [dedupeClears, setDedupeClears] = useState(!!(type === 'song' && song?.dedupeClears));
   const [aliases, setAliases] = useState(artist?.aliases?.map(a => a.alias) || []);
   const [links, setLinks] = useState(artist?.links?.map(l => l.link) || []);
@@ -98,6 +99,7 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
       setTufVerified(!!entity.tufVerified);
       if (type === 'artist') {
         setGenAiStance(entity.genAiStance || 'none');
+        setGenAiConditions(entity.genAiConditions || '');
       }
       if (type === 'song') {
         setDedupeClears(!!entity.dedupeClears);
@@ -400,7 +402,7 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
         name: name.trim(),
         verificationState,
         tufVerified,
-        ...(type === 'song' ? {dedupeClears} : {genAiStance}),
+        ...(type === 'song' ? {dedupeClears} : {genAiStance, genAiConditions}),
       });
 
       // Update aliases
@@ -1020,6 +1022,8 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
               genAiStance={genAiStance}
               setGenAiStance={setGenAiStance}
               genAiStanceOptions={genAiStanceOptions}
+              genAiConditions={genAiConditions}
+              setGenAiConditions={setGenAiConditions}
               dedupeClears={dedupeClears}
               setDedupeClears={setDedupeClears}
               handleUpdate={handleUpdate}

@@ -1,6 +1,10 @@
 {
   "detailPopup": {
     "closeButton": "Zamknij okienko",
+    "kinds": {
+      "difficulty": "Ocena",
+      "curation": "Kuracja"
+    },
     "labels": {
       "creator": "Twórca/y:",
       "currentDifficulty": "Obecny poz. trudności:",

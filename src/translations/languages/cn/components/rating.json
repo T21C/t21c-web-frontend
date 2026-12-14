@@ -1,6 +1,10 @@
 {
   "detailPopup": {
     "closeButton": "关闭弹窗",
+    "kinds": {
+      "difficulty": "评级",
+      "curation": "精选"
+    },
     "labels": {
       "creator": "制作者：",
       "currentDifficulty": "当前难度：",
