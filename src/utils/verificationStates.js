@@ -20,16 +20,21 @@ export const ARTIST_VERIFICATION_STATES = [
   'ysmod_only',
 ];
 
-export const ARTIST_GEN_AI_STANCES = ['none', 'conditional', 'declined'];
+export const ARTIST_GEN_AI_STANCES = ['none', 'conditional', 'declined', 'allowed'];
 
 const ARTIST_GEN_AI_STANCE_DEFAULTS = {
   none: 'None',
   conditional: 'Conditional',
   declined: 'Declined',
+  allowed: 'Allowed',
 };
 
 export function isRestrictingArtistGenAiStance(stance) {
   return stance === 'conditional' || stance === 'declined';
+}
+
+export function isDisplayedArtistGenAiStance(stance) {
+  return stance === 'allowed' || stance === 'conditional' || stance === 'declined';
 }
 
 export function artistGenAiStanceSelectOptions(t) {

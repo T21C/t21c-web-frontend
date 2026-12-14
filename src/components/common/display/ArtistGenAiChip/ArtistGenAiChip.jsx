@@ -4,10 +4,11 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { InfoIcon } from '@/components/common/icons';
 import { Tooltip } from '@/components/common/display/Tooltip';
-import { isRestrictingArtistGenAiStance } from '@/utils/verificationStates';
+import { isDisplayedArtistGenAiStance } from '@/utils/verificationStates';
 import './artistGenAiChip.css';
 
 const CHIP_DEFAULTS = {
+  allowed: 'GenAI allowed',
   conditional: 'GenAI conditional',
   declined: 'No genAI',
 };
@@ -16,7 +17,7 @@ const ArtistGenAiChip = ({ artist, link = true, className = '' }) => {
   const { t } = useTranslation('common');
   const tooltipUid = useId().replace(/:/g, '');
   const stance = artist?.genAiStance;
-  if (!isRestrictingArtistGenAiStance(stance)) return null;
+  if (!isDisplayedArtistGenAiStance(stance)) return null;
 
   const label = t(`genAi.chip.${stance}`, { defaultValue: CHIP_DEFAULTS[stance] });
   const conditions =
