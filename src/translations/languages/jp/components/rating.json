@@ -1,6 +1,10 @@
 {
   "detailPopup": {
     "closeButton": "ポップアップを閉じる",
+    "kinds": {
+      "difficulty": "レーティング",
+      "curation": "キュレーション"
+    },
     "labels": {
       "creator": "クリエイター:",
       "currentDifficulty": "現在の難易度:",

@@ -483,6 +483,7 @@ export const routes = {
       clearState: (id) => `/v2/database/levels/${enc(id)}/clearState`,
       cdnData: (id) => `/v2/database/levels/${enc(id)}/cdnData`,
       ratings: (id) => `/v2/database/levels/${enc(id)}/ratings`,
+      curationRatings: (id) => `/v2/database/levels/${enc(id)}/curation-ratings`,
       timeout: (id) => `/v2/database/levels/${enc(id)}/timeout`,
       like: (id) => `/v2/database/levels/${enc(id)}/like`,
       communityTags: (id) => `/v2/database/levels/${enc(id)}/community-tags`,

@@ -64,6 +64,16 @@ async function updateRating(id, rating, comment, isCommunityRating = false, view
   }
 }
 
+function RatingKindFrame({ active, className, tabs, children }) {
+  if (!active) return children;
+  return (
+    <>
+      {tabs}
+      <div className={className}>{children}</div>
+    </>
+  );
+}
+
 export const RatingDetailPopup = ({ 
   selectedRating, 
   setSelectedRating = () => {},
@@ -76,10 +86,17 @@ export const RatingDetailPopup = ({
   onEditLevel = null,
   onSettleCuration = null,
   mode = 'difficulty',
+  ratingKinds = null,
+  onRatingKindChange = null,
 }) => {
   const currentUser = user;
   const { t } = useTranslation(['components', 'common']);
   const isCurationMode = mode === 'curation';
+  const ratingKindTabs = showingConfirmed && Array.isArray(ratingKinds) && ratingKinds.length > 1
+    ? ['difficulty', 'curation'].filter((kind) => ratingKinds.includes(kind))
+    : [];
+  const showRatingKindTabs = ratingKindTabs.length > 1;
+  const activeRatingKind = isCurationMode ? 'curation' : 'difficulty';
   const canModerateVotes = isCurationMode ? canModerateCuration(currentUser) : isSuperAdmin;
   const isRatingLocked = Boolean(showingConfirmed || selectedRating?.confirmedAt);
 
@@ -223,8 +240,9 @@ export const RatingDetailPopup = ({
   // Must not re-push when `selectedRating` object identity changes (SSE / parent re-renders).
   usePopupHistory(Boolean(selectedRating), handleClose);
 
+  const popupOpenKey = selectedRating?.level?.id ?? selectedRating?.id ?? null;
   useEffect(() => {
-    if (!selectedRating) return undefined;
+    if (popupOpenKey == null) return undefined;
     setIsExiting(false);
     setShowUnsavedDraftPrompt(false);
     setIsAnimating(true);
@@ -232,7 +250,7 @@ export const RatingDetailPopup = ({
       setIsAnimating(false);
     }, 400);
     return () => clearTimeout(timer);
-  }, [selectedRating?.id]);
+  }, [popupOpenKey]);
 
   useEffect(() => {
     const handleBeforeUnload = (e) => {
@@ -262,10 +280,11 @@ export const RatingDetailPopup = ({
     const detailsAreFull = details.some(
       (d) => d && (d.user != null || Object.prototype.hasOwnProperty.call(d, 'comment'))
     );
-    const isNewOpen = seededRatingIdRef.current !== selectedRating.id;
+    const ratingSeedKey = `${isCurationMode ? 'curation' : 'difficulty'}:${selectedRating.id}`;
+    const isNewOpen = seededRatingIdRef.current !== ratingSeedKey;
 
     if (isNewOpen) {
-      seededRatingIdRef.current = selectedRating.id;
+      seededRatingIdRef.current = ratingSeedKey;
       detailsHydratedSeededRef.current = detailsAreFull;
       draftViewDurationRef.current = 0;
 
@@ -318,7 +337,7 @@ export const RatingDetailPopup = ({
 
     setOtherRatings(details);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- seed once per open/hydrate; avoid pending loops
-  }, [selectedRating, currentUser?.id, selectedRating?.details, showingConfirmed, curationTypesDict]);
+  }, [selectedRating, currentUser?.id, selectedRating?.details, showingConfirmed, curationTypesDict, isCurationMode]);
 
   useEffect(() => {
     if (isCurationMode) {
@@ -734,19 +753,40 @@ export const RatingDetailPopup = ({
   };
 
   const showEditLevel = typeof onEditLevel === 'function' && selectedRating.level?.id != null;
+  const popupClassName = `rating-popup${isExiting ? ' exiting' : ''}${showEditLevel ? ' rating-popup--can-edit' : ''}${isCurationMode ? ' rating-popup--curation' : ''}`;
+  const kindTabs = showRatingKindTabs ? (
+    <div className="rating-kind-tabs" role="tablist">
+      {ratingKindTabs.map((kind) => (
+        <button
+          key={kind}
+          type="button"
+          role="tab"
+          aria-selected={kind === activeRatingKind}
+          className={`rating-kind-tab${kind === activeRatingKind ? ' rating-kind-tab--active' : ''}`}
+          onClick={() => {
+            if (kind === activeRatingKind) return;
+            onRatingKindChange?.(kind);
+          }}
+        >
+          {t(`rating.detailPopup.kinds.${kind}`)}
+        </button>
+      ))}
+    </div>
+  ) : null;
   return (
     <>
     <PopupShell
       onClose={handleClose}
       closeDisabled={isAnimating}
       overlayClassName={`rating-popup-overlay${isExiting ? ' exiting' : ''}`}
-      panelClassName={`rating-popup${isExiting ? ' exiting' : ''}${showEditLevel ? ' rating-popup--can-edit' : ''}${isCurationMode ? ' rating-popup--curation' : ''}`}
+      panelClassName={showRatingKindTabs ? `rating-popup-anchor${isExiting ? ' exiting' : ''}` : popupClassName}
       overlayChildren={
         selectedRating.level?.id && selectedRating.level?.fileId ? (
           <WebAdofaiViewerButton levelId={selectedRating.level.id} portaled={false} />
         ) : null
       }
-    >
+        >
+        <RatingKindFrame active={showRatingKindTabs} className={popupClassName} tabs={kindTabs}>
         <div className="rating-popup-header-actions">
           {showEditLevel && (
             <button
@@ -971,7 +1011,7 @@ export const RatingDetailPopup = ({
                   <div className="rating-banned-message">
                     {t('rating.detailPopup.messages.ratingBanned')}
                   </div>
-                ) : user && (!isCurationMode || canSaveCuration) ? (
+                ) : user && (!isCurationMode || canSaveCuration || isRatingLocked) ? (
                   <div className="rating-field-group">
                     {isCurationMode ? (
                       <RatingModeInput
@@ -1148,6 +1188,7 @@ export const RatingDetailPopup = ({
             </div>
           </div>
         </div>
+        </RatingKindFrame>
     </PopupShell>
     {showUnsavedDraftPrompt && (
       <PopupShell

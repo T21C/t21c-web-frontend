@@ -17,10 +17,26 @@ import { useArchiveFilePaste } from '@/hooks/useArchiveFilePaste';
 import ZipLevelFilesList from '@/components/popups/Levels/ZipLevelFilesList/ZipLevelFilesList';
 import { ARCHIVE_ACCEPT_ATTR, isAcceptedArchiveFile } from '@/utils/zipUtils';
 
+const DISCORD_ATTACHMENT_CDN_HOSTS = new Set([
+  'cdn.discord.com',
+  'cdn.discordapp.com',
+  'media.discordapp.net',
+]);
+
 /** Discord CDN attachments expire; rewrite to the Hyonsu proxy when prefilling from level data. */
 function rewriteDiscordCdnHost(url) {
   if (typeof url !== 'string' || url === '') return url;
-  return url.replace(/cdn\.discordapp\.com/gi, 'fixcdn.hyonsu.com');
+  try {
+    const parsed = new URL(url);
+    if (!DISCORD_ATTACHMENT_CDN_HOSTS.has(parsed.hostname.toLowerCase())) return url;
+    if (!parsed.pathname.startsWith('/attachments/')) return url;
+    parsed.protocol = 'https:';
+    parsed.hostname = 'fixcdn.hyonsu.com';
+    parsed.port = '';
+    return parsed.toString();
+  } catch {
+    return url;
+  }
 }
 
 /** Pseudo UUID v4-shaped id (hex from Date.now + Math.random; non-crypto). */

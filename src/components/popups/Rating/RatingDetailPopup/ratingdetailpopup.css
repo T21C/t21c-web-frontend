@@ -160,6 +160,81 @@
     height: 100%;
 }
 
+.rating-popup-anchor {
+    --rating-kind-tab-size: 1.75rem;
+    position: relative;
+    width: clamp(40rem, 56%, 80rem);
+    /* Keep the card where it was; the extra padding is the tab strip inside this animated box. */
+    margin-top: calc(1rem - var(--rating-kind-tab-size));
+    padding-top: var(--rating-kind-tab-size);
+    overflow: visible;
+    transform-origin: center;
+    animation: slideInPopup-rating-popup 0.3s var(--ease-out-expo) forwards;
+}
+
+.rating-popup-anchor.exiting {
+    animation: slideOutPopup-rating-popup 0.2s var(--ease-out-expo) forwards;
+}
+
+.rating-popup-anchor > .rating-popup,
+.rating-popup-anchor > .rating-popup.exiting {
+    width: 100%;
+    margin-top: 0;
+    position: relative;
+    z-index: 1;
+    animation: none;
+}
+
+.rating-popup-anchor > .rating-kind-tabs {
+    position: absolute;
+    top: 0;
+    left: 1.15rem;
+    height: var(--rating-kind-tab-size);
+    z-index: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.25rem;
+}
+
+.rating-popup-anchor .rating-kind-tab {
+    display: flex;
+    align-items: flex-end;
+    min-height: 1.75rem;
+    padding: 0.4rem 0.9rem 0.3rem 0.55rem;
+    border: none;
+    border-radius: 0;
+    background: #2a2a2a;
+    color: var(--color-white-t70);
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 100%, 0 100%);
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+    position: relative;
+    margin-right: -0.5rem;
+    transform: translateY(4px);
+    z-index: 1;
+}
+
+.rating-popup-anchor .rating-kind-tab:hover {
+    color: var(--color-white);
+}
+
+.rating-popup-anchor .rating-kind-tab--active {
+    transform: translateY(0);
+    z-index: 2;
+    color: var(--color-white);
+    background: #3a3a3a;
+}
+
+.rating-popup-anchor .rating-kind-tab:focus-visible {
+    outline: 2px solid var(--color-white-t50);
+    outline-offset: 2px;
+}
+
 .rating-popup .top-header-content {
     display: flex;
     align-items: center;
@@ -1057,8 +1132,66 @@
     flex-direction: column;
   }
 
+  .rating-popup-anchor {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100vh;
+    max-height: none;
+    margin: 0;
+    padding-top: var(--navbar-height);
+    overflow: hidden;
+  }
+
+  .rating-popup-anchor > .rating-popup {
+    flex: 1;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    margin: 0;
+    padding-top: 0;
+    border-radius: 0;
+  }
+
+  .rating-popup-anchor > .rating-kind-tabs {
+    position: static;
+    height: auto;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.2rem 1rem 0.15rem;
+  }
+
+  .rating-popup-anchor .rating-kind-tab,
+  .rating-popup-anchor .rating-kind-tab--active {
+    transform: none;
+    clip-path: none;
+    background: none;
+    margin: 0;
+    min-height: 0;
+    padding: 0.35rem 0.05rem;
+    border: none;
+    border-radius: 0;
+    font-weight: 600;
+  }
+
+  .rating-popup-anchor .rating-kind-tab {
+    color: var(--color-white-t50);
+  }
+
+  .rating-popup-anchor .rating-kind-tab--active,
+  .rating-popup-anchor .rating-kind-tab:hover {
+    color: var(--color-white);
+    background: none;
+  }
+
   .rating-popup .rating-popup-header-actions {
     top: 6rem;
+  }
+
+  .rating-popup-anchor .rating-popup-header-actions {
+    top: 0.75rem;
   }
 
   .rating-popup .rating-popup-header-actions .rating-popup-edit,
@@ -1160,6 +1293,10 @@
   .rating-popup .rating-popup-header-actions {
     top: 5rem;
     right: 1.5rem;
+  }
+
+  .rating-popup-anchor .rating-popup-header-actions {
+    top: 0.75rem;
   }
 
   .rating-popup .other-ratings {

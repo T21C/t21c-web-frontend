@@ -1276,6 +1276,7 @@ const LevelDetailPageContent = ({ mockData = null }) => {
   const [showTagsDropdown, setShowTagsDropdown] = useState(false);
   const [showCommunityTagVotePopup, setShowCommunityTagVotePopup] = useState(false);
   const [showRatingPopup, setShowRatingPopup] = useState(false);
+  const [settledRatingKind, setSettledRatingKind] = useState('difficulty');
   const [levelTimeout, setLevelTimeout] = useState(null);
   const [showWheel, setShowWheel] = useState(false);
   const [showSlotMachine, setShowSlotMachine] = useState(false);
@@ -2149,17 +2150,29 @@ const LevelDetailPageContent = ({ mockData = null }) => {
       return;
     }
 
-    try {
-      const response = await api.get(`${routes.database.levels.root()}/${effectiveId}/ratings`);
-      setRes(prevRes => {
-        if (!prevRes) return prevRes;
-        return {
-          ...prevRes,
-          ratings: response.data ?? prevRes.ratings
-        };
-      });
-    } catch (error) {
-      console.error("Error fetching rating data:", error);
+    const [difficultyResult, curationResult] = await Promise.allSettled([
+      api.get(routes.database.levels.ratings(effectiveId)),
+      api.get(routes.database.levels.curationRatings(effectiveId)),
+    ]);
+
+    setRes(prevRes => {
+      if (!prevRes || String(prevRes.level?.id) !== String(effectiveId)) return prevRes;
+      return {
+        ...prevRes,
+        ratings: difficultyResult.status === 'fulfilled'
+          ? (difficultyResult.value.data ?? null)
+          : prevRes.ratings,
+        curationRatings: curationResult.status === 'fulfilled'
+          ? (curationResult.value.data ?? null)
+          : prevRes.curationRatings,
+      };
+    });
+
+    if (difficultyResult.status === 'rejected') {
+      console.error("Error fetching rating data:", difficultyResult.reason);
+    }
+    if (curationResult.status === 'rejected') {
+      console.error("Error fetching curation rating data:", curationResult.reason);
     }
   }, [effectiveId, mockData]);
 
@@ -2866,6 +2879,16 @@ const LevelDetailPageContent = ({ mockData = null }) => {
   }
 
   const difficulty = difficultyDict[res.level.diffId];
+  const settledViewKind = settledRatingKind === 'curation' && res.curationRatings
+    ? 'curation'
+    : res.ratings
+      ? 'difficulty'
+      : 'curation';
+  const settledRatingRecord = settledViewKind === 'curation' ? res.curationRatings : res.ratings;
+  const openSettledRating = () => {
+    setSettledRatingKind(res.ratings ? 'difficulty' : 'curation');
+    setShowRatingPopup(true);
+  };
   
   const tags = sortTagsByGroupThenSortOrder(
     (res.level.tags || []).map((tag) => {
@@ -3715,10 +3738,10 @@ const LevelDetailPageContent = ({ mockData = null }) => {
               {user && (
                 <LevelRequestMenu level={res.level} user={user} />
               )}
-              {res.ratings && (
+              {(res.ratings || res.curationRatings) && (
                 <button 
                   className="rating-button svg-stroke"
-                  onClick={() => setShowRatingPopup(true)}
+                  onClick={openSettledRating}
                   title={t('levelDetail.buttons.viewRating')}
                 >
                   <svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -4089,11 +4112,16 @@ const LevelDetailPageContent = ({ mockData = null }) => {
         />
       )}
 
-      {showRatingPopup && res.ratings && (
+      {showRatingPopup && settledRatingRecord && (
         <Portal>
           <RatingDetailPopup
+            mode={settledViewKind}
+            ratingKinds={
+              res.ratings && res.curationRatings ? ['difficulty', 'curation'] : undefined
+            }
+            onRatingKindChange={setSettledRatingKind}
             selectedRating={{
-              ...res.ratings,
+              ...settledRatingRecord,
               level: res.level
             }}
             showingConfirmed={true}
