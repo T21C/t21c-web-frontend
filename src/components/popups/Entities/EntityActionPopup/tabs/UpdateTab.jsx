@@ -23,6 +23,8 @@ export const UpdateTab = ({
   genAiStance,
   setGenAiStance,
   genAiStanceOptions = [],
+  genAiConditions = '',
+  setGenAiConditions,
   dedupeClears,
   setDedupeClears,
   handleUpdate,
@@ -107,6 +109,23 @@ export const UpdateTab = ({
             onChange={(option) => setGenAiStance(option?.value || 'none')}
             width="100%"
           />
+          {genAiStance === 'conditional' && (
+            <>
+              <label htmlFor="artist-genai-conditions">
+                {tEntity('form.genAiConditions', { defaultValue: 'GenAI conditions' })}
+              </label>
+              <textarea
+                id="artist-genai-conditions"
+                value={genAiConditions}
+                onChange={(e) => setGenAiConditions(e.target.value)}
+                placeholder={tEntity('form.genAiConditionsPlaceholder', {
+                  defaultValue: 'When genAI is allowed (max 2000 characters). Shown as a tooltip on the stance chip.',
+                })}
+                maxLength={2000}
+                rows={4}
+              />
+            </>
+          )}
         </div>
       )}
 

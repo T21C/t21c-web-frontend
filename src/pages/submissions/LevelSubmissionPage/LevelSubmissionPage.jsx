@@ -1036,6 +1036,7 @@ const LevelSubmissionPage = () => {
                         isNewRequest: false,
                         verificationState: artist.verificationState || null,
                         genAiStance: artist.genAiStance || 'none',
+                        genAiConditions: artist.genAiConditions || '',
                       }));
                     
                     if (songArtists.length > 0) {
@@ -1100,6 +1101,7 @@ const LevelSubmissionPage = () => {
                 isNewRequest: finalArtistData.isNewRequest || false,
                 verificationState: finalArtistData.verificationState || null,
                 genAiStance: finalArtistData.genAiStance || 'none',
+                genAiConditions: finalArtistData.genAiConditions || '',
               };
               setArtists(updatedArtists);
               

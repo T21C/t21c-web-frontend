@@ -82,6 +82,7 @@ export const ArtistSelectorPopup = ({
         isNewRequest: false,
         verificationState: artist?.verificationState || null,
         genAiStance: artist?.genAiStance || 'none',
+        genAiConditions: artist?.genAiConditions || '',
       });
     },
     [onSelect],
