@@ -20,17 +20,32 @@
     "selectAll": "すべて選択",
     "deselectAll": "すべて選択解除",
     "announce": "選択した項目をアナウンス",
-    "announcing": "アナウンス中..."
+    "announcing": "アナウンス中...",
+    "delayedList": "遅延中の告知",
+    "mainList": "キューに戻る"
   },
   "success": {
-    "queued": "お知らせがキューに入れられました。サイドパネルで進捗状況を確認してください。"
+    "queued": "お知らせがキューに入れられました。サイドパネルで進捗状況を確認してください。",
+    "scheduled": "{{count}}件のクリアを遅延告知リストに移しました。",
+    "delaySaved": "告知の遅延を保存しました。",
+    "returned": "告知キューに戻しました。",
+    "removed": "告知から削除しました。"
   },
   "errors": {
     "fetchFailed": "項目の取得に失敗しました。もう一度お試しください。",
     "announceFailed": "アイテムの告知に失敗しました。もう一度お試しください。",
     "invalidIds": "一部の項目のIDが無効です",
     "discordBlocked": "Discordのウェブフックは一時的にブロックされています。{{time}}後に再度お試しください。",
-    "discardFailed": "アナウンスの破棄に失敗しました。"
+    "discardFailed": "アナウンスの破棄に失敗しました。",
+    "delayFailed": "告知の遅延を保存できませんでした。",
+    "returnFailed": "このクリアをキューに戻せませんでした。",
+    "removeFailed": "このクリアを削除できませんでした。"
+  },
+  "delay": {
+    "returnConfirm": "このクリアを告知キューに戻しますか？予定時刻は消去されます。",
+    "removeConfirm": "告知せずにこのクリアを削除しますか？",
+    "empty": "遅延中のクリア告知はありません",
+    "scheduledIn": "{{time}}後に告知"
   },
   "gate": {
     "banner": "Discordへの配信がブロックされています。{{time}}後に再試行してください。"

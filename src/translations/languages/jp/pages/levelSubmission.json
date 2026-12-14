@@ -50,6 +50,10 @@
     "submit": "提出",
     "submitWait": "..."
   },
+  "announcementDelay": {
+    "button": "告知の遅延を設定",
+    "buttonActive": "告知の遅延が設定されています"
+  },
   "alert": {
     "success": "レベルの提出に成功しました！",
     "error": "エラー： ",

@@ -71,6 +71,10 @@
     "missing": "此关卡没有中旋砖块，因此完美数不会被调整。",
     "perfectLt": "完美数比中旋格数少，因此完美数不会被调整。"
   },
+  "announcementDelay": {
+    "button": "设置公告延迟",
+    "buttonActive": "已设置公告延迟"
+  },
   "alert": {
     "success": "通关记录提交成功！",
     "error": "错误：",

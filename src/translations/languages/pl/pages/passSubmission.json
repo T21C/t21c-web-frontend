@@ -67,6 +67,10 @@
     "perfectLt": "Perfect is lower than the midspin count, so Perfect will not be adjusted."
   },
   "tooltip": "Wpisz numer 1-10",
+  "announcementDelay": {
+    "button": "Ustaw opóźnienie ogłoszenia",
+    "buttonActive": "Ustawiono opóźnienie ogłoszenia"
+  },
   "alert": {
     "success": "Pomyślnie przesłano przejście!",
     "error": "Błąd: ",

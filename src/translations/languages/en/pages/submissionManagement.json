@@ -79,5 +79,10 @@
     "unlock": "Unlock submission",
     "lockedHint": "Locked — cannot allow or decline",
     "failed": "Failed to update submission lock"
+  },
+  "announcementRequest": {
+    "afterLabel": "Requested to be announced after",
+    "afterDetail": "{{date}} ({{time}})",
+    "skip": "Requested not to be announced"
   }
 }

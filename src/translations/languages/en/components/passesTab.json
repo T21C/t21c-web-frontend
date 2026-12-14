@@ -10,10 +10,13 @@
       "score": "Score: {{score}}",
       "scoreNA": "Score: N/A",
       "accuracy": "Accuracy: {{accuracy}}%",
-      "difficulty": " • {{difficultyName}}"
+      "difficulty": " • {{difficultyName}}",
+      "scheduledIn": " • Announcing in {{time}}"
     }
   },
   "buttons": {
-    "remove": "Remove pass"
+    "remove": "Remove pass",
+    "delay": "Set announcement delay",
+    "return": "Return to queue"
   }
 } 

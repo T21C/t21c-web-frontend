@@ -464,11 +464,16 @@
 }
 
 /* Direct child only: pass submission page. Edit popup uses `.button-group .submit` (styled in editpasspopup.css). */
-.pass-core-form .info > .submit {
-  display: block;
+.pass-core-form .info > .submit,
+.pass-core-form .info > .submit-delay-split {
   width: 100%;
   max-width: 70rem;
   margin: 1rem auto 0;
+  box-sizing: border-box;
+}
+
+.pass-core-form .info > .submit {
+  display: block;
   padding: 0.5rem 1rem;
   border-radius: 3px;
   color: var(--color-white, #fff);
@@ -476,7 +481,10 @@
   font-size: 1.2rem;
   text-shadow: 0 0 4px rgba(0, 0, 0, 0.35);
   cursor: pointer;
-  box-sizing: border-box;
+}
+
+.pass-core-form .info > .submit-delay-split {
+  display: flex;
 }
 
 @media (max-width: 768px) {
@@ -637,7 +645,8 @@
     font-size: 0.8rem;
   }
 
-  .pass-core-form .info > .submit {
+  .pass-core-form .info > .submit,
+  .pass-core-form .info > .submit-delay-split .submit-delay-split__primary {
     padding: 0.7rem;
     font-size: 0.8rem;
   }
@@ -667,7 +676,8 @@
 }
 
 @media (hover: none) and (pointer: coarse) {
-  .pass-core-form .info > .submit:hover {
+  .pass-core-form .info > .submit:hover,
+  .pass-core-form .info > .submit-delay-split .submit-delay-split__primary:hover {
     transform: none;
   }
 

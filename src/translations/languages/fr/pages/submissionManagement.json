@@ -79,5 +79,10 @@
     "unlock": "Déverrouiller la soumission",
     "lockedHint": "Verrouillée — impossible d'approuver ou de refuser",
     "failed": "Échec de la mise à jour du verrouillage"
+  },
+  "announcementRequest": {
+    "afterLabel": "Demandé d'être annoncé après",
+    "afterDetail": "{{date}} ({{time}})",
+    "skip": "Demandé de ne pas être annoncé"
   }
 }

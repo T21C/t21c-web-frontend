@@ -20,17 +20,32 @@
     "selectAll": "Select All",
     "deselectAll": "Deselect All",
     "announce": "Announce Selected",
-    "announcing": "Announcing..."
+    "announcing": "Announcing...",
+    "delayedList": "Delayed announcements",
+    "mainList": "Back to queue"
   },
   "success": {
-    "queued": "Announcement queued. Track progress in the side panel."
+    "queued": "Announcement queued. Track progress in the side panel.",
+    "scheduled": "Moved {{count}} clear(s) to the delayed announcement list.",
+    "delaySaved": "Announcement delay saved.",
+    "returned": "Returned to the announcement queue.",
+    "removed": "Removed from announcements."
   },
   "errors": {
     "fetchFailed": "Failed to fetch items. Please try again.",
     "announceFailed": "Failed to announce items. Please try again.",
     "invalidIds": "Some selected items have invalid IDs",
     "discordBlocked": "Discord webhooks are temporarily blocked. Try again in {{time}}.",
-    "discardFailed": "Failed to discard announcement."
+    "discardFailed": "Failed to discard announcement.",
+    "delayFailed": "Failed to save announcement delay.",
+    "returnFailed": "Failed to return this clear to the queue.",
+    "removeFailed": "Failed to remove this clear."
+  },
+  "delay": {
+    "returnConfirm": "Return this clear to the announcement queue? Its scheduled time will be cleared.",
+    "removeConfirm": "Remove this clear without announcing it?",
+    "empty": "No delayed pass announcements",
+    "scheduledIn": "Announcing in {{time}}"
   },
   "gate": {
     "banner": "Discord delivery is blocked. Retry in {{time}}."

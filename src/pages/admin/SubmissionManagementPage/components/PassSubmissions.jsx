@@ -16,6 +16,7 @@ import { ProfileCreationModal } from './ProfileCreationModal';
 import PassSubmissionEditableMeta from './PassSubmissionEditableMeta';
 import { AdminPlayerPopup } from '@/components/popups/Users';
 import PassRuleDeclinePrompt from './PassRuleDeclinePrompt';
+import SubmissionAnnouncementRequestNote from './SubmissionAnnouncementRequestNote';
 import { formatDate } from '@/utils/Utility';
 import i18next from 'i18next';
 import { useDifficultyContext } from '@/contexts/DifficultyContext';
@@ -557,6 +558,7 @@ const PassSubmissions = ({ setIsAutoAllowing, searchQuery = '', hiddenSubtypes =
                       >
                         {t('passSubmissions.buttons.decline')}
                       </button>
+                      <SubmissionAnnouncementRequestNote submission={submission} />
                     </div>
                   </div>
                 </div>

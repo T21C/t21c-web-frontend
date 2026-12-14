@@ -1,0 +1,35 @@
+{
+  "title": "Announcement delay",
+  "close": "Close",
+  "cancel": "Cancel",
+  "save": "Save",
+  "dontAnnounce": "Don't announce",
+  "dontAnnounceHint": "Use the trash icon to drop this clear without announcing it.",
+  "willAnnounceIn": "Will be available for announcing in {{time}}",
+  "willNotAnnounce": "This clear will not be announced",
+  "willNotAnnounceLevel": "This chart will not be announced",
+  "previewPlaceholder": "Choose a delay to preview the announcement time",
+  "minutesLabel": "Minutes from now",
+  "hoursLabel": "Hours from now",
+  "daysLabel": "Days from now",
+  "datetimeLabel": "Exact announcement date",
+  "modes": {
+    "minutes": "Minutes",
+    "hours": "Hours",
+    "days": "Days",
+    "datetime": "Exact date"
+  },
+  "duration": {
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes"
+  },
+  "errors": {
+    "past": "Time must be in the future",
+    "max": "Delay cannot be more than 365 days",
+    "invalid": "Enter a valid announcement time"
+  }
+}

@@ -13,7 +13,8 @@ import ReratesTab from './components/ReratesTab';
 import CurationsTab from './components/CurationsTab';
 import PassesTab from './components/PassesTab';
 import AnnouncementJobsPanel from './components/AnnouncementJobsPanel';
-import { RefreshIcon } from '@/components/common/icons';
+import { RefreshIcon, TimerIcon } from '@/components/common/icons';
+import { AnnouncementDelayPopup } from '@/components/popups/Passes';
 import { useTranslation } from 'react-i18next';
 import { AccessDenied, MetaTags } from '@/components/common/display';
 import { buildStaticPageMeta } from '@/utils/meta';
@@ -105,6 +106,9 @@ const AnnouncementPage = () => {
   const [curationEntries, setCurationEntries] = useState([]);
   const [curationRerateEntries, setCurationRerateEntries] = useState([]);
   const [passes, setPasses] = useState([]);
+  const [delayedPasses, setDelayedPasses] = useState([]);
+  const [viewingDelayed, setViewingDelayed] = useState(false);
+  const [delayTarget, setDelayTarget] = useState(null);
   const [selectedQueueRowIds, setSelectedQueueRowIds] = useState([]);
   const [selectedPasses, setSelectedPasses] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -152,6 +156,7 @@ const AnnouncementPage = () => {
     if (completedId == null) return;
     if (rowKind === 'pass') {
       setPasses(prev => prev.filter(p => p.id !== completedId));
+      setDelayedPasses(prev => prev.filter(p => p.id !== completedId));
       setSelectedPasses(prev => prev.filter(id => id !== completedId));
       return;
     }
@@ -275,6 +280,7 @@ const AnnouncementPage = () => {
     setCurationEntries(data.curations);
     setCurationRerateEntries(data.curationRerates);
     setPasses(data.passes);
+    setDelayedPasses(data.delayedPasses || []);
 
     const tabRows = {
       newLevels: data.newLevels,
@@ -305,6 +311,7 @@ const AnnouncementPage = () => {
         curations: curationsResponse.data,
         curationRerates: curationReratesResponse.data,
         passes: [],
+        delayedPasses: [],
       };
     }
 
@@ -314,12 +321,14 @@ const AnnouncementPage = () => {
       curationsResponse,
       curationReratesResponse,
       passesResponse,
+      delayedResponse,
     ] = await Promise.all([
       api.get(routes.database.levels.unannouncedNew()),
       api.get(routes.database.levels.unannouncedRerates()),
       api.get(routes.database.levels.unannouncedCurations()),
       api.get(routes.database.levels.unannouncedCurationRerates()),
-      api.get(`${routes.database.passes.root()}/unannounced/new`),
+      api.get(routes.database.passes.unannouncedNew()),
+      api.get(routes.database.passes.unannouncedDelayed()),
     ]);
     return {
       newLevels: newLevelsResponse.data,
@@ -327,6 +336,7 @@ const AnnouncementPage = () => {
       curations: curationsResponse.data,
       curationRerates: curationReratesResponse.data,
       passes: passesResponse.data,
+      delayedPasses: delayedResponse.data,
     };
   }, [curationOnly]);
 
@@ -376,7 +386,51 @@ const AnnouncementPage = () => {
 
   const handleRemovePass = (passId) => {
     setPasses(prev => prev.filter(pass => pass.id !== passId));
+    setDelayedPasses(prev => prev.filter(pass => pass.id !== passId));
     setSelectedPasses(prev => prev.filter(id => id !== passId));
+  };
+
+  const handleOpenDelay = (pass) => {
+    setDelayTarget(pass);
+  };
+
+  const handleSaveDelay = async (next) => {
+    const pass = delayTarget;
+    if (!pass?.id || next.skipAnnouncement) return;
+    try {
+      const { data } = await api.put(routes.database.passes.announcementDelay(pass.id), {
+        announceAt: next.announceAt,
+      });
+      const updated = data?.pass ? { ...pass, ...data.pass } : { ...pass, announceAt: next.announceAt };
+      setPasses(prev => prev.map(item => (item.id === pass.id ? updated : item)));
+      setDelayedPasses(prev => prev.map(item => (item.id === pass.id ? updated : item)));
+      setDelayTarget(null);
+      toastSuccess(t('announcement.success.delaySaved'));
+    } catch (err) {
+      console.error('Error saving announcement delay:', err);
+      toastError(err.response?.data?.error || t('announcement.errors.delayFailed'));
+    }
+  };
+
+  const handleReturnDelayed = async (pass) => {
+    if (!window.confirm(t('announcement.delay.returnConfirm'))) return;
+    try {
+      await api.post(routes.database.passes.announcementDelayRelease(), {
+        passIds: [pass.id],
+      });
+      const restored = {
+        ...pass,
+        announceAt: null,
+        announcementHold: false,
+        announcementScheduledBy: null,
+      };
+      setDelayedPasses(prev => prev.filter(item => item.id !== pass.id));
+      setPasses(prev => [restored, ...prev.filter(item => item.id !== pass.id)]);
+      toastSuccess(t('announcement.success.returned'));
+    } catch (err) {
+      console.error('Error returning delayed pass:', err);
+      toastError(err.response?.data?.error || t('announcement.errors.returnFailed'));
+    }
   };
 
   const handleAnnounce = async () => {
@@ -402,6 +456,7 @@ const AnnouncementPage = () => {
     setIsAnnouncing(true);
     try {
       let requestId = null;
+      let queuedImmediate = validQueueRowIds.length > 0;
 
       if (validQueueRowIds.length > 0) {
         const webhookUrl = QUEUE_WEBHOOK[tab]?.();
@@ -420,6 +475,20 @@ const AnnouncementPage = () => {
           passIds: validPassIds,
         });
         requestId = data?.requestId || requestId;
+        queuedImmediate = queuedImmediate || (data?.addedItemCount || 0) > 0;
+        const scheduledPassIds = Array.isArray(data?.scheduledPassIds)
+          ? data.scheduledPassIds
+          : [];
+        if (scheduledPassIds.length > 0) {
+          const scheduledSet = new Set(scheduledPassIds);
+          const moving = passes.filter(pass => scheduledSet.has(pass.id));
+          setPasses(prev => prev.filter(pass => !scheduledSet.has(pass.id)));
+          setDelayedPasses(prev => [
+            ...moving.map(pass => ({ ...pass, announcementHold: true })),
+            ...prev.filter(pass => !scheduledSet.has(pass.id)),
+          ]);
+          toastSuccess(t('announcement.success.scheduled', { count: scheduledPassIds.length }));
+        }
       }
 
       if (validQueueRowIds.length > 0) {
@@ -429,8 +498,10 @@ const AnnouncementPage = () => {
       }
       setSelectedQueueRowIds([]);
       setSelectedPasses([]);
-      if (requestId) setFocusedRequestId(requestId);
-      toastSuccess(t('announcement.success.queued'));
+      if (requestId && queuedImmediate) setFocusedRequestId(requestId);
+      if (queuedImmediate) {
+        toastSuccess(t('announcement.success.queued'));
+      }
       await fetchSnapshot(kind);
     } catch (err) {
       console.error('Error announcing items:', err);
@@ -540,7 +611,10 @@ const AnnouncementPage = () => {
     );
   }
 
-  const visibleEntries = tab === 'passes'
+  const showDelayedToggle = isSuperAdmin && (tab === 'passes' || viewingDelayed);
+  const visibleEntries = viewingDelayed
+    ? delayedPasses
+    : tab === 'passes'
     ? passes
     : tab === 'newLevels'
       ? newLevelEntries
@@ -588,6 +662,7 @@ const AnnouncementPage = () => {
                     setSelectedQueueRowIds([]);
                     setSelectedPasses([]);
                     setFocusedRequestId(null);
+                    setViewingDelayed(false);
                   }}
                 >
                   {t(`announcement.tabs.${tabId}`)}
@@ -609,24 +684,51 @@ const AnnouncementPage = () => {
               {error && <div className="error-message">{error}</div>}
 
               <div className="announcement-actions">
-                <button
-                  className="announce-button"
-                  onClick={handleAnnounce}
-                  disabled={
-                    isLoading ||
-                    isAnnouncing ||
-                    gate?.blocked ||
-                    (tab === 'passes'
-                      ? selectedPasses.length === 0
-                      : selectedQueueRowIds.length === 0)
-                  }
-                >
-                  {isAnnouncing
-                    ? t('announcement.buttons.announcing')
-                    : t('announcement.buttons.announce')}
-                </button>
+                {!viewingDelayed && (
+                  <button
+                    className="announce-button"
+                    onClick={handleAnnounce}
+                    disabled={
+                      isLoading ||
+                      isAnnouncing ||
+                      gate?.blocked ||
+                      (tab === 'passes'
+                        ? selectedPasses.length === 0
+                        : selectedQueueRowIds.length === 0)
+                    }
+                  >
+                    {isAnnouncing
+                      ? t('announcement.buttons.announcing')
+                      : t('announcement.buttons.announce')}
+                  </button>
+                )}
+                {showDelayedToggle && (
+                  <button
+                    type="button"
+                    className={`announcement-delay-toggle${viewingDelayed ? ' is-active' : ''}`}
+                    onClick={() => setViewingDelayed(open => !open)}
+                    aria-label={
+                      viewingDelayed
+                        ? t('announcement.buttons.mainList')
+                        : t('announcement.buttons.delayedList')
+                    }
+                    title={
+                      viewingDelayed
+                        ? t('announcement.buttons.mainList')
+                        : t('announcement.buttons.delayedList')
+                    }
+                  >
+                    <TimerIcon color="currentColor" size={22} />
+                    {delayedPasses.length > 0 && (
+                      <span className="announcement-delay-toggle__count">
+                        {delayedPasses.length}
+                      </span>
+                    )}
+                  </button>
+                )}
               </div>
 
+              {!viewingDelayed && (
               <div className="announcement-list-bar">
                 <button
                   className="select-all-button"
@@ -641,8 +743,16 @@ const AnnouncementPage = () => {
                   {t('announcement.listCount', { count: listCount })}
                 </span>
               </div>
+              )}
+              {viewingDelayed && (
+                <div className="announcement-list-bar">
+                  <span className="announcement-list-count">
+                    {t('announcement.listCount', { count: delayedPasses.length })}
+                  </span>
+                </div>
+              )}
 
-              {tab === 'newLevels' && (
+              {!viewingDelayed && tab === 'newLevels' && (
                 <NewLevelsTab
                   entries={newLevelEntries}
                   selectedQueueRowIds={selectedQueueRowIds}
@@ -653,7 +763,7 @@ const AnnouncementPage = () => {
                 />
               )}
 
-              {tab === 'rerates' && (
+              {!viewingDelayed && tab === 'rerates' && (
                 <ReratesTab
                   entries={rerateEntries}
                   selectedQueueRowIds={selectedQueueRowIds}
@@ -664,7 +774,7 @@ const AnnouncementPage = () => {
                 />
               )}
 
-              {tab === 'curations' && (
+              {!viewingDelayed && tab === 'curations' && (
                 <CurationsTab
                   entries={curationEntries}
                   selectedQueueRowIds={selectedQueueRowIds}
@@ -677,7 +787,7 @@ const AnnouncementPage = () => {
                 />
               )}
 
-              {tab === 'curationRerates' && (
+              {!viewingDelayed && tab === 'curationRerates' && (
                 <CurationsTab
                   entries={curationRerateEntries}
                   selectedQueueRowIds={selectedQueueRowIds}
@@ -690,12 +800,27 @@ const AnnouncementPage = () => {
                 />
               )}
 
-              {tab === 'passes' && (
+              {viewingDelayed && (
+                <PassesTab
+                  passes={delayedPasses}
+                  selectedPasses={[]}
+                  onCheckboxChange={handlePassCheckboxChange}
+                  onRemove={handleRemovePass}
+                  onOpenDelay={handleOpenDelay}
+                  onReturn={handleReturnDelayed}
+                  delayedMode
+                  isLoading={isLoading}
+                  emptyMessage={t('announcement.delay.empty')}
+                />
+              )}
+
+              {!viewingDelayed && tab === 'passes' && (
                 <PassesTab
                   passes={passes}
                   selectedPasses={selectedPasses}
                   onCheckboxChange={handlePassCheckboxChange}
                   onRemove={handleRemovePass}
+                  onOpenDelay={handleOpenDelay}
                   isLoading={isLoading}
                 />
               )}
@@ -712,6 +837,17 @@ const AnnouncementPage = () => {
             />
           </div>
         </div>
+
+        {delayTarget && (
+          <AnnouncementDelayPopup
+            isOpen
+            initialSkip={false}
+            initialAnnounceAt={delayTarget.announceAt}
+            disableSkip
+            onClose={() => setDelayTarget(null)}
+            onSave={handleSaveDelay}
+          />
+        )}
 
         {editingLevel && isSuperAdmin && (
           <EditLevelPopup

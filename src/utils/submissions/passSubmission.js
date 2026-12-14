@@ -84,5 +84,7 @@ export function passFromSubmission(submission) {
     vidUploadTime: submission.rawTime || '',
     vidTitle: submission.title || '',
     status: submission.status,
+    announceAt: submission.announceAt || null,
+    skipAnnouncement: !!submission.skipAnnouncement,
   };
 }

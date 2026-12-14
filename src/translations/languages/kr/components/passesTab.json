@@ -10,10 +10,13 @@
       "score": "점수: {{score}}",
       "scoreNA": "점수: N/A",
       "accuracy": "정확도: {{accuracy}}%",
-      "difficulty": " • {{difficultyName}}"
+      "difficulty": " • {{difficultyName}}",
+      "scheduledIn": " • {{time}} 후 공지"
     }
   },
   "buttons": {
-    "remove": "클리어 삭제"
+    "remove": "클리어 삭제",
+    "delay": "공지 지연 설정",
+    "return": "대기열로 되돌리기"
   }
 }

@@ -67,6 +67,10 @@
     "missing": "이 레벨에 미드스핀 수가 없어 Perfect를 조정하지 않습니다.",
     "perfectLt": "Perfect가 미드스핀 수보다 작아 Perfect를 조정하지 않습니다."
   },
+  "announcementDelay": {
+    "button": "공지 지연 설정",
+    "buttonActive": "공지 지연이 설정됨"
+  },
   "alert": {
     "success": "클리어가 성공적으로 제출되었습니다!",
     "error": "오류: ",

@@ -10,10 +10,13 @@
       "score": "Score : {{score}}",
       "scoreNA": "Score : N/A",
       "accuracy": "Précision : {{accuracy}}%",
-      "difficulty": " • {{difficultyName}}"
+      "difficulty": " • {{difficultyName}}",
+      "scheduledIn": " • Annonce dans {{time}}"
     }
   },
   "buttons": {
-    "remove": "Retirer la complétion"
+    "remove": "Retirer la complétion",
+    "delay": "Définir un délai d'annonce",
+    "return": "Renvoyer dans la file"
   }
 } 

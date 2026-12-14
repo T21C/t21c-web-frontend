@@ -79,5 +79,10 @@
     "unlock": "提出のロックを解除",
     "lockedHint": "ロック中 — 承認または拒否できません",
     "failed": "提出のロックを更新できませんでした"
+  },
+  "announcementRequest": {
+    "afterLabel": "以下の時刻以降に告知するようリクエストされています",
+    "afterDetail": "{{date}}（{{time}}）",
+    "skip": "告知しないようリクエストされています"
   }
 }

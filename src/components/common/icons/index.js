@@ -64,6 +64,7 @@ import CalendarIcon from './CalendarIcon';
 import ScoreIcon from './ScoreIcon';
 import ChartIcon from './ChartIcon';
 import TimeIcon from './TimeIcon';
+import TimerIcon from './TimerIcon';
 import AdofaiIcon from './AdofaiIcon';
 import TUFHelperLiteIcon from './TUFHelperLiteIcon';
 import TUFHelperLiteOpenIcon from './TUFHelperLiteOpenIcon';
@@ -152,6 +153,7 @@ export {
     ScoreIcon,
     ChartIcon,
     TimeIcon,
+    TimerIcon,
     AdofaiIcon,
     TUFHelperLiteIcon,
     TUFHelperLiteOpenIcon,

@@ -79,5 +79,10 @@
     "unlock": "제출 잠금 해제",
     "lockedHint": "잠김 — 허용 또는 거절할 수 없습니다",
     "failed": "제출 잠금 상태를 업데이트하지 못했습니다"
+  },
+  "announcementRequest": {
+    "afterLabel": "다음 시각 이후에 공지하도록 요청됨",
+    "afterDetail": "{{date}} ({{time}})",
+    "skip": "공지하지 않도록 요청됨"
   }
 }

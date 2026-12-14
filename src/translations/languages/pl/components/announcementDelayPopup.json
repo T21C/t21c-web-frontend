@@ -1,0 +1,35 @@
+{
+  "title": "Opóźnienie ogłoszenia",
+  "close": "Zamknij",
+  "cancel": "Anuluj",
+  "save": "Zapisz",
+  "dontAnnounce": "Nie ogłaszaj",
+  "dontAnnounceHint": "Użyj ikony kosza, aby usunąć ten clear bez ogłaszania.",
+  "willAnnounceIn": "Będzie dostępny do ogłoszenia za {{time}}",
+  "willNotAnnounce": "Ten clear nie zostanie ogłoszony",
+  "willNotAnnounceLevel": "Ten chart nie zostanie ogłoszony",
+  "previewPlaceholder": "Wybierz opóźnienie, aby zobaczyć czas ogłoszenia",
+  "minutesLabel": "Minuty od teraz",
+  "hoursLabel": "Godziny od teraz",
+  "daysLabel": "Dni od teraz",
+  "datetimeLabel": "Dokładna data ogłoszenia",
+  "modes": {
+    "minutes": "Minuty",
+    "hours": "Godziny",
+    "days": "Dni",
+    "datetime": "Dokładna data"
+  },
+  "duration": {
+    "days_one": "{{count}} dzień",
+    "days_other": "{{count}} dni",
+    "hours_one": "{{count}} godzina",
+    "hours_other": "{{count}} godziny",
+    "minutes_one": "{{count}} minuta",
+    "minutes_other": "{{count}} minut"
+  },
+  "errors": {
+    "past": "Czas musi być w przyszłości",
+    "max": "Opóźnienie nie może przekraczać 365 dni",
+    "invalid": "Podaj poprawny czas ogłoszenia"
+  }
+}

@@ -20,6 +20,15 @@ import { AdminReasonPrompt } from '@/components/common/AdminReasonPrompt';
 import { useUnsavedClose } from '@/hooks/useUnsavedClose';
 import { canUseXPerfectMode } from '@/utils/adofaiVersion';
 import { updateOwnedPassSubmission } from '@/utils/submissions/passSubmission';
+import {
+  AnnouncementDelayPopup,
+  SubmitDelaySplit,
+} from '@/components/popups/Passes/AnnouncementDelayPopup/AnnouncementDelayPopup';
+import {
+  EMPTY_ANNOUNCEMENT_DELAY,
+  isAnnouncementDelayActive,
+  toAnnouncementDelayPayload,
+} from '@/utils/announcementDelay';
 
 export const EditPassPopup = ({ pass, onClose, onUpdate, target = 'pass' }) => {
   const { t } = useTranslation(['components', 'pages', 'common']);
@@ -57,6 +66,15 @@ export const EditPassPopup = ({ pass, onClose, onUpdate, target = 'pass' }) => {
   const [submission, setSubmission] = useState(false);
   const [showDeletePrompt, setShowDeletePrompt] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [delayRequest, setDelayRequest] = useState(() =>
+    isSubmissionTarget
+      ? {
+          skipAnnouncement: !!pass.skipAnnouncement,
+          announceAt: pass.announceAt || null,
+        }
+      : EMPTY_ANNOUNCEMENT_DELAY,
+  );
+  const [delayPopupOpen, setDelayPopupOpen] = useState(false);
 
   const {
     form,
@@ -155,6 +173,7 @@ const handleSubmit = async (e) => {
         !!form.isXPerfectCombined
         && !!form.isXPerfectMode
         && canUseXPerfectMode(form.adofaiVersion),
+      ...(isSubmissionTarget ? toAnnouncementDelayPayload(delayRequest) : {}),
 
       judgements: {
         earlyDouble: parseInt(form.tooEarly) || 0,
@@ -393,23 +412,44 @@ const handleSubmit = async (e) => {
                 />
               )}
               <div className="button-group">
-              <button disabled={submission} className="save-button btn-fill-primary" onClick={handleSubmit}>
-                {submission
-                  ? t('loading.saving', { ns: 'common' })
-                  : t('buttons.save', { ns: 'common' })}
-              </button>
-
-              {!isSubmissionTarget && (
-              <button
-                type="button"
-                className="delete-button btn-fill-danger"
-                onClick={pass.isDeleted ? handleRestore : handleDelete}
-                disabled={submission}
-              >
-                {pass.isDeleted
-                  ? t('buttons.restore', { ns: 'common' })
-                  : t('buttons.delete', { ns: 'common' })}
-              </button>
+              {isSubmissionTarget ? (
+                <SubmitDelaySplit
+                  className="submit-delay-split--flush"
+                  submitClassName="save-button btn-fill-primary"
+                  submitType="button"
+                  onSubmitClick={handleSubmit}
+                  submitLabel={
+                    submission
+                      ? t('loading.saving', { ns: 'common' })
+                      : t('buttons.save', { ns: 'common' })
+                  }
+                  submitting={submission}
+                  delayActive={isAnnouncementDelayActive(delayRequest)}
+                  onDelayClick={() => setDelayPopupOpen(true)}
+                  delayTitle={
+                    isAnnouncementDelayActive(delayRequest)
+                      ? t('passSubmission.announcementDelay.buttonActive', { ns: 'pages' })
+                      : t('passSubmission.announcementDelay.button', { ns: 'pages' })
+                  }
+                />
+              ) : (
+                <>
+                  <button disabled={submission} className="save-button btn-fill-primary" onClick={handleSubmit}>
+                    {submission
+                      ? t('loading.saving', { ns: 'common' })
+                      : t('buttons.save', { ns: 'common' })}
+                  </button>
+                  <button
+                    type="button"
+                    className="delete-button btn-fill-danger"
+                    onClick={pass.isDeleted ? handleRestore : handleDelete}
+                    disabled={submission}
+                  >
+                    {pass.isDeleted
+                      ? t('buttons.restore', { ns: 'common' })
+                      : t('buttons.delete', { ns: 'common' })}
+                  </button>
+                </>
               )}
             </div>
             </div>
@@ -431,6 +471,19 @@ const handleSubmit = async (e) => {
           void runSoftDelete(reason);
         }}
       />
+      )}
+      {isSubmissionTarget && (
+        <AnnouncementDelayPopup
+          isOpen={delayPopupOpen}
+          initialSkip={delayRequest.skipAnnouncement}
+          initialAnnounceAt={delayRequest.announceAt}
+          onClose={() => setDelayPopupOpen(false)}
+          onSave={(next) => {
+            setDelayRequest(next);
+            setHasUnsavedChanges(true);
+            setDelayPopupOpen(false);
+          }}
+        />
       )}
     </>
     );
