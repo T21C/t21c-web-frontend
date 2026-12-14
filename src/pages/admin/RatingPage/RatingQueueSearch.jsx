@@ -117,16 +117,26 @@ export function RatingQueueSearch({
                         mode="pgu"
                       />
                     </div>
-                    {levelFilters.qVisible && (
-                      <div className="filter-row filter-row--slider">
-                        <DifficultySlider
-                          values={levelFilters.qDrag}
-                          onChange={levelFilters.setQDrag}
-                          onChangeComplete={levelFilters.commitQ}
-                          mode="q"
-                        />
-                      </div>
-                    )}
+                    <div className="filter-row filter-row--q-slider">
+                      <Collapsible
+                        open={levelFilters.qVisible}
+                        onOpenChange={levelFilters.setQVisible}
+                        revealOverflow
+                        duration="0.3s"
+                        className="q-slider-collapsible"
+                      >
+                        <CollapsibleContent
+                          clipClassName={levelFilters.qVisible ? 'tuf-collapsible__clip--overflow-visible' : ''}
+                        >
+                          <DifficultySlider
+                            values={levelFilters.qDrag}
+                            onChange={levelFilters.setQDrag}
+                            onChangeComplete={levelFilters.commitQ}
+                            mode="q"
+                          />
+                        </CollapsibleContent>
+                      </Collapsible>
+                    </div>
                     <div className="filter-row">
                       <TagSelector
                         items={specialDifficulties}
@@ -158,7 +168,7 @@ export function RatingQueueSearch({
                       {qIcon && (
                         <button
                           type="button"
-                          className={`q-toggle-button${levelFilters.qVisible ? ' active' : ''}`}
+                          className={`q-toggle-button ${levelFilters.qVisible ? 'active' : ''}`}
                           onClick={() => levelFilters.setQVisible((visible) => !visible)}
                           title={t('level.toolTip.toggleQSlider')}
                         >

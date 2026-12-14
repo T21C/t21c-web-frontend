@@ -569,57 +569,6 @@
   }
 }
 
-/* Q Slider Toggle Styles */
-.level-page .level-body .q-toggle-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.1);
-  border: none;
-  border-radius: 4px;
-  padding: 0.25rem;
-  color: white;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  margin-left: auto;
-}
-
-.level-page .level-body .q-toggle-button img {
-  width: 2rem;
-  height: 2rem;
-  transition: transform 0.3s ease, opacity 0.3s ease;
-}
-
-.level-page .level-body .q-toggle-button:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.level-page .level-body .q-toggle-button.active img {
-  transform: rotate(180deg);
-  opacity: 0.5;
-}
-
-
-/* Q slider — same full-width layout as the PGU filter-row slider above */
-.level-page .level-body .filter-row--q-slider {
-  width: 100%;
-  min-width: 0;
-  justify-content: flex-end;
-}
-
-
-.level-page .level-body .filter-row--q-slider .tuf-collapsible__region {
-  width: 100%;
-}
-
-.level-page .level-body .filter-row--q-slider .q-slider-collapsible {
-  width: 45%;
-}
-
-.level-page .level-body .filter-row--q-slider .difficulty-slider-container {
-  width: 100%;
-}
-
 .level-page .level-body .curation-types-wrapper {
   transition: opacity 0.3s ease;
 }
@@ -643,14 +592,4 @@
   flex: 1;
 }
 
-/* Mobile adjustments for Q slider */
-@media (max-width: 768px) {
-  .level-page .level-body .q-toggle-button {
-    margin-left: 0;
-    margin-top: 0.5rem;
-  }
-  .level-page .level-body .filter-row--q-slider .q-slider-collapsible {
-    width: 100%;
-  }
-}
 

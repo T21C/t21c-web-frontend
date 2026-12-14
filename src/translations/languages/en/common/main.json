@@ -118,9 +118,11 @@
     "stance": {
       "none": "None",
       "conditional": "Conditional",
-      "declined": "Declined"
+      "declined": "Declined",
+      "allowed": "Allowed"
     },
     "chip": {
+      "allowed": "GenAI allowed",
       "conditional": "GenAI conditional",
       "declined": "No genAI"
     },

@@ -18,6 +18,11 @@
   text-decoration: none;
 }
 
+.artist-genai-chip__badge--allowed {
+  background-color: var(--btn-success-tint);
+  color: #00ff08;
+}
+
 .artist-genai-chip__badge--conditional {
   background-color: rgba(255, 152, 0, 0.2);
   color: #ff9800;

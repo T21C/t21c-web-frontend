@@ -21,7 +21,7 @@
 }
 
 .rating-card.band-impossible {
-  background: color-mix(in srgb, var(--danger-color) 42%, var(--color-purple-1));
+  background: #773077;
 }
 
 .rating-card .rating-flow-marks,
