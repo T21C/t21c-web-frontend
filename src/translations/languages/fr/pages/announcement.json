@@ -20,17 +20,32 @@
     "selectAll": "Tout séléctionner",
     "deselectAll": "Tout déséléctionner",
     "announce": "Annoncer les séléctionnés",
-    "announcing": "Annonce en cours..."
+    "announcing": "Annonce en cours...",
+    "delayedList": "Annonces différées",
+    "mainList": "Retour à la file"
   },
   "success": {
-    "queued": "Annonce mise en file. Suivez la progression dans le panneau latéral."
+    "queued": "Annonce mise en file. Suivez la progression dans le panneau latéral.",
+    "scheduled": "{{count}} complétion(s) déplacée(s) vers la liste différée.",
+    "delaySaved": "Délai d'annonce enregistré.",
+    "returned": "Renvoyée dans la file d'annonce.",
+    "removed": "Retirée des annonces."
   },
   "errors": {
     "fetchFailed": "Echec de la récupération des éléments séléctionnés. Veuillez rééssayer.",
     "announceFailed": "Echec de l'annonce des éléments séléctionnés. Veuillez rééssayer.",
     "invalidIds": "Un ou plusieurs éléments ont un identifiant invalide",
     "discordBlocked": "Les webhooks Discord sont temporairement bloqués. Réessayez dans {{time}}.",
-    "discardFailed": "Échec de l'abandon de l'annonce."
+    "discardFailed": "Échec de l'abandon de l'annonce.",
+    "delayFailed": "Échec de l'enregistrement du délai d'annonce.",
+    "returnFailed": "Impossible de renvoyer cette complétion dans la file.",
+    "removeFailed": "Impossible de retirer cette complétion."
+  },
+  "delay": {
+    "returnConfirm": "Renvoyer cette complétion dans la file d'annonce ? L'heure prévue sera effacée.",
+    "removeConfirm": "Retirer cette complétion sans l'annoncer ?",
+    "empty": "Aucune annonce de complétion différée",
+    "scheduledIn": "Annonce dans {{time}}"
   },
   "gate": {
     "banner": "L'envoi Discord est bloqué. Réessayez dans {{time}}."

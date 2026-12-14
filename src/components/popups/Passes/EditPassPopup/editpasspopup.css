@@ -42,6 +42,14 @@
   flex: 1;
 }
 
+.edit-pass-popup-overlay .button-group .submit-delay-split {
+  flex: 1;
+}
+
+.edit-pass-popup-overlay .button-group .submit-delay-split .submit-delay-split__secondary {
+  flex: 0 0 auto;
+}
+
 .edit-pass-popup-overlay .pass-core-form .checkbox-row .announcement-status {
   display: flex;
   align-items: flex-start;

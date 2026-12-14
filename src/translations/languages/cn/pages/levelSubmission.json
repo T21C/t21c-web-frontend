@@ -47,6 +47,10 @@
     "submit": "提交",
     "submitWait": "……"
   },
+  "announcementDelay": {
+    "button": "设置公告延迟",
+    "buttonActive": "已设置公告延迟"
+  },
   "alert": {
     "success": "关卡提交成功！",
     "error": "错误：",

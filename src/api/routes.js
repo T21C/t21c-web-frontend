@@ -507,6 +507,9 @@ export const routes = {
       levelCalculatorPlayer: (levelId) =>
         `/v2/database/passes/level/${enc(levelId)}/calculator-player`,
       unannouncedNew: () => '/v2/database/passes/unannounced/new',
+      unannouncedDelayed: () => '/v2/database/passes/unannounced/delayed',
+      announcementDelay: (id) => `/v2/database/passes/${enc(id)}/announcement-delay`,
+      announcementDelayRelease: () => '/v2/database/passes/announcement-delay/release',
       feelingRating: (id) => `/v2/database/passes/${enc(id)}/feeling-rating`,
       self: (id) => `/v2/database/passes/${enc(id)}/self`,
       replayVisuals: (id) => `/v2/database/passes/${enc(id)}/replay-visuals`,

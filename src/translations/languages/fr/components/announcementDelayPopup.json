@@ -1,0 +1,35 @@
+{
+  "title": "Délai d'annonce",
+  "close": "Fermer",
+  "cancel": "Annuler",
+  "save": "Enregistrer",
+  "dontAnnounce": "Ne pas annoncer",
+  "dontAnnounceHint": "Utilisez l'icône poubelle pour retirer cette complétion sans l'annoncer.",
+  "willAnnounceIn": "Sera disponible pour l'annonce dans {{time}}",
+  "willNotAnnounce": "Cette complétion ne sera pas annoncée",
+  "willNotAnnounceLevel": "Ce chart ne sera pas annoncé",
+  "previewPlaceholder": "Choisissez un délai pour prévisualiser l'heure d'annonce",
+  "minutesLabel": "Minutes à partir de maintenant",
+  "hoursLabel": "Heures à partir de maintenant",
+  "daysLabel": "Jours à partir de maintenant",
+  "datetimeLabel": "Date d'annonce exacte",
+  "modes": {
+    "minutes": "Minutes",
+    "hours": "Heures",
+    "days": "Jours",
+    "datetime": "Date exacte"
+  },
+  "duration": {
+    "days_one": "{{count}} jour",
+    "days_other": "{{count}} jours",
+    "hours_one": "{{count}} heure",
+    "hours_other": "{{count}} heures",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes"
+  },
+  "errors": {
+    "past": "L'heure doit être dans le futur",
+    "max": "Le délai ne peut pas dépasser 365 jours",
+    "invalid": "Entrez une heure d'annonce valide"
+  }
+}

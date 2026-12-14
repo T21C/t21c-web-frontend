@@ -79,5 +79,10 @@
     "unlock": "Odblokuj zgłoszenie",
     "lockedHint": "Zablokowane — nie można zaakceptować ani odrzucić",
     "failed": "Nie udało się zaktualizować blokady zgłoszenia"
+  },
+  "announcementRequest": {
+    "afterLabel": "Poproszono o ogłoszenie po",
+    "afterDetail": "{{date}} ({{time}})",
+    "skip": "Poproszono, aby nie ogłaszać"
   }
 }

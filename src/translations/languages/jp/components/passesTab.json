@@ -10,10 +10,13 @@
       "score": "スコア: {{score}}",
       "scoreNA": "スコア: N/A",
       "accuracy": "精度: {{accuracy}}%",
-      "difficulty": " • {{difficultyName}}"
+      "difficulty": " • {{difficultyName}}",
+      "scheduledIn": " • {{time}}後に告知"
     }
   },
   "buttons": {
-    "remove": "クリアを削除"
+    "remove": "クリアを削除",
+    "delay": "告知の遅延を設定",
+    "return": "キューに戻す"
   }
 }

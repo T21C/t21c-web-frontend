@@ -10,10 +10,13 @@
       "score": "Wynik: {{score}}",
       "scoreNA": "Wynik: N/A",
       "accuracy": "Dokładność: {{accuracy}}%",
-      "difficulty": " • {{difficultyName}}"
+      "difficulty": " • {{difficultyName}}",
+      "scheduledIn": " • Ogłoszenie za {{time}}"
     }
   },
   "buttons": {
-    "remove": "Usuń przejście"
+    "remove": "Usuń przejście",
+    "delay": "Ustaw opóźnienie ogłoszenia",
+    "return": "Przywróć do kolejki"
   }
 } 

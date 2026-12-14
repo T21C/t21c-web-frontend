@@ -1,0 +1,35 @@
+{
+  "title": "告知の遅延",
+  "close": "閉じる",
+  "cancel": "キャンセル",
+  "save": "保存",
+  "dontAnnounce": "告知しない",
+  "dontAnnounceHint": "告知せずに削除するにはゴミ箱アイコンを使ってください。",
+  "willAnnounceIn": "{{time}}後に告知可能になります",
+  "willNotAnnounce": "このクリアは告知されません",
+  "willNotAnnounceLevel": "このチャートは告知されません",
+  "previewPlaceholder": "遅延を選ぶと告知時刻のプレビューが表示されます",
+  "minutesLabel": "今からの分数",
+  "hoursLabel": "今からの時間",
+  "daysLabel": "今からの日数",
+  "datetimeLabel": "正確な告知日時",
+  "modes": {
+    "minutes": "分",
+    "hours": "時間",
+    "days": "日",
+    "datetime": "正確な日時"
+  },
+  "duration": {
+    "days_one": "{{count}}日",
+    "days_other": "{{count}}日",
+    "hours_one": "{{count}}時間",
+    "hours_other": "{{count}}時間",
+    "minutes_one": "{{count}}分",
+    "minutes_other": "{{count}}分"
+  },
+  "errors": {
+    "past": "時刻は未来である必要があります",
+    "max": "遅延は365日以内にしてください",
+    "invalid": "有効な告知時刻を入力してください"
+  }
+}

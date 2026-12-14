@@ -20,17 +20,32 @@
     "selectAll": "Zaznacz wszystko",
     "deselectAll": "Odznacz wszystko",
     "announce": "Ogłoś zaznaczone",
-    "announcing": "Ogłaszanie..."
+    "announcing": "Ogłaszanie...",
+    "delayedList": "Opóźnione ogłoszenia",
+    "mainList": "Powrót do kolejki"
   },
   "success": {
-    "queued": "Ogłoszenie w kolejce. Śledź postęp w panelu bocznym."
+    "queued": "Ogłoszenie w kolejce. Śledź postęp w panelu bocznym.",
+    "scheduled": "Przeniesiono {{count}} clear(y) na listę opóźnionych ogłoszeń.",
+    "delaySaved": "Zapisano opóźnienie ogłoszenia.",
+    "returned": "Przywrócono do kolejki ogłoszeń.",
+    "removed": "Usunięto z ogłoszeń."
   },
   "errors": {
     "fetchFailed": "Nie udało się pozyskać przedmiotów. Spróbuj ponownie.",
     "announceFailed": "Nie udało się ogłosić przedmiotów. Spróbuj ponownie.",
     "invalidIds": "Niektóre z zaznaczonych przedmiotów mają niewłaściwe ID",
     "discordBlocked": "Webhooki Discord są tymczasowo zablokowane. Spróbuj ponownie za {{time}}.",
-    "discardFailed": "Nie udało się odrzucić ogłoszenia."
+    "discardFailed": "Nie udało się odrzucić ogłoszenia.",
+    "delayFailed": "Nie udało się zapisać opóźnienia ogłoszenia.",
+    "returnFailed": "Nie udało się przywrócić tego clearu do kolejki.",
+    "removeFailed": "Nie udało się usunąć tego clearu."
+  },
+  "delay": {
+    "returnConfirm": "Przywrócić ten clear do kolejki ogłoszeń? Zaplanowany czas zostanie wyczyszczony.",
+    "removeConfirm": "Usunąć ten clear bez ogłaszania?",
+    "empty": "Brak opóźnionych ogłoszeń clearów",
+    "scheduledIn": "Ogłoszenie za {{time}}"
   },
   "gate": {
     "banner": "Dostarczanie Discord jest zablokowane. Ponów za {{time}}."

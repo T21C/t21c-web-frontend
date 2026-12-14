@@ -734,10 +734,33 @@
 
   .submission-admin-page .action-buttons {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 8px;
     margin-top: 10px;
     padding-top: 10px;
     border-top: 1px solid var(--color-white-t20);
+  }
+
+  .submission-admin-page .action-buttons .approve-btn,
+  .submission-admin-page .action-buttons .decline-btn {
+    flex-shrink: 0;
+  }
+
+  .submission-admin-page .action-buttons .announcement-request-note {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    color: var(--color-white-t70);
+    font-size: 0.9rem;
+    line-height: 1.35;
+  }
+
+  .submission-admin-page .action-buttons .announcement-request-note span {
+    white-space: nowrap;
   }
 
   .submission-admin-page .approve-btn, .submission-admin-page .decline-btn {
@@ -2976,10 +2999,6 @@
   right: 0.75rem;
   bottom: 0.75rem;
   z-index: 5;
-}
-
-.submission-admin-page .submission-card:not(.complete):not(.declined):not(.submission-card--placeholder) {
-  padding-bottom: 3.25rem;
 }
 
 .submission-admin-page .submission-lock-toggle-btn {

@@ -40,6 +40,10 @@
     "submit": "Soumettre",
     "submitWait": "..."
   },
+  "announcementDelay": {
+    "button": "Définir un délai d'annonce",
+    "buttonActive": "Délai d'annonce défini"
+  },
   "alert": {
     "success": "Niveau envoyé!",
     "error": "Erreur: ",

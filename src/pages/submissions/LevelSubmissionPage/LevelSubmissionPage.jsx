@@ -19,6 +19,12 @@ import { ArtistGenAiChip, StagingModeWarning, MetaTags } from "@/components/comm
 import { buildStaticPageMeta } from '@/utils/meta';
 import { ProfileSelector } from "@/components/common/selectors";
 import { LevelSelectionPopup, CDNTosPopup, ChartClearNotifyOptInPopup } from "@/components/popups/Levels";
+import { AnnouncementDelayPopup, SubmitDelaySplit } from "@/components/popups/Passes";
+import {
+  EMPTY_ANNOUNCEMENT_DELAY,
+  isAnnouncementDelayActive,
+  toAnnouncementDelayPayload,
+} from "@/utils/announcementDelay";
 import { SongSelectorPopup } from "@/components/popups/Songs";
 import { ArtistSelectorPopup } from "@/components/popups/Artists";
 import { YoutubeVideoPicker } from "@/components/common/cores/YoutubeVideoPicker/YoutubeVideoPicker";
@@ -184,6 +190,8 @@ const LevelSubmissionPage = () => {
   const [selectedSong, setSelectedSong] = useState(null);
   const [artists, setArtists] = useState([{ name: '', id: null, isNewRequest: false }]);
   const [genAiAcknowledged, setGenAiAcknowledged] = useState(false);
+  const [delayRequest, setDelayRequest] = useState(EMPTY_ANNOUNCEMENT_DELAY);
+  const [delayPopupOpen, setDelayPopupOpen] = useState(false);
   const [showSongSelector, setShowSongSelector] = useState(false);
   const [showArtistSelector, setShowArtistSelector] = useState({ show: false, index: 0 });
   const [evidenceFiles, setEvidenceFiles] = useState([]);
@@ -427,6 +435,8 @@ const LevelSubmissionPage = () => {
     setUploadProgress({ phase: 'idle', percent: 0 });
     setCdnJobId(null);
     setFinalSubmissionId(null);
+    setDelayRequest(EMPTY_ANNOUNCEMENT_DELAY);
+    setDelayPopupOpen(false);
 
     // Reset creator states with empty values
     setCharters([{ name: '', id: null, isNewRequest: false }]);
@@ -587,6 +597,7 @@ const LevelSubmissionPage = () => {
         originalname: submittedForm.levelZip
           ? (typeof submittedForm.levelZip.name === 'string' ? submittedForm.levelZip.name.normalize('NFC') : submittedForm.levelZip.name)
           : null,
+        ...toAnnouncementDelayPayload(delayRequest),
       };
 
       await validateLevel(payload, { signal: abortController.signal });
@@ -1004,6 +1015,18 @@ const LevelSubmissionPage = () => {
             onDismiss={() => saveChartClearOptIn(false)}
           />
         )}
+
+        <AnnouncementDelayPopup
+          isOpen={delayPopupOpen}
+          subject="level"
+          initialSkip={delayRequest.skipAnnouncement}
+          initialAnnounceAt={delayRequest.announceAt}
+          onClose={() => setDelayPopupOpen(false)}
+          onSave={(next) => {
+            setDelayRequest(next);
+            setDelayPopupOpen(false);
+          }}
+        />
 
         {/* Song Selector Popup */}
         {showSongSelector && (
@@ -1728,13 +1751,26 @@ const LevelSubmissionPage = () => {
                 }
               }}
             >
-              <button
-                type="submit"
-                className="submit btn-fill-primary alt"
-                disabled={submission || (restrictingGenAiArtists.length > 0 && !genAiAcknowledged)}
-              >
-                {t('levelSubmission.buttons.submit')}{submission && (<>{t('levelSubmission.buttons.submitWait')}</>)}
-              </button>
+              <SubmitDelaySplit
+                submitLabel={
+                  <>
+                    {t('levelSubmission.buttons.submit')}
+                    {submission && t('levelSubmission.buttons.submitWait')}
+                  </>
+                }
+                submitting={submission}
+                disabled={restrictingGenAiArtists.length > 0 && !genAiAcknowledged}
+                delayActive={isAnnouncementDelayActive(delayRequest)}
+                onDelayClick={(event) => {
+                  event.stopPropagation();
+                  setDelayPopupOpen(true);
+                }}
+                delayTitle={
+                  isAnnouncementDelayActive(delayRequest)
+                    ? t('levelSubmission.announcementDelay.buttonActive')
+                    : t('levelSubmission.announcementDelay.button')
+                }
+              />
             </div>
           </div>
         </form>      

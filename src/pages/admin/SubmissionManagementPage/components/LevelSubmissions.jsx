@@ -20,6 +20,7 @@ import { GalleryInspectPopup } from '@/components/popups/Evidence';
 import { CreatorAssignmentPopup } from '@/components/popups/Creators';
 import { formatListedDeclineReason } from '@/utils/ruleOther';
 import PassRuleDeclinePrompt from './PassRuleDeclinePrompt';
+import SubmissionAnnouncementRequestNote from './SubmissionAnnouncementRequestNote';
 import { toast } from "react-hot-toast";
 import { ServerCloudIcon, WarningIcon, EditIcon, TrashIcon, PlusIcon } from "@/components/common/icons";
 import { Tooltip } from '@/components/common/display/Tooltip';
@@ -1458,6 +1459,7 @@ const LevelSubmissions = ({ searchQuery = '', sort = 'submitted', dir = 'desc' }
                     >
                       {t('levelSubmissions.buttons.decline')}
                     </button>
+                    <SubmissionAnnouncementRequestNote submission={submission} />
                   </div>
                 </div>
               </div>

@@ -1,0 +1,172 @@
+.announcement-delay-popup .announcement-delay-popup__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: min(26rem, 100%);
+  padding: 1.5rem;
+  background: var(--color-black);
+  border-radius: 8px;
+  color: var(--color-white);
+}
+
+.announcement-delay-popup .announcement-delay-popup__title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.announcement-delay-popup .announcement-delay-popup__skip {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.announcement-delay-popup .announcement-delay-popup__skip.is-muted {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.announcement-delay-popup .announcement-delay-popup__skip input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--color-purple-2, #7b61ff);
+}
+
+.announcement-delay-popup .announcement-delay-popup__skip-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-white-t70);
+}
+
+.announcement-delay-popup .announcement-delay-popup__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.announcement-delay-popup .announcement-delay-popup__fields.is-disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.announcement-delay-popup .announcement-delay-popup__input {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+}
+
+.announcement-delay-popup .announcement-delay-popup__input input {
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--color-white-t20);
+  border-radius: 4px;
+  background: var(--color-white-t10);
+  color: var(--color-white);
+}
+
+.announcement-delay-popup .announcement-delay-popup__preview {
+  margin: 0;
+  min-height: 1.4em;
+  font-size: 0.9rem;
+  color: var(--color-white-t80);
+}
+
+.announcement-delay-popup .announcement-delay-popup__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.announcement-delay-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--color-white-t30);
+  border-radius: 4px;
+  background: var(--color-white-t10);
+  color: var(--color-white);
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, opacity 0.2s;
+}
+
+.announcement-delay-button svg {
+  width: 22px;
+  height: 22px;
+}
+
+.announcement-delay-button:hover {
+  background: var(--color-white-t20);
+  border-color: var(--color-white-t50);
+}
+
+.announcement-delay-button.is-active {
+  background: var(--color-white-t20);
+  border-color: var(--color-purple-2, #7b61ff);
+  color: var(--color-white);
+}
+
+.announcement-delay-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.submit-delay-split {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  max-width: 70rem;
+  margin: 1rem auto 0;
+  box-sizing: border-box;
+}
+
+.submit-delay-split.submit-delay-split--flush {
+  margin: 0;
+  max-width: none;
+}
+
+.submit-delay-split .submit-delay-split__primary {
+  flex: 1 1 auto;
+  min-width: 0;
+  border-radius: 3px 0 0 3px;
+  font-weight: bold;
+}
+
+.pass-core-form .submit-delay-split .submit-delay-split__primary,
+.level-submission-page .submit-delay-split .submit-delay-split__primary {
+  padding: 0.5rem 1rem;
+  font-size: 1.2rem;
+  text-shadow: 0 0 4px rgba(0, 0, 0, 0.35);
+}
+
+.submit-delay-split .submit-delay-split__secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 0.5rem 0.85rem;
+  border-radius: 0 3px 3px 0;
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.22);
+}
+
+.submit-delay-split .submit-delay-split__secondary svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.submit-delay-split .submit-delay-split__secondary.is-active {
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.28);
+}
+
+@media (max-width: 768px) {
+  .pass-core-form .submit-delay-split .submit-delay-split__primary,
+  .level-submission-page .submit-delay-split .submit-delay-split__primary {
+    padding: 0.7rem;
+    font-size: 0.8rem;
+  }
+}

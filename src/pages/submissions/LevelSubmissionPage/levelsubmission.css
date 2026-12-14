@@ -214,8 +214,14 @@
   cursor: help;
 }
 
-.level-submission-page form .info .submit {
+.level-submission-page form .info .submit,
+.level-submission-page form .info .submit-delay-split {
   width: 100%;
+  max-width: 70rem;
+  margin: 1rem auto auto auto;
+}
+
+.level-submission-page form .info .submit {
   border-radius: 3px;
   color: var(--color-white);
   font-weight: bold;
@@ -223,8 +229,10 @@
   text-shadow: 0px 0px 4px #0005;
   cursor: pointer;
   padding: 0.5rem 1rem;
-  max-width: 70rem;
-  margin: 1rem auto auto auto;
+}
+
+.level-submission-page form .info .submit-delay-split {
+  display: flex;
 }
 
 .level-submission-page .level-submission-page__genai-ack {
@@ -783,8 +791,18 @@
     align-self: flex-start;
   }
 
-  .level-submission-page form .info .submit {
+  .level-submission-page form .info .submit,
+  .level-submission-page form .info .submit-delay-split {
     margin: 2rem 0.5rem 1rem 0.5rem;
+    padding: 1rem;
+    font-size: 1.1rem;
+  }
+
+  .level-submission-page form .info .submit-delay-split {
+    padding: 0;
+  }
+
+  .level-submission-page form .info .submit-delay-split .submit-delay-split__primary {
     padding: 1rem;
     font-size: 1.1rem;
   }
@@ -821,8 +839,17 @@
     padding: 0.8rem 0.5rem 0.5rem 0.5rem;
   }
 
-  .level-submission-page form .info .submit {
+  .level-submission-page form .info .submit,
+  .level-submission-page form .info .submit-delay-split {
     margin: 1.5rem 0.25rem 1rem 0.25rem;
+    padding: 1.2rem 0.8rem;
+  }
+
+  .level-submission-page form .info .submit-delay-split {
+    padding: 0;
+  }
+
+  .level-submission-page form .info .submit-delay-split .submit-delay-split__primary {
     padding: 1.2rem 0.8rem;
   }
 

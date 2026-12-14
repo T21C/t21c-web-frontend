@@ -59,6 +59,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.75rem;
   padding: 10px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   background-color: var(--color-white-t10);
@@ -79,7 +80,9 @@
   padding-left: 35px;
   -webkit-user-select: none;
   user-select: none;
-  width:100;
+  width: auto;
+  flex: 1;
+  min-width: 0;
 }
 
 .announcement-page .item-details {
@@ -114,7 +117,73 @@
 .announcement-page .announcement-actions {
   display: flex;
   justify-content: center;
+  align-items: center;
+  position: relative;
   margin-bottom: 1rem;
+  min-height: 2.75rem;
+}
+
+.announcement-page .announcement-delay-toggle {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-white);
+  cursor: pointer;
+  opacity: 0.5;
+}
+
+.announcement-page .announcement-delay-toggle:hover {
+  opacity: 1;
+}
+
+.announcement-page .announcement-delay-toggle.is-active {
+  opacity: 1;
+  background: var(--color-white-t20);
+}
+
+.announcement-page .announcement-delay-button {
+  border: none;
+  background: transparent;
+  opacity: 0.5;
+}
+
+.announcement-page .announcement-delay-button:hover {
+  background: transparent;
+  border: none;
+  opacity: 1;
+}
+
+.announcement-page .announcement-delay-button.is-active {
+  background: var(--color-white-t20);
+  border: none;
+  opacity: 1;
+}
+
+.announcement-page .announcement-delay-toggle__count {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.35rem;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--color-purple-2, #7b61ff);
+  color: var(--color-white);
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .announcement-page .announce-button {

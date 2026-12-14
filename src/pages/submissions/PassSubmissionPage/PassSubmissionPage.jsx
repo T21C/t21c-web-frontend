@@ -33,6 +33,15 @@ import { getPassSubmissionTagWarnings } from './passSubmissionTagWarnings';
 import { PassSubmissionCore } from './PassSubmissionCore';
 import { FeelingExplanationPopup } from './FeelingExplanationPopup';
 import { CalculatorIcon } from '@/components/common/icons';
+import {
+  AnnouncementDelayPopup,
+  SubmitDelaySplit,
+} from '@/components/popups/Passes';
+import {
+  EMPTY_ANNOUNCEMENT_DELAY,
+  isAnnouncementDelayActive,
+  toAnnouncementDelayPayload,
+} from '@/utils/announcementDelay';
 import { isGqOrUqDifficulty } from '@/utils/ratingRequestBand';
 import CommunityTagVotePopup from '@/pages/common/Level/LevelDetailPage/CommunityTagVotePopup';
 import { CLIENT_PREF_KEYS, PASS_RULES_ERA } from '@/utils/clientPreferences';
@@ -87,6 +96,8 @@ const PassSubmissionPage = () => {
   const [showTagWarningsModal, setShowTagWarningsModal] = useState(false);
   const [showFeelingExplanationModal, setShowFeelingExplanationModal] = useState(false);
   const [votePopupLevelId, setVotePopupLevelId] = useState(null);
+  const [delayRequest, setDelayRequest] = useState(EMPTY_ANNOUNCEMENT_DELAY);
+  const [delayPopupOpen, setDelayPopupOpen] = useState(false);
 
   const extraValidation = useCallback(
     ({ form: nextForm }) => ({
@@ -238,6 +249,7 @@ const PassSubmissionPage = () => {
           !!current.isXPerfectCombined
           && !!current.isXPerfectMode
           && canUseXPerfectMode(parseAdofaiVersion(current.adofaiVersion, ADOFAI_VERSION.V3_4_0)),
+        ...toAnnouncementDelayPayload(delayRequest),
       };
 
       const submittedLevelId = current.levelId;
@@ -246,6 +258,7 @@ const PassSubmissionPage = () => {
       setShowFeelingExplanationModal(false);
       setFormStateKey((prevKey) => prevKey + 1);
       setForm(PASS_SUBMISSION_INITIAL_FORM);
+      setDelayRequest(EMPTY_ANNOUNCEMENT_DELAY);
       setSearchInput('');
       if (submittedLevelId) {
         setVotePopupLevelId(submittedLevelId);
@@ -447,19 +460,36 @@ const PassSubmissionPage = () => {
             </div>
           )}
           renderSubmitActions={() => (
-            <button
-              type="submit"
-              className="submit btn-fill-primary alt"
-              disabled={submission}
-            >
-              {submission
-                ? t('loading.submitting', { ns: 'common' })
-                : t('buttons.submit', { ns: 'common' })}
-            </button>
+            <SubmitDelaySplit
+              submitLabel={
+                submission
+                  ? t('loading.submitting', { ns: 'common' })
+                  : t('buttons.submit', { ns: 'common' })
+              }
+              submitting={submission}
+              delayActive={isAnnouncementDelayActive(delayRequest)}
+              onDelayClick={() => setDelayPopupOpen(true)}
+              delayTitle={
+                isAnnouncementDelayActive(delayRequest)
+                  ? t('passSubmission.announcementDelay.buttonActive')
+                  : t('passSubmission.announcementDelay.button')
+              }
+            />
           )}
         />
         </div>
       </div>
+
+      <AnnouncementDelayPopup
+        isOpen={delayPopupOpen}
+        initialSkip={delayRequest.skipAnnouncement}
+        initialAnnounceAt={delayRequest.announceAt}
+        onClose={() => setDelayPopupOpen(false)}
+        onSave={(next) => {
+          setDelayRequest(next);
+          setDelayPopupOpen(false);
+        }}
+      />
 
       {votePopupLevelId ? (
         <CommunityTagVotePopup

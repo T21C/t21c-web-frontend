@@ -10,10 +10,13 @@
       "score": "分数：{{score}}",
       "scoreNA": "分数：N/A",
       "accuracy": "精准度：{{accuracy}}%",
-      "difficulty": " • {{difficultyName}}"
+      "difficulty": " • {{difficultyName}}",
+      "scheduledIn": " • {{time}} 后公告"
     }
   },
   "buttons": {
-    "remove": "删除通关记录"
+    "remove": "删除通关记录",
+    "delay": "设置公告延迟",
+    "return": "返回队列"
   }
 } 

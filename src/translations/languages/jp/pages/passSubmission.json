@@ -68,6 +68,10 @@
     "missing": "このレベルにはミッドスピン数が登録されていないため、Perfectの数は調整されません。",
     "perfectLt": "Perfectの数がミッドスピン数より少ないため、Perfectの数は調整されません。"
   },
+  "announcementDelay": {
+    "button": "告知の遅延を設定",
+    "buttonActive": "告知の遅延が設定されています"
+  },
   "alert": {
     "success": "クリアを提出しました！",
     "error": "エラー：",

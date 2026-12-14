@@ -71,6 +71,10 @@
     "missing": "This level has no midspin count yet, so Perfect will not be adjusted.",
     "perfectLt": "Perfect is lower than the midspin count, so Perfect will not be adjusted."
   },
+  "announcementDelay": {
+    "button": "Set announcement delay",
+    "buttonActive": "Announcement delay set"
+  },
   "alert": {
     "success": "Pass submitted successfully!",
     "error": "Error: ",

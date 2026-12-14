@@ -1,0 +1,35 @@
+{
+  "title": "공지 지연",
+  "close": "닫기",
+  "cancel": "취소",
+  "save": "저장",
+  "dontAnnounce": "공지하지 않음",
+  "dontAnnounceHint": "공지 없이 제거하려면 휴지통 아이콘을 사용하세요.",
+  "willAnnounceIn": "{{time}} 후에 공지할 수 있습니다",
+  "willNotAnnounce": "이 클리어는 공지되지 않습니다",
+  "willNotAnnounceLevel": "이 차트는 공지되지 않습니다",
+  "previewPlaceholder": "지연을 선택하면 공지 시각을 미리 볼 수 있습니다",
+  "minutesLabel": "지금부터 분",
+  "hoursLabel": "지금부터 시간",
+  "daysLabel": "지금부터 일수",
+  "datetimeLabel": "정확한 공지 날짜",
+  "modes": {
+    "minutes": "분",
+    "hours": "시간",
+    "days": "일",
+    "datetime": "정확한 날짜"
+  },
+  "duration": {
+    "days_one": "{{count}}일",
+    "days_other": "{{count}}일",
+    "hours_one": "{{count}}시간",
+    "hours_other": "{{count}}시간",
+    "minutes_one": "{{count}}분",
+    "minutes_other": "{{count}}분"
+  },
+  "errors": {
+    "past": "시간은 미래여야 합니다",
+    "max": "지연은 365일을 넘을 수 없습니다",
+    "invalid": "유효한 공지 시간을 입력하세요"
+  }
+}

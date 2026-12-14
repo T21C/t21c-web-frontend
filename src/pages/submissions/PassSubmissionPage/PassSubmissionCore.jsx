@@ -42,6 +42,7 @@ export function PassSubmissionCore({
   formDomRef,
   renderBelowJudgements,
   renderSubmitActions,
+  renderExtraCheckboxes,
   onFormSubmit,
   renderLevelInfoActions,
   renderJudgementActions,
@@ -314,6 +315,7 @@ export function PassSubmissionCore({
       renderJudgementActions={renderJudgementActions}
       renderBelowJudgements={renderBelowJudgements}
       renderSubmitActions={renderSubmitActions}
+      renderExtraCheckboxes={renderExtraCheckboxes}
       onFormSubmit={onFormSubmit}
       formatCreatorDisplay={formatCreatorDisplay}
       truncateString={truncateString}

@@ -67,6 +67,10 @@
     "perfectLt": "Perfect est inférieur au nombre de midspin, Perfect ne sera pas ajusté."
   },
   "tooltip": "Entrez un numéro entre 1 et 10",
+  "announcementDelay": {
+    "button": "Définir un délai d'annonce",
+    "buttonActive": "Délai d'annonce défini"
+  },
   "alert": {
     "success": "Complétion envoyée!",
     "error": "Erreur: ",

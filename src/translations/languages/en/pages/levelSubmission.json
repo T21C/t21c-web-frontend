@@ -50,6 +50,10 @@
     "submit": "Submit",
     "submitWait": "..."
   },
+  "announcementDelay": {
+    "button": "Set announcement delay",
+    "buttonActive": "Announcement delay set"
+  },
   "alert": {
     "success": "Level submitted successfully!",
     "error": "Error: ",
