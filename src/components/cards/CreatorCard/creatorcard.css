@@ -146,6 +146,8 @@
 }
 
 .creator-card .creator-card__name {
+  min-width: 0;
+  flex: 0 1 auto;
   font-size: 1.15rem;
   font-weight: 600;
   color: #fff;

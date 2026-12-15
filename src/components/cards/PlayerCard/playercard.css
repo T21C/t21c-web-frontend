@@ -196,8 +196,15 @@
   text-overflow: ellipsis;
 }
 
-.player-card .creator-assignment-btn {
+.player-card .player-card__name-actions {
   margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  flex-shrink: 0;
+}
+
+.player-card .creator-assignment-btn {
   background-color: var(--color-white-t10); 
   border: none;
   width: 32px;
@@ -506,7 +513,8 @@
     font-size: 0.6rem;
   }
 
-  .player-card .creator-assignment-btn {
+  .player-card .creator-assignment-btn,
+  .player-card .profile-follow-button--compact .profile-follow-button__btn {
     width: 28px;
     height: 28px;
   }

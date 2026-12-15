@@ -23,7 +23,7 @@ export const ARTIST_VERIFICATION_STATES = [
 export const ARTIST_GEN_AI_STANCES = ['none', 'conditional', 'declined', 'allowed'];
 
 const ARTIST_GEN_AI_STANCE_DEFAULTS = {
-  none: 'None',
+  none: 'Unspecified',
   conditional: 'Conditional',
   declined: 'Declined',
   allowed: 'Allowed',
@@ -33,17 +33,22 @@ export function isRestrictingArtistGenAiStance(stance) {
   return stance === 'conditional' || stance === 'declined';
 }
 
-export function isDisplayedArtistGenAiStance(stance) {
-  return stance === 'allowed' || stance === 'conditional' || stance === 'declined';
+export function normalizeArtistGenAiStance(stance) {
+  return ARTIST_GEN_AI_STANCES.includes(stance) ? stance : 'none';
+}
+
+export function artistGenAiStanceLabel(t, stance) {
+  const value = normalizeArtistGenAiStance(stance);
+  return t(`genAi.stance.${value}`, {
+    ns: 'common',
+    defaultValue: ARTIST_GEN_AI_STANCE_DEFAULTS[value],
+  });
 }
 
 export function artistGenAiStanceSelectOptions(t) {
   return ARTIST_GEN_AI_STANCES.map((value) => ({
     value,
-    label: t(`genAi.stance.${value}`, {
-      ns: 'common',
-      defaultValue: ARTIST_GEN_AI_STANCE_DEFAULTS[value],
-    }),
+    label: artistGenAiStanceLabel(t, value),
   }));
 }
 

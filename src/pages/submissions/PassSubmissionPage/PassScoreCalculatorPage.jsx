@@ -1,4 +1,3 @@
-import { routes } from '@/api/routes';
 // tuf-search: #PassScoreCalculatorPage #passScoreCalculator #submissions #passSubmission
 
 import './passsubmission.css';
@@ -7,7 +6,6 @@ import { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { useLocation, useSearchParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
-import api from '@/utils/api';
 import { MetaTags } from '@/components/common/display';
 import { buildStaticPageMeta } from '@/utils/meta';
 import { useDifficultyContext } from '@/contexts/DifficultyContext';
@@ -181,6 +179,22 @@ const PassScoreCalculatorPage = () => {
   const navigate = useNavigate();
   const { difficultyDict, difficulties } = useDifficultyContext();
   const { user } = useAuth();
+  const accountPlayer = useMemo(() => {
+    const id = user?.player?.id ?? user?.playerId;
+    if (id == null || id === '') return null;
+    return {
+      id,
+      name: user.player?.name || user.nickname || user.username || '',
+      country: user.player?.country || '',
+      rankedScore: Number(user.player?.rankedScore ?? user.player?.stats?.rankedScore) || 0,
+      user: {
+        nickname: user.nickname,
+        username: user.username,
+        avatarUrl: user.avatarUrl,
+        avatarIsGif: user.avatarIsGif,
+      },
+    };
+  }, [user]);
 
   const pageMeta = useMemo(
     () =>
@@ -262,43 +276,13 @@ const PassScoreCalculatorPage = () => {
   }, [searchParams, setForm]);
 
   useEffect(() => {
-    const fetchProfile = async () => {
-      if (!user?.username) return;
-      const { username } = user;
-      try {
-        const searchUrl = `${routes.playersV3.root()}/search?query=${encodeURIComponent(username)}`;
-        const response = await api.get(searchUrl);
-        const body = response.data;
-        const profiles = Array.isArray(body) ? body : (body?.results ?? []);
-        const exactMatchResult = profiles.find(
-          (p) => p?.name && p.name.toLowerCase() === (user.nickname || '').toLowerCase(),
-        );
-
-        if (exactMatchResult?.id) {
-          setForm((prev) => ({
-            ...prev,
-            playerId: prev.playerId || exactMatchResult.id,
-            leaderboardName: prev.leaderboardName || exactMatchResult.name,
-          }));
-        } else {
-          setForm((prev) => ({
-            ...prev,
-            playerId: prev.playerId || '',
-            leaderboardName: prev.leaderboardName || username,
-          }));
-        }
-      } catch (error) {
-        console.error('[Profile Search] Error searching profiles:', error);
-        setForm((prev) => ({
-          ...prev,
-          playerId: prev.playerId || '',
-          leaderboardName: prev.leaderboardName || username,
-        }));
-      }
-    };
-
-    fetchProfile();
-  }, [user, setForm]);
+    if (!accountPlayer?.id) return;
+    setForm((prev) => ({
+      ...prev,
+      playerId: prev.playerId || accountPlayer.id,
+      leaderboardName: prev.leaderboardName || accountPlayer.name,
+    }));
+  }, [accountPlayer, setForm]);
 
   const handleCalculate = () => {
     void runCalculator({
@@ -656,6 +640,7 @@ const PassScoreCalculatorPage = () => {
           difficultyDict={difficultyDict}
           searchInput={searchInput}
           setSearchInput={setSearchInput}
+          pinnedPlayer={accountPlayer}
           renderLevelInfoActions={() => (
             <ToolIconButton
               label={t('passSubmission.calculator.overrides.title')}

@@ -15,6 +15,8 @@ import { permissionFlags, hasFlag } from "@/utils/UserPermissions";
 import { isTufStellarAccessActive, normalizeTufStellarIconVariant } from "@/utils/profileBanners";
 import { CreatorIcon } from "@/components/common/icons/CreatorIcon";
 import { TUFStellarIcon } from "@/components/common/icons";
+import ProfileFollowButton from "@/components/account/ProfileFollowButton/ProfileFollowButton";
+import { routes } from "@/api/routes";
 
 const diffFields = ["topDiff", "top12kDiff"];
 const passes = ["totalPasses", "universalPassCount", "worldsFirstCount", "worldsFirstPPCount"];
@@ -93,6 +95,10 @@ const PlayerCard = ({ player, listIndex, onCreatorAssignmentClick, historical = 
       onCreatorAssignmentClick(player.user);
     }
   };
+
+  const isOwnPlayer = user?.playerId != null && Number(player.id) === Number(user.playerId);
+  const showFollow = Boolean(player?.id) && !isOwnPlayer;
+  const showCreatorAssign = !historical && displayMode !== "showcase" && user && player.user && hasFlag(user, permissionFlags.SUPER_ADMIN);
     
   const rankValue = player.rank ?? player.rankedScoreRank ?? 0;
   const rankStr = String(rankValue);
@@ -199,14 +205,26 @@ const PlayerCard = ({ player, listIndex, onCreatorAssignmentClick, historical = 
                   style={{ marginLeft: "0rem" }}
                 />
               )}
-              {!historical && displayMode !== "showcase" && user && player.user && hasFlag(user, permissionFlags.SUPER_ADMIN) && (
-                <button
-                  className="creator-assignment-btn"
-                  onClick={handleCreatorAssignmentClick}
-                  title="Assign Creator"
-                >
-                  <CreatorIcon className="creator-assignment-icon" color={player.user.creator ? "#5f5" : "#fff"} />
-                </button>
+              {(showFollow || showCreatorAssign) && (
+                <span className="player-card__name-actions">
+                  {showFollow && (
+                    <ProfileFollowButton
+                      compact
+                      following={Boolean(player.isFollowing)}
+                      notifyLevel={player.notifyLevel}
+                      followRoute={routes.playersV3.follow(player.id)}
+                    />
+                  )}
+                  {showCreatorAssign && (
+                    <button
+                      className="creator-assignment-btn"
+                      onClick={handleCreatorAssignmentClick}
+                      title="Assign Creator"
+                    >
+                      <CreatorIcon className="creator-assignment-icon" color={player.user.creator ? "#5f5" : "#fff"} />
+                    </button>
+                  )}
+                </span>
               )}
             </p>
             {player.user?.username && (

@@ -115,16 +115,12 @@
     "tuf_verified": "TUF Verified"
   },
   "genAi": {
+    "label": "AI Stance",
     "stance": {
-      "none": "None",
+      "none": "Unspecified",
       "conditional": "Conditional",
       "declined": "Declined",
       "allowed": "Allowed"
-    },
-    "chip": {
-      "allowed": "GenAI allowed",
-      "conditional": "GenAI conditional",
-      "declined": "No genAI"
     },
     "conditions": {
       "tooltipAria": "View genAI conditions"

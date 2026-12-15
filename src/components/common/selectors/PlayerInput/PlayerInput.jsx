@@ -6,7 +6,21 @@ import "./playerinput.css";
 import { useTranslation } from 'react-i18next';
 import { userAvatarDisplayUrl } from '@/utils/playerAvatarDisplay';
 
-export const PlayerInput = ({ value, onChange, onSelect, allowCreatePlayer = true }) => {
+function playerMatchesQuery(player, searchTerm) {
+  const query = String(searchTerm || '').trim().toLowerCase();
+  if (!query || !player) return false;
+  return [player.name, player.user?.nickname, player.user?.username].some(
+    (field) => typeof field === 'string' && field.toLowerCase().includes(query),
+  );
+}
+
+function withPinnedPlayer(players, pinnedPlayer, searchTerm) {
+  if (!pinnedPlayer?.id || !playerMatchesQuery(pinnedPlayer, searchTerm)) return players;
+  if (players.some((player) => String(player.id) === String(pinnedPlayer.id))) return players;
+  return [pinnedPlayer, ...players];
+}
+
+export const PlayerInput = ({ value, onChange, onSelect, allowCreatePlayer = true, pinnedPlayer = null }) => {
   const { t } = useTranslation(['components', 'common']);
 
   const [showDropdown, setShowDropdown] = useState(false);
@@ -30,9 +44,9 @@ export const PlayerInput = ({ value, onChange, onSelect, allowCreatePlayer = tru
       );
       const body = response.data;
       const players = Array.isArray(body) ? body : (body?.results ?? []);
-      setSearchResults(players);
+      setSearchResults(withPinnedPlayer(players, pinnedPlayer, searchTerm));
     } catch (error) {
-      setSearchResults([]);
+      setSearchResults(withPinnedPlayer([], pinnedPlayer, searchTerm));
     } finally {
       setIsLoading(false);
     }
@@ -142,7 +156,7 @@ export const PlayerInput = ({ value, onChange, onSelect, allowCreatePlayer = tru
     }, 300);
 
     return () => clearTimeout(timeoutId);
-  }, [value]);
+  }, [value, pinnedPlayer]);
 
   return (
     <div className={`player-input-wrapper ${getStatusClass()}`}>

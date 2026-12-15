@@ -4,22 +4,18 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { InfoIcon } from '@/components/common/icons';
 import { Tooltip } from '@/components/common/display/Tooltip';
-import { isDisplayedArtistGenAiStance } from '@/utils/verificationStates';
+import {
+  artistGenAiStanceLabel,
+  normalizeArtistGenAiStance,
+} from '@/utils/verificationStates';
 import './artistGenAiChip.css';
-
-const CHIP_DEFAULTS = {
-  allowed: 'GenAI allowed',
-  conditional: 'GenAI conditional',
-  declined: 'No genAI',
-};
 
 const ArtistGenAiChip = ({ artist, link = true, className = '' }) => {
   const { t } = useTranslation('common');
   const tooltipUid = useId().replace(/:/g, '');
-  const stance = artist?.genAiStance;
-  if (!isDisplayedArtistGenAiStance(stance)) return null;
-
-  const label = t(`genAi.chip.${stance}`, { defaultValue: CHIP_DEFAULTS[stance] });
+  const stance = normalizeArtistGenAiStance(artist?.genAiStance);
+  const heading = t('genAi.label', { defaultValue: 'AI Stance' });
+  const value = artistGenAiStanceLabel(t, stance);
   const conditions =
     stance === 'conditional' && typeof artist?.genAiConditions === 'string'
       ? artist.genAiConditions.trim()
@@ -30,20 +26,25 @@ const ArtistGenAiChip = ({ artist, link = true, className = '' }) => {
     `artist-genai-chip__badge--${stance}`,
   ].join(' ');
   const artistId = artist?.id;
-  const inner = <span className="artist-genai-chip__label">{label}</span>;
+  const inner = (
+    <>
+      <span className="artist-genai-chip__heading">{heading}</span>
+      <span className="artist-genai-chip__value">{value}</span>
+    </>
+  );
 
   const badge = link && artistId ? (
     <Link
       to={`/artists/${artistId}`}
       className={badgeClass}
-      title={label}
+      title={`${heading}: ${value}`}
       onClick={(event) => event.stopPropagation()}
       onMouseDown={(event) => event.stopPropagation()}
     >
       {inner}
     </Link>
   ) : (
-    <span className={badgeClass} title={label}>
+    <span className={badgeClass} title={`${heading}: ${value}`}>
       {inner}
     </span>
   );

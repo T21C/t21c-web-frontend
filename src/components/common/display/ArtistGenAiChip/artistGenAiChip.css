@@ -8,14 +8,31 @@
 
 .artist-genai-chip__badge {
   display: inline-flex;
-  align-items: center;
-  padding: 0.4rem 0.85rem;
-  border-radius: 999px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.2;
-  white-space: nowrap;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 10px;
   text-decoration: none;
+  line-height: 1.15;
+}
+
+.artist-genai-chip__heading {
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.artist-genai-chip__value {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: inherit;
+}
+
+.artist-genai-chip__badge--none {
+  background-color: rgba(128, 128, 128, 0.2);
+  color: #aaa;
 }
 
 .artist-genai-chip__badge--allowed {
@@ -31,10 +48,6 @@
 .artist-genai-chip__badge--declined {
   background-color: var(--danger-color-tint-20);
   color: #f44336;
-}
-
-.artist-genai-chip__label {
-  color: inherit;
 }
 
 .artist-genai-chip__info {

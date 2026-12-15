@@ -16,7 +16,7 @@
     "avatarCdnInfo": "CDN-hosted avatar can only be changed via upload/delete",
     "verificationState": "Verification State",
     "tufVerified": "TUF Verified",
-    "genAiStance": "GenAI stance",
+    "genAiStance": "AI Stance",
     "genAiConditions": "GenAI conditions",
     "genAiConditionsPlaceholder": "When genAI is allowed (max 2000 characters). Shown as a tooltip on the stance chip."
   },
