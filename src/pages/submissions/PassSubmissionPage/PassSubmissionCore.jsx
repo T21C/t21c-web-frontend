@@ -46,6 +46,7 @@ export function PassSubmissionCore({
   onFormSubmit,
   renderLevelInfoActions,
   renderJudgementActions,
+  pinnedPlayer = null,
 }) {
   const { t } = useTranslation('pages');
   const [searchResults, setSearchResults] = useState([]);
@@ -294,6 +295,7 @@ export function PassSubmissionCore({
       renderPrimarySelector={() => (
         <PlayerInput
           allowCreatePlayer={false}
+          pinnedPlayer={mode === 'calculator' ? pinnedPlayer : null}
           value={form.leaderboardName || ''}
           onChange={(value) => {
             setForm((prev) => ({

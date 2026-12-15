@@ -103,7 +103,7 @@ export const UpdateTab = ({
       {type === 'artist' && (
         <div className="form-group">
           <CustomSelect
-            label={tEntity('form.genAiStance', { defaultValue: 'GenAI stance' })}
+            label={tEntity('form.genAiStance', { defaultValue: 'AI Stance' })}
             options={genAiStanceOptions}
             value={genAiStanceOptions.find(opt => opt.value === genAiStance) || genAiStanceOptions[0]}
             onChange={(option) => setGenAiStance(option?.value || 'none')}

@@ -17,11 +17,15 @@ import {
 } from "@/utils/creatorCurationCountsFromSource";
 import { isTufStellarAccessActive, normalizeTufStellarIconVariant } from "@/utils/profileBanners";
 import { TUFStellarIcon } from "@/components/common/icons";
+import ProfileFollowButton from "@/components/account/ProfileFollowButton/ProfileFollowButton";
+import { routes } from "@/api/routes";
+import { useAuth } from "@/contexts/AuthContext";
 
 const SECONDARY_KEYS = ["totalChartClears", "totalChartLikes"];
 
 const CreatorCard = ({ creator, displayMode = "normal", highlighted = false }) => {
   const { t } = useTranslation('pages');
+  const { user } = useAuth();
   const ctx = useContext(CreatorListContext);
   const { curationTypesDict } = useDifficultyContext();
   const sortBy = normalizeCreatorLeaderboardSortBy(ctx?.sortBy);
@@ -78,6 +82,14 @@ const CreatorCard = ({ creator, displayMode = "normal", highlighted = false }) =
           </p>
           <div className="creator-card__name-row">
             <span className="creator-card__name">{creator.name}</span>
+            {creator?.id && Number(creator.id) !== Number(user?.creatorId) && (
+              <ProfileFollowButton
+                compact
+                following={Boolean(creator.isFollowing)}
+                notifyLevel={creator.notifyLevel}
+                followRoute={routes.creatorsV3.follow(creator.id)}
+              />
+            )}
             {creator.user && isTufStellarAccessActive(creator.user) && (
               <TUFStellarIcon
                 size={24}

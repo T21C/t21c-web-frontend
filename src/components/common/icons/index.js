@@ -50,6 +50,9 @@ import LockIcon from './LockIcon';
 import EyeIcon from './EyeIcon';
 import EyeOffIcon from './EyeOffIcon';
 import UsersIcon from './UsersIcon';
+import { UserPlusIcon } from './UserPlusIcon';
+import { UserCheckIcon } from './UserCheckIcon';
+import { UserMinusIcon } from './UserMinusIcon';
 import PlusIcon from './PlusIcon';
 import SearchIcon from './SearchIcon';
 import ImageIcon from './ImageIcon';
@@ -139,6 +142,9 @@ export {
     EyeIcon,
     EyeOffIcon,
     UsersIcon,
+    UserPlusIcon,
+    UserCheckIcon,
+    UserMinusIcon,
     PlusIcon,
     SearchIcon,
     ImageIcon,
