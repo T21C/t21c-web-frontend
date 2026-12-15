@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { MetaTags } from '@/components/common/display';
+import { StateDisplay } from '@/components/common/selectors';
 import { buildStaticPageMeta } from '@/utils/meta';
 import {
   HELLO_INTERVAL_MS,
@@ -15,6 +16,7 @@ import {
   createTranslationSaved,
   getTranslationHelperTabId,
   openTranslationHelperChannel,
+  isTranslationHelperEnabled,
   parseTranslationHelperMessage,
   setTranslationHelperEnabled,
 } from '@/utils/translationHelper/channel';
@@ -64,7 +66,7 @@ const TranslationHelperPage = () => {
   const pendingWritesRef = useRef(0);
   const reloadFromDiskRef = useRef(async () => {});
   const [folderEpoch, setFolderEpoch] = useState(0);
-  const [active, setActive] = useState(true);
+  const [active, setActive] = useState(() => isTranslationHelperEnabled());
   const [unsupported, setUnsupported] = useState(false);
   const [pages, setPages] = useState({});
   const [folderLanguage, setFolderLanguage] = useState('');
@@ -190,6 +192,7 @@ const TranslationHelperPage = () => {
     if (!channel) {
       setUnsupported(true);
       setTranslationHelperEnabled(false);
+      setActive(false);
       return undefined;
     }
 
@@ -551,6 +554,18 @@ const TranslationHelperPage = () => {
         <h1 className="translation-helper__title">{t('translations.helper.title')}</h1>
         <p className="translation-helper__body">{t('translations.helper.body')}</p>
 
+        <section className="translation-helper__section" aria-labelledby="translation-helper-mode">
+          <h2 id="translation-helper-mode">{t('translations.helper.modeTitle')}</h2>
+          <p className="translation-helper__body">{t('translations.helper.modeBody')}</p>
+          <StateDisplay
+            showLabel={false}
+            currentState={active ? 'on' : 'off'}
+            states={['off', 'on']}
+            activeStates={['on']}
+            onChange={(next) => (next === 'on' ? start() : stop())}
+          />
+        </section>
+
         <section className="translation-helper__section">
           <h2>{t('translations.helper.filesTitle')}</h2>
           <p className="translation-helper__body">{t('translations.helper.filesBody')}</p>
@@ -661,18 +676,6 @@ const TranslationHelperPage = () => {
           </section>
         )}
 
-        <div className="translation-helper__actions">
-          {active && !unsupported && (
-            <button type="button" className="btn-fill-secondary btn-sm" onClick={stop}>
-              {t('translations.helper.stop')}
-            </button>
-          )}
-          {!active && (
-            <button type="button" className="btn-fill-primary btn-sm" onClick={start}>
-              {t('translations.helper.start')}
-            </button>
-          )}
-        </div>
       </div>
     </div>
   );

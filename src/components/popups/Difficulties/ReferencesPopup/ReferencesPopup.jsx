@@ -21,7 +21,16 @@ import showIcons from '@/assets/icons/RITK visible.png'
 import { hasFlag, permissionFlags } from '@/utils/UserPermissions';
 import { getPrimaryVideoLink } from '@/utils/videoLink';
 import { formatCreatorDisplay, ICON_SIZE, selectIconSize } from '@/utils/Utility';
-import { BellIcon, VideoLinkIcon } from '@/components/common/icons';
+import { AdofaiIcon, BellIcon, SparkleIcon, VideoLinkIcon } from '@/components/common/icons';
+import CurationReferences, { CurationReferencesEdit } from './CurationReferences';
+import {
+  CURATION_TAB_IDS,
+  formatCurationReferenceEditValue,
+  getCurationSectionIds,
+  parseCurationReferenceString,
+} from './curationReferenceData';
+
+const DIFFICULTY_TAB_IDS = ['P', 'G', 'U'];
 
 const hexToRgb = (hex) => {
   const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
@@ -312,17 +321,25 @@ const ReferencesPopup = ({ onClose }) => {
   const { user } = useAuth();
   const { difficultyDict } = useDifficultyContext();
   const [references, setReferences] = useState([]);
+  const [curationReferences, setCurationReferences] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [curationLoading, setCurationLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [curationError, setCurationError] = useState(null);
   const [activeTab, setActiveTab] = useState('P');
+  const [viewMode, setViewMode] = useState('difficulty');
+  const [curationTab, setCurationTab] = useState('charting');
   const [expandedDiffs, setExpandedDiffs] = useState(new Set());
   const [isEditMode, setIsEditMode] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editedLevelIds, setEditedLevelIds] = useState({});
   const [initialLevelIds, setInitialLevelIds] = useState({});
+  const [editedCurationLevelIds, setEditedCurationLevelIds] = useState({});
+  const [initialCurationLevelIds, setInitialCurationLevelIds] = useState({});
   const [isAllExpanded, setIsAllExpanded] = useState(false);
   const navigate = useNavigate();
   const [changedDifficulties, setChangedDifficulties] = useState(new Set());
+  const [changedCurationTypes, setChangedCurationTypes] = useState(new Set());
   const [showHelp, setShowHelp] = useState(false);
   const helpRef = useRef(null);
   const [viewFormat, setViewFormat] = useState('extended'); // 'extended' or 'compact'
@@ -349,25 +366,38 @@ const ReferencesPopup = ({ onClose }) => {
 
   const fetchReferences = async () => {
     setLoading(true);
+    setCurationLoading(true);
     setError(null);
-    try {
-      const [response, watches] = await Promise.all([
-        api.get(routes.database.references()),
-        user
-          ? api.get(routes.database.referenceWatches()).catch((err) => {
-              console.error('Error fetching reference watches:', err);
-              return { data: { difficultyIds: [] } };
-            })
-          : Promise.resolve({ data: { difficultyIds: [] } }),
-      ]);
-      setReferences(response.data);
-      applyWatchedIds(watches.data?.difficultyIds);
-    } catch (err) {
-      console.error('Error fetching references:', err);
+    setCurationError(null);
+    const [difficultyResult, watches, curationResult] = await Promise.all([
+      api.get(routes.database.references()).catch((err) => {
+        console.error('Error fetching references:', err);
+        return { error: err };
+      }),
+      user
+        ? api.get(routes.database.referenceWatches()).catch((err) => {
+            console.error('Error fetching reference watches:', err);
+            return { data: { difficultyIds: [] } };
+          })
+        : Promise.resolve({ data: { difficultyIds: [] } }),
+      api.get(routes.database.curationReferences()).catch((err) => {
+        console.error('Error fetching curation references:', err);
+        return { error: err };
+      }),
+    ]);
+    if (difficultyResult.error) {
       setError(t('difficultyPopup.errors.loadFailed'));
-    } finally {
-      setLoading(false);
+    } else {
+      setReferences(difficultyResult.data);
     }
+    applyWatchedIds(watches.data?.difficultyIds);
+    if (curationResult.error) {
+      setCurationError(t('references.popup.errors.loadFailed'));
+    } else {
+      setCurationReferences(Array.isArray(curationResult.data) ? curationResult.data : []);
+    }
+    setLoading(false);
+    setCurationLoading(false);
   };
 
   useEffect(() => {
@@ -461,6 +491,17 @@ const ReferencesPopup = ({ onClose }) => {
     }
   }, [references]);
 
+  useEffect(() => {
+    if (curationReferences.length > 0) {
+      const initialIds = {};
+      curationReferences.forEach((ref) => {
+        initialIds[ref.curationType.id] = formatCurationReferenceEditValue(ref.levels);
+      });
+      setEditedCurationLevelIds(initialIds);
+      setInitialCurationLevelIds(initialIds);
+    }
+  }, [curationReferences]);
+
   const toggleDifficulty = (diffId) => {
     setExpandedDiffs(prev => {
       const newSet = new Set(prev);
@@ -474,16 +515,37 @@ const ReferencesPopup = ({ onClose }) => {
   };
 
   const handleTabChange = (direction) => {
-    const tabs = ['P', 'G', 'U'];
-    const currentIndex = tabs.indexOf(activeTab);
-    const newIndex = (currentIndex + direction + 3) % 3;
-    setActiveTab(tabs[newIndex]);
+    if (viewMode === 'curation') {
+      const currentIndex = CURATION_TAB_IDS.indexOf(curationTab);
+      const newIndex = (currentIndex + direction + CURATION_TAB_IDS.length) % CURATION_TAB_IDS.length;
+      setCurationTab(CURATION_TAB_IDS[newIndex]);
+      return;
+    }
+    const currentIndex = DIFFICULTY_TAB_IDS.indexOf(activeTab);
+    const newIndex = (currentIndex + direction + DIFFICULTY_TAB_IDS.length) % DIFFICULTY_TAB_IDS.length;
+    setActiveTab(DIFFICULTY_TAB_IDS[newIndex]);
+  };
+
+  const handleViewModeSwitch = () => {
+    if (isEditMode) {
+      setIsEditMode(false);
+      setEditedLevelIds({});
+      setInitialLevelIds({});
+      setEditedCurationLevelIds({});
+      setInitialCurationLevelIds({});
+      setChangedDifficulties(new Set());
+      setChangedCurationTypes(new Set());
+    }
+    setIsAllExpanded(false);
+    setViewMode((prev) => (prev === 'difficulty' ? 'curation' : 'difficulty'));
   };
 
   const toggleAllDifficulties = () => {
-    const currentTabRefs = references
-      .filter(ref => ref.difficulty.name.startsWith(activeTab))
-      .map(ref => ref.difficulty.id);
+    const currentTabRefs = viewMode === 'curation'
+      ? getCurationSectionIds(curationReferences, curationTab)
+      : references
+          .filter(ref => ref.difficulty.name.startsWith(activeTab))
+          .map(ref => ref.difficulty.id);
     
     setExpandedDiffs(prev => {
       const newSet = new Set(prev);
@@ -504,42 +566,55 @@ const ReferencesPopup = ({ onClose }) => {
       setIsEditMode(false);
       setEditedLevelIds({});
       setInitialLevelIds({});
+      setEditedCurationLevelIds({});
+      setInitialCurationLevelIds({});
       setChangedDifficulties(new Set());
+      setChangedCurationTypes(new Set());
     } else {
       setIsEditMode(true);
-      const initialIds = {};
-      references.forEach(ref => {
+      if (viewMode === 'curation') {
+        const initialIds = {};
+        curationReferences.forEach((ref) => {
+          initialIds[ref.curationType.id] = formatCurationReferenceEditValue(ref.levels);
+        });
+        setEditedCurationLevelIds(initialIds);
+        setInitialCurationLevelIds(initialIds);
+        setChangedCurationTypes(new Set());
+      } else {
+        const initialIds = {};
+        references.forEach(ref => {
 
-        // Group levels by type
-        const groupedByType = ref.levels.reduce((acc, level) => {
-          const type = level.type || '';
-          if (!acc[type]) {
-            acc[type] = [];
-          }
-          acc[type].push(level.id);
-          return acc;
-        }, {});
-        
+          // Group levels by type
+          const groupedByType = ref.levels.reduce((acc, level) => {
+            const type = level.type || '';
+            if (!acc[type]) {
+              acc[type] = [];
+            }
+            acc[type].push(level.id);
+            return acc;
+          }, {});
+          
 
-        // Sort types alphabetically, putting empty type at the end
-        const sortedTypes = Object.keys(groupedByType).sort(compareTypes);
-        
-        // Format each group
-        initialIds[ref.difficulty.id] = sortedTypes
-          .map(type => {
-            const levelIds = groupedByType[type].sort((a, b) => a - b);
-            // Convert internal type back to display format for edit mode
-            const displayType = toDisplayType(type);
+          // Sort types alphabetically, putting empty type at the end
+          const sortedTypes = Object.keys(groupedByType).sort(compareTypes);
+          
+          // Format each group
+          initialIds[ref.difficulty.id] = sortedTypes
+            .map(type => {
+              const levelIds = groupedByType[type].sort((a, b) => a - b);
+              // Convert internal type back to display format for edit mode
+              const displayType = toDisplayType(type);
 
-            return displayType ? `${displayType}: ${levelIds.join(', ')}` : levelIds.join(', ');
-          })
-          .join('\n');
+              return displayType ? `${displayType}: ${levelIds.join(', ')}` : levelIds.join(', ');
+            })
+            .join('\n');
 
 
-      });
-      setEditedLevelIds(initialIds);
-      setInitialLevelIds(initialIds);
-      setChangedDifficulties(new Set());
+        });
+        setEditedLevelIds(initialIds);
+        setInitialLevelIds(initialIds);
+        setChangedDifficulties(new Set());
+      }
     }
   };
 
@@ -555,19 +630,45 @@ const ReferencesPopup = ({ onClose }) => {
     });
   };
 
-  const handleSaveChanges = async (diffId) => {
+  const handleCurationLevelIdsChange = (typeId, value) => {
+    setEditedCurationLevelIds((prev) => ({
+      ...prev,
+      [typeId]: value
+    }));
+    setChangedCurationTypes((prev) => {
+      const next = new Set(prev);
+      next.add(typeId);
+      return next;
+    });
+  };
+
+  const handleSaveChanges = async (targetId) => {
     setSaving(true);
     try {
-      const newReferences = parseReferenceString(editedLevelIds[diffId]);
-      await api.put(routes.database.referencesBulk(diffId), {
-        references: newReferences
-      });
+      const isCuration = viewMode === 'curation';
+      const newReferences = isCuration
+        ? parseCurationReferenceString(editedCurationLevelIds[targetId])
+        : parseReferenceString(editedLevelIds[targetId]);
+      await api.put(
+        isCuration
+          ? routes.database.curationReferencesBulk(targetId)
+          : routes.database.referencesBulk(targetId),
+        { references: newReferences }
+      );
 
-      setChangedDifficulties(prev => {
-        const newSet = new Set(prev);
-        newSet.delete(diffId);
-        return newSet;
-      });
+      if (isCuration) {
+        setChangedCurationTypes((prev) => {
+          const next = new Set(prev);
+          next.delete(targetId);
+          return next;
+        });
+      } else {
+        setChangedDifficulties(prev => {
+          const newSet = new Set(prev);
+          newSet.delete(targetId);
+          return newSet;
+        });
+      }
 
       await fetchReferences();
       toast.success(t('references.popup.messages.saveSuccess'));
@@ -588,7 +689,7 @@ const ReferencesPopup = ({ onClose }) => {
     }
   };
 
-  const renderLevelRow = (level, type) => (
+  const renderLevelRow = (level, type, options = {}) => (
     <div key={level.id} className="level-row">
       <span className="level-id">#{level.id}</span>
       <div className="level-info">
@@ -607,11 +708,20 @@ const ReferencesPopup = ({ onClose }) => {
         </a>
         {type && (
           <div className="level-type-badges">
-            {type.split('+').map((t, index) => (
-              <span key={t} className="level-type-badge" style={{ backgroundColor: getTypeColor(t) }}>
-                {TYPE_LABELS[t]}
+            {options.labelType ? (
+              <span
+                className="level-type-badge"
+                style={{ backgroundColor: options.badgeColor || '#888888' }}
+              >
+                {type}
               </span>
-            ))}
+            ) : (
+              type.split('+').map((t) => (
+                <span key={t} className="level-type-badge" style={{ backgroundColor: getTypeColor(t) }}>
+                  {TYPE_LABELS[t]}
+                </span>
+              ))
+            )}
           </div>
         )}
       </div>
@@ -874,7 +984,7 @@ const ReferencesPopup = ({ onClose }) => {
     return () => {
       window.removeEventListener('keydown', handleKeyPress);
     };
-  }, [onClose, activeTab, handleTabChange, isEditMode]); // Add isEditMode to dependencies
+  }, [onClose, activeTab, curationTab, viewMode, handleTabChange, isEditMode]);
 
   // Add click outside handler for help popup
   useEffect(() => {
@@ -925,7 +1035,11 @@ const ReferencesPopup = ({ onClose }) => {
                 <path d="M15 6L9 12L15 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
             </button>
-            <h2>{t('references.popup.title', { tab: activeTab })}</h2>
+            <h2>
+              {viewMode === 'curation'
+                ? t(`references.popup.tabs.${curationTab}`)
+                : t('references.popup.title', { tab: activeTab })}
+            </h2>
             <button className="nav-arrow right" onClick={() => handleTabChange(1)}>
               <svg viewBox="0 0 24 24" width="24" height="24">
                 <path d="M9 6L15 12L9 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -961,9 +1075,8 @@ const ReferencesPopup = ({ onClose }) => {
                 </button>
               </>
             )}
-          {user && (
           <div className="header-buttons-end">
-          {hasFlag(user, permissionFlags.SUPER_ADMIN) && (
+          {user && hasFlag(user, permissionFlags.SUPER_ADMIN) && (
             <button 
               className="edit-mode-btn"
               onClick={handleEditModeToggle}
@@ -972,6 +1085,7 @@ const ReferencesPopup = ({ onClose }) => {
               {isEditMode ? t('references.popup.buttons.viewMode') : t('references.popup.buttons.editMode')}
             </button>
           )}
+          {user && viewMode === 'difficulty' && (
             <WatchBellButton
               watched={isGroupWatched(activeTab)}
               disabled={watchSaving}
@@ -980,74 +1094,194 @@ const ReferencesPopup = ({ onClose }) => {
                 : t('references.popup.watch.watchGroup', { group: activeTab })}
               onClick={() => toggleGroupWatch(activeTab)}
             />
-          </div>
           )}
+            <button
+              type="button"
+              className="view-mode-switch-btn"
+              onClick={handleViewModeSwitch}
+              title={viewMode === 'difficulty'
+                ? t('references.popup.buttons.goToCuration')
+                : t('references.popup.buttons.goToDifficulty')}
+              aria-label={viewMode === 'difficulty'
+                ? t('references.popup.buttons.goToCuration')
+                : t('references.popup.buttons.goToDifficulty')}
+            >
+              {viewMode === 'difficulty'
+                ? <SparkleIcon size={18} color="currentColor" />
+                : <AdofaiIcon size={18} color="currentColor" rotation={-20} />}
+            </button>
+          </div>
           </div>
 
 
         </div>
 
-        {loading ? (
+        {viewMode === 'curation' && curationLoading ? (
           <div className="loading">{t('references.popup.loading')}</div>
-        ) : error ? (
+        ) : viewMode === 'curation' && curationError ? (
+          <div className="error">{curationError}</div>
+        ) : viewMode !== 'curation' && loading ? (
+          <div className="loading">{t('references.popup.loading')}</div>
+        ) : viewMode !== 'curation' && error ? (
           <div className="error">{error}</div>
         ) : (
           <>
             {showHelp && (
               <div className="help-popup" ref={helpRef}>
                 <div className="help-content">
-                  <h3>{t(isEditMode ? 'references.popup.editMode.help.title' : 'references.popup.help.title')}</h3>
-                  <p>{t(isEditMode ? 'references.popup.editMode.help.description' : 'references.popup.help.description')}</p>
-                  
-                  <h4>{t(isEditMode ? 'references.popup.editMode.help.types.title' : 'references.popup.help.types.title')}</h4>
-                  <ul>
-                    <li><strong>R:</strong> {t(isEditMode ? 'references.popup.editMode.help.types.R' : 'references.popup.help.types.R')}</li>
-                    <li><strong>I:</strong> {t(isEditMode ? 'references.popup.editMode.help.types.I' : 'references.popup.help.types.I')}</li>
-                    <li><strong>T:</strong> {t(isEditMode ? 'references.popup.editMode.help.types.T' : 'references.popup.help.types.T')}</li>
-                    <li><strong>K:</strong> {t(isEditMode ? 'references.popup.editMode.help.types.K' : 'references.popup.help.types.K')}</li>
-                  </ul>
-
-                  {isEditMode && (
+                  {viewMode === 'curation' ? (
                     <>
-                      <h4>{t('references.popup.editMode.help.format.title')}</h4>
+                      <h3>{t('references.popup.curationHelp.title')}</h3>
+                      <p>{t('references.popup.curationHelp.description')}</p>
+                      <h4>{t('references.popup.curationHelp.charting.title')}</h4>
+                      <p>{t('references.popup.curationHelp.charting.body')}</p>
+                      <h4>{t('references.popup.curationHelp.vfx.title')}</h4>
+                      <p>{t('references.popup.curationHelp.vfx.body')}</p>
+                      <h4>{t('references.popup.curationHelp.types.title')}</h4>
+                      <p>{t('references.popup.curationHelp.types.body')}</p>
+                      {isEditMode && (
+                        <>
+                          <h4>{t('references.popup.editMode.help.format.title')}</h4>
+                          <ul>
+                            <li>{t('references.popup.editMode.curationFormat.typed')}</li>
+                            <li>{t('references.popup.editMode.curationFormat.noType')}</li>
+                          </ul>
+                        </>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <h3>{t(isEditMode ? 'references.popup.editMode.help.title' : 'references.popup.help.title')}</h3>
+                      <p>{t(isEditMode ? 'references.popup.editMode.help.description' : 'references.popup.help.description')}</p>
+                      
+                      <h4>{t(isEditMode ? 'references.popup.editMode.help.types.title' : 'references.popup.help.types.title')}</h4>
                       <ul>
-                        <li>{t('references.popup.editMode.help.format.single')}</li>
-                        <li>{t('references.popup.editMode.help.format.multiple')}</li>
-                        <li>{t('references.popup.editMode.help.format.noType')}</li>
+                        <li><strong>R:</strong> {t(isEditMode ? 'references.popup.editMode.help.types.R' : 'references.popup.help.types.R')}</li>
+                        <li><strong>I:</strong> {t(isEditMode ? 'references.popup.editMode.help.types.I' : 'references.popup.help.types.I')}</li>
+                        <li><strong>T:</strong> {t(isEditMode ? 'references.popup.editMode.help.types.T' : 'references.popup.help.types.T')}</li>
+                        <li><strong>K:</strong> {t(isEditMode ? 'references.popup.editMode.help.types.K' : 'references.popup.help.types.K')}</li>
                       </ul>
 
-                      <h4>{t('references.popup.editMode.help.rules.title')}</h4>
-                      <ul>
-                        {t('references.popup.editMode.help.rules.list', { returnObjects: true }).map((rule, index) => (
-                          <li key={index}>{rule}</li>
-                        ))}
-                      </ul>
+                      {isEditMode && (
+                        <>
+                          <h4>{t('references.popup.editMode.help.format.title')}</h4>
+                          <ul>
+                            <li>{t('references.popup.editMode.help.format.single')}</li>
+                            <li>{t('references.popup.editMode.help.format.multiple')}</li>
+                            <li>{t('references.popup.editMode.help.format.noType')}</li>
+                          </ul>
+
+                          <h4>{t('references.popup.editMode.help.rules.title')}</h4>
+                          <ul>
+                            {t('references.popup.editMode.help.rules.list', { returnObjects: true }).map((rule, index) => (
+                              <li key={index}>{rule}</li>
+                            ))}
+                          </ul>
+                        </>
+                      )}
                     </>
                   )}
                 </div>
               </div>
             )}
             <div className="tabs-container">
-              <div 
-                className={`tabs-slider ${viewFormat === 'compact' ? 'compact-view' : ''}`}
-                style={{ 
-                  transform: `translateX(${activeTab === 'P' ? '0' : activeTab === 'G' ? '-125%' : '-250%'})` 
-                }}
-              >
-                {!isEditMode ? (
-                  <>
-                    <div className="tab-content">{renderTabContent('P')}</div>
-                    <div className="tab-content">{renderTabContent('G')}</div>
-                    <div className="tab-content">{renderTabContent('U')}</div>
-                  </>
-                ) : (
-                  <>
-                    <div className="tab-content edit-mode">{renderEditModeContent('P')}</div>
-                    <div className="tab-content edit-mode">{renderEditModeContent('G')}</div>
-                    <div className="tab-content edit-mode">{renderEditModeContent('U')}</div>
-                  </>
-                )}
-              </div>
+              {viewMode === 'curation' ? (
+                <div
+                  className={`tabs-slider ${viewFormat === 'compact' ? 'compact-view' : ''}`}
+                  style={{
+                    transform: `translateX(${curationTab === 'charting' ? '0' : '-125%'})`
+                  }}
+                >
+                  {isEditMode ? (
+                    <>
+                      <div className="tab-content edit-mode">
+                        <CurationReferencesEdit
+                          tab="charting"
+                          items={curationReferences}
+                          editedLevelIds={editedCurationLevelIds}
+                          onChange={handleCurationLevelIdsChange}
+                          onSave={handleSaveChanges}
+                          onCancel={(id) => {
+                            setEditedCurationLevelIds(prev => ({
+                              ...prev,
+                              [id]: initialCurationLevelIds[id]
+                            }));
+                            setChangedCurationTypes(prev => {
+                              const newSet = new Set(prev);
+                              newSet.delete(id);
+                              return newSet;
+                            });
+                          }}
+                          saving={saving}
+                          changedIds={changedCurationTypes}
+                        />
+                      </div>
+                      <div className="tab-content edit-mode">
+                        <CurationReferencesEdit
+                          tab="vfx"
+                          items={curationReferences}
+                          editedLevelIds={editedCurationLevelIds}
+                          onChange={handleCurationLevelIdsChange}
+                          onSave={handleSaveChanges}
+                          onCancel={(id) => {
+                            setEditedCurationLevelIds(prev => ({
+                              ...prev,
+                              [id]: initialCurationLevelIds[id]
+                            }));
+                            setChangedCurationTypes(prev => {
+                              const newSet = new Set(prev);
+                              newSet.delete(id);
+                              return newSet;
+                            });
+                          }}
+                          saving={saving}
+                          changedIds={changedCurationTypes}
+                        />
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <CurationReferences
+                        tab="charting"
+                        items={curationReferences}
+                        expandedIds={expandedDiffs}
+                        onToggle={toggleDifficulty}
+                        viewFormat={viewFormat}
+                        renderLevelRow={renderLevelRow}
+                      />
+                      <CurationReferences
+                        tab="vfx"
+                        items={curationReferences}
+                        expandedIds={expandedDiffs}
+                        onToggle={toggleDifficulty}
+                        viewFormat={viewFormat}
+                        renderLevelRow={renderLevelRow}
+                      />
+                    </>
+                  )}
+                </div>
+              ) : (
+                <div 
+                  className={`tabs-slider ${viewFormat === 'compact' ? 'compact-view' : ''}`}
+                  style={{ 
+                    transform: `translateX(${activeTab === 'P' ? '0' : activeTab === 'G' ? '-125%' : '-250%'})` 
+                  }}
+                >
+                  {!isEditMode ? (
+                    <>
+                      <div className="tab-content">{renderTabContent('P')}</div>
+                      <div className="tab-content">{renderTabContent('G')}</div>
+                      <div className="tab-content">{renderTabContent('U')}</div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="tab-content edit-mode">{renderEditModeContent('P')}</div>
+                      <div className="tab-content edit-mode">{renderEditModeContent('G')}</div>
+                      <div className="tab-content edit-mode">{renderEditModeContent('U')}</div>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
           </>
         )}

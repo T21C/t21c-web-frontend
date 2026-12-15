@@ -17,6 +17,8 @@
     "ping": "Ping",
     "stop": "Stop",
     "start": "Start again",
+    "modeTitle": "Translator mode",
+    "modeBody": "Stays off until you turn it back on. Other tabs hide the helper while it is off.",
     "stopped": "Translator mode is off. Other tabs will hide the helper chip.",
     "unsupported": "This browser cannot connect tabs. Use a current version of Chrome, Edge, or Firefox.",
     "chipWaiting": "Translator mode is on. Open the helper tab.",

@@ -35,7 +35,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useZenMode } from "@/contexts/ZenModeContext";
 import api from "@/utils/api";
 import { useDifficultyContext } from "@/contexts/DifficultyContext";
-import { ArtistGenAiChip, MetaTags, ScoreV2GraphDropdown, PpBasescoreEditTooltip } from "@/components/common/display";
+import { MetaTags, ScoreV2GraphDropdown, PpBasescoreEditTooltip } from "@/components/common/display";
 import { buildLevelMeta } from "@/utils/meta";
 import { StatusBanner } from "@/components/common/display/StatusBanner/StatusBanner";
 import LevelCensorReasons from "@/components/levels/LevelCensorReasons";
@@ -477,7 +477,6 @@ const FullInfoPopup = ({ level, onClose, videoDetail, difficulty, onArtistClick 
               >
                 {artist?.name ?? '—'}
               </span>
-              <ArtistGenAiChip artist={artist} />
               {idx < artists.length - 1 ? <span className="each-info__artist-sep"> & </span> : null}
             </span>
           ))}
@@ -2614,7 +2613,6 @@ const LevelDetailPageContent = ({ mockData = null }) => {
             >
               {artist.name}
             </span>
-            <ArtistGenAiChip artist={artist} />
             {index < level.songObject?.artists.length - 1 && 
               <span className="level-artist-separator"> & </span>}
           </div>

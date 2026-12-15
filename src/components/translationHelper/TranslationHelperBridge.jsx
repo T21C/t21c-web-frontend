@@ -205,9 +205,9 @@ export const TranslationHelperBridge = () => {
       <div className="translation-helper-bridge__header">
         <div className="translation-helper-bridge__copy">
           {helperConnected && (
-            <span className="translation-helper-bridge__label">
+            <Link className="translation-helper-bridge__link" to="/translation/helper">
               {t('translations.helper.chipConnected', { applyPostProcessor: false })}
-            </span>
+            </Link>
           )}
           {helperConnected && highlight.language && (
             <span className="translation-helper-bridge__label">

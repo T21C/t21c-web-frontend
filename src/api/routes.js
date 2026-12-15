@@ -385,6 +385,9 @@ export const routes = {
     references: () => '/v2/database/references',
     referencesByLevel: (levelId) => `/v2/database/references/level/${enc(levelId)}`,
     referencesBulk: (diffId) => `/v2/database/references/bulk/${enc(diffId)}`,
+    curationReferences: () => '/v2/database/curation-references',
+    curationReferencesBulk: (curationTypeId) =>
+      `/v2/database/curation-references/bulk/${enc(curationTypeId)}`,
     referenceWatches: () => '/v2/database/references/watches',
     referenceWatch: (difficultyId) => `/v2/database/references/watches/${enc(difficultyId)}`,
     referenceWatchGroup: () => '/v2/database/references/watches/group',
