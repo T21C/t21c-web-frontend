@@ -459,6 +459,63 @@
   background: var(--color-white-t10);
 }
 
+.references-popup-overlay .view-mode-switch-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  background: transparent;
+  border: none;
+  color: var(--color-white);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  opacity: 0.7;
+  overflow: visible;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.references-popup-overlay .view-mode-switch-btn svg {
+  overflow: visible;
+  display: block;
+}
+
+.references-popup-overlay .view-mode-switch-btn:hover {
+  opacity: 1;
+  background: var(--color-white-t20);
+}
+
+.references-popup-overlay .view-mode-switch-btn:hover:active {
+  background: var(--color-white-t10);
+}
+
+.references-popup-overlay .curation-guidelines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+  color: var(--color-white);
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 6px;
+}
+
+.references-popup-overlay .curation-guidelines-intro,
+.references-popup-overlay .curation-guidelines-paragraph {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.references-popup-overlay .curation-guidelines-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
 .references-popup-overlay .edit-difficulty-name .watch-bell-btn {
   margin-left: auto;
 }
@@ -555,6 +612,14 @@
   padding: 0.5rem 1.25rem 2rem;
   background: rgba(255, 255, 255, 0.05);
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.references-popup-overlay .reference-type-header.curation-group-header {
+  padding: 0.35rem 0.75rem;
+}
+
+.references-popup-overlay .curation-group-header .no-type-label {
+  padding: 0.15rem 0.5rem;
 }
 
 .references-popup-overlay .reference-type-icons {

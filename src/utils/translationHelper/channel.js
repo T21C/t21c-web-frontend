@@ -1,7 +1,8 @@
 // tuf-search: #translationHelper #channel
 
 export const TRANSLATION_HELPER_CHANNEL = 'tuf-translate';
-export const TRANSLATION_HELPER_STORAGE_KEY = 'tuf-tl-helper';
+// Remembered switch. A missing value stays off, so opening the helper does not turn it back on.
+export const TRANSLATION_HELPER_STORAGE_KEY = 'tuf-tl-helper-default';
 export const TRANSLATION_HELPER_ENABLED = 'on';
 const TAB_STORAGE_KEY = 'tuf-tl-tab';
 const ENABLED_EVENT = 'tuf-tl-helper-change';

@@ -14,7 +14,13 @@
       "saveChanges": "Save Changes",
       "help": "Help",
       "switchToExtended": "Switch to extended view",
-      "switchToCompact": "Switch to compact view"
+      "switchToCompact": "Switch to compact view",
+      "goToCuration": "Go to curation",
+      "goToDifficulty": "Go to difficulty"
+    },
+    "tabs": {
+      "charting": "Charting",
+      "vfx": "VFX"
     },
     "watch": {
       "watchDifficulty": "Watch {{name}} references",
@@ -51,8 +57,29 @@
         "K+": "Keycount+ - Levels that contain an extremely high amount of keycount (16K+) play or complex keycount patterns."
       }
     },
+    "curationHelp": {
+      "title": "Curation References",
+      "description": "Charting and VFX reference levels grouped by curation type. Super admins can edit the lists the same way as difficulty references.",
+      "charting": {
+        "title": "Charting",
+        "body": "C0–C3 and O1–O3. Group levels with a type label such as Planetary, Galactic, Universal, or Balancing issues."
+      },
+      "vfx": {
+        "title": "VFX",
+        "body": "V0–V3. VFX is difficulty-agnostic. Types are optional labels on the same list."
+      },
+      "types": {
+        "title": "Types",
+        "body": "Types are free-form labels (Planetary, Balancing issues, and so on). The same field covers difficulty bands and C0 example groups."
+      }
+    },
     "editMode": {
       "placeholder": "Enter level IDs separated by commas",
+      "curationPlaceholder": "Planetary: 123, 456",
+      "curationFormat": {
+        "typed": "Typed: Planetary: 123, 456",
+        "noType": "No type: 123, 456"
+      },
       "help": {
         "title": "Reference Type System - Edit Mode",
         "description": "The reference system uses a combination of letters to categorize references:",

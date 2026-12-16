@@ -113,6 +113,9 @@ export const EntityPopup = ({ artist, song, onClose, type = 'artist' }) => {
                   {t('verification.tuf_verified', { ns: 'common' })}
                 </span>
               )}
+              {type === 'artist' && (
+                <ArtistGenAiChip artist={entityData} link={false} />
+              )}
             </div>
           </div>
 
