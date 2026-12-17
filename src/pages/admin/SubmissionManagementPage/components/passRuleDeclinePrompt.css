@@ -6,7 +6,7 @@
   width: min(40rem, calc(100vw - 2rem));
   max-height: min(84vh, 46rem);
   overflow: auto;
-  padding: 1.35rem 1.25rem 1.15rem;
+  padding: 1rem;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 12px;
   background: #120818;
@@ -15,6 +15,8 @@
 
 .pass-rule-decline textarea {
   width: 100%;
+  resize: vertical;
+  min-height: 6rem;
   box-sizing: border-box;
   padding: 0.55rem 0.75rem;
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -26,10 +28,86 @@
 
 .pass-rule-decline .pass-rule-decline__groups,
 .pass-rule-decline .pass-rule-decline__rules,
-.pass-rule-decline .pass-rule-decline__actions {
+.pass-rule-decline .pass-rule-decline__actions,
+.pass-rule-decline .pass-rule-decline__group,
+.pass-rule-decline .pass-rule-decline__group-head,
+.pass-rule-decline .pass-rule-decline__option {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+}
+
+.pass-rule-decline .pass-rule-decline__selected-rule {
+  margin-right: auto;
+  margin-left: 0.5rem;
+}
+
+.pass-rule-decline .pass-rule-decline__selected-rule span {
+  font-weight: 600;
+}
+
+.pass-rule-decline .pass-rule-decline__group {
+  padding: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.pass-rule-decline .pass-rule-decline__group--pass-low {
+  border-color: rgba(255, 196, 70, 0.45);
+}
+
+.pass-rule-decline .pass-rule-decline__group--pass-medium {
+  border-color: rgba(255, 136, 0, 0.5);
+}
+
+.pass-rule-decline .pass-rule-decline__group--pass-high {
+  border-color: rgba(255, 80, 40, 0.55);
+}
+
+.pass-rule-decline .pass-rule-decline__group--pass-immediate {
+  border-color: rgba(230, 40, 40, 0.7);
+  background: rgba(80, 0, 0, 0.18);
+}
+
+.pass-rule-decline .pass-rule-decline__group-head,
+.pass-rule-decline .pass-rule-decline__option {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+}
+
+.pass-rule-decline .pass-rule-decline__summary {
+  color: var(--color-white-t80, rgba(255, 255, 255, 0.8));
+  font-weight: 400;
+}
+
+.pass-rule-decline .pass-rule-decline__punishment {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 0.08rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.pass-rule-decline .pass-rule-decline__punishment--warnings {
+  color: #ffc14a;
+  background: rgba(255, 170, 40, 0.16);
+}
+
+.pass-rule-decline .pass-rule-decline__punishment--permanent {
+  color: #ff8d8d;
+  background: rgba(220, 50, 50, 0.22);
+}
+
+.pass-rule-decline .pass-rule-decline__punishment--decline_only {
+  color: #b7c4ff;
+  background: rgba(120, 140, 255, 0.2);
 }
 
 .pass-rule-decline .pass-rule-decline__rules {
