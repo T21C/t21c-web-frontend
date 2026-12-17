@@ -19,7 +19,7 @@ const toTranslationKey = (relativePath) => relativePath.replace(/\//g, '_');
  */
 export const loadTranslations = async (language, namespace = null) => {
   const translationsByNamespace = createNamespaceBuckets();
-
+  
   try {
     const allFiles = import.meta.glob('../languages/*/**/*.json', { eager: true });
     const namespaceFilter = namespace && KNOWN_NAMESPACES.includes(namespace) ? namespace : null;
