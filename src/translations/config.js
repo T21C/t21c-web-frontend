@@ -14,15 +14,14 @@ export const ensureLanguageLoaded = async (lang) => {
   const normalizedLanguage = normalizeLanguage(lang);
 
   try {
-    const missingNamespaces = NAMESPACES.filter(namespace => !i18next.hasResourceBundle(normalizedLanguage, namespace));
-
-    if (missingNamespaces.length === 0) {
+    const currentBundle = i18next.getResourceBundle(normalizedLanguage);
+    const needsToLoad = Object.keys(currentBundle || {}).length === 0;
+    if (!needsToLoad) {
       return normalizedLanguage;
     }
 
     const translationsByNamespace = await loadTranslations(normalizedLanguage);
-
-    missingNamespaces.forEach(namespace => {
+    Object.keys(translationsByNamespace).forEach(namespace => {
       i18next.addResourceBundle(
         normalizedLanguage,
         namespace,
@@ -65,6 +64,7 @@ export const changeAppLanguage = (lang, { persist = true } = {}) => {
     }
 
     const normalizedLanguage = await ensureLanguageLoaded(requested);
+    
     if (requestId !== languageRequestId) {
       return normalizeLanguage(i18next.resolvedLanguage || i18next.language);
     }
