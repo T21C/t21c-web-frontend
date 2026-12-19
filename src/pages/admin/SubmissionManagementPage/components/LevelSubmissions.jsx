@@ -129,7 +129,7 @@ const LevelSubmissions = ({ searchQuery = '', sort = 'submitted', dir = 'desc' }
   const [showArtistManagement, setShowArtistManagement] = useState(false);
   const [selectedSongForManagement, setSelectedSongForManagement] = useState(null);
   const [selectedArtistForManagement, setSelectedArtistForManagement] = useState(null);
-  const [showEvidenceGallery, setShowEvidenceGallery] = useState(false);
+  const [evidenceGalleryIndex, setEvidenceGalleryIndex] = useState(null);
   const [selectedEvidenceSubmission, setSelectedEvidenceSubmission] = useState(null);
   const [editingSuffix, setEditingSuffix] = useState({});
   const [suffixValues, setSuffixValues] = useState({});
@@ -1071,7 +1071,7 @@ const LevelSubmissions = ({ searchQuery = '', sort = 'submitted', dir = 'desc' }
                               className="evidence-thumbnail"
                               onClick={() => {
                                 setSelectedEvidenceSubmission(submission);
-                                setShowEvidenceGallery(true);
+                                setEvidenceGalleryIndex(index);
                               }}
                               title={title}
                             />
@@ -1081,7 +1081,7 @@ const LevelSubmissions = ({ searchQuery = '', sort = 'submitted', dir = 'desc' }
                               className="evidence-thumbnail evidence-link-thumbnail"
                               onClick={() => {
                                 setSelectedEvidenceSubmission(submission);
-                                setShowEvidenceGallery(true);
+                                setEvidenceGalleryIndex(index);
                               }}
                               title={title}
                             >
@@ -1097,7 +1097,7 @@ const LevelSubmissions = ({ searchQuery = '', sort = 'submitted', dir = 'desc' }
                             className="evidence-count clickable"
                             onClick={() => {
                               setSelectedEvidenceSubmission(submission);
-                              setShowEvidenceGallery(true);
+                              setEvidenceGalleryIndex(3);
                             }}
                           >
                             +{submission.evidence.length - 3}
@@ -1676,11 +1676,12 @@ const LevelSubmissions = ({ searchQuery = '', sort = 'submitted', dir = 'desc' }
       )}
 
       {/* Evidence Gallery Popup */}
-      {showEvidenceGallery && selectedEvidenceSubmission && (
+      {evidenceGalleryIndex != null && selectedEvidenceSubmission && (
         <GalleryInspectPopup
           evidence={selectedEvidenceSubmission.evidence || []}
+          initialIndex={evidenceGalleryIndex}
           onClose={() => {
-            setShowEvidenceGallery(false);
+            setEvidenceGalleryIndex(null);
             setSelectedEvidenceSubmission(null);
           }}
           showTitleHeader={true}

@@ -10,6 +10,7 @@ import { ExternalLinkIcon } from '@/components/common/icons';
 import { CloseButton } from '@/components/common/buttons';
 import { ArtistGenAiChip } from '@/components/common/display';
 import { getVerificationClass } from '@/utils/Utility';
+import { Link } from 'react-router-dom';
 
 export const EntityPopup = ({ artist, song, onClose, type = 'artist' }) => {
   const { t } = useTranslation(['components', 'common']);
@@ -49,15 +50,6 @@ export const EntityPopup = ({ artist, song, onClose, type = 'artist' }) => {
   const handleArtistClick = (artistId) => {
     onClose();
     navigate(`/artists/${artistId}`);
-  };
-
-  const handleViewDetails = () => {
-    onClose();
-    if (type === 'artist') {
-      navigate(`/artists/${entityData.id}`);
-    } else {
-      navigate(`/songs/${entityData.id}`);
-    }
   };
 
   if (loading) {
@@ -217,12 +209,12 @@ export const EntityPopup = ({ artist, song, onClose, type = 'artist' }) => {
 
           {/* View Full Details Link */}
           <div className="popup-section">
-            <button
+            <Link
               className="popup-view-details"
-              onClick={handleViewDetails}
+              to={type === 'artist' ? `/artists/${entityData.id}` : `/songs/${entityData.id}`}
             >
               {tEntity('viewDetails')}
-            </button>
+            </Link>
           </div>
         </div>
     </PopupShell>

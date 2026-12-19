@@ -215,10 +215,10 @@
 }
 
 .level-submission-page form .info .submit,
-.level-submission-page form .info .submit-delay-split {
+.level-submission-page form .info .submit-delay-split .submit {
   width: 100%;
+  border-radius: 3px 0 0 3px;
   max-width: 70rem;
-  margin: 1rem auto auto auto;
 }
 
 .level-submission-page form .info .submit {

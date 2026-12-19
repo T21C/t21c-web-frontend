@@ -81,6 +81,7 @@ const EntityManagementPage = ({ type = 'artist' }) => {
   const [avatarFile, setAvatarFile] = useState(null);
   const [avatarPreview, setAvatarPreview] = useState(null);
   const [showEvidenceGallery, setShowEvidenceGallery] = useState(false);
+  const [evidenceGalleryIndex, setEvidenceGalleryIndex] = useState(0);
   
   // Cancel token ref for race condition prevention
   const abortControllerRef = useRef(null);
@@ -227,7 +228,8 @@ const EntityManagementPage = ({ type = 'artist' }) => {
   };
 
 
-  const openEvidenceGallery = (entity) => {
+  const openEvidenceGallery = (entity, index = 0) => {
+    setEvidenceGalleryIndex(index);
     setShowEvidenceGallery(entity.evidences);
   };
   const handleDelete = async (entityId) => {
@@ -398,12 +400,16 @@ const EntityManagementPage = ({ type = 'artist' }) => {
                 </div>
                 <div className="evidence-list">
                   {entity.evidences && entity.evidences.length > 0 && (
-                    <div className="evidence-list" onClick={() => openEvidenceGallery(entity)}>
-                      {entity.evidences.map((evidence) => {
+                    <div className="evidence-list">
+                      {entity.evidences.map((evidence, index) => {
                         const isImage = isImageUrl(evidence.link);
                         const isCdn = isCdnUrl(evidence.link);
                         return (
-                          <div key={evidence.id} className="evidence-item">
+                          <div
+                            key={evidence.id}
+                            className="evidence-item"
+                            onClick={() => openEvidenceGallery(entity, index)}
+                          >
                             {isImage ? (
                               <img src={evidence.link} alt="Evidence" />
                             ) : (
@@ -465,6 +471,7 @@ const EntityManagementPage = ({ type = 'artist' }) => {
       {showEvidenceGallery && (
         <GalleryInspectPopup
           evidence={showEvidenceGallery}
+          initialIndex={evidenceGalleryIndex}
           onClose={() => setShowEvidenceGallery(null)}
           showTitleHeader={true}
         />

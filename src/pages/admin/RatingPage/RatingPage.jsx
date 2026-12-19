@@ -678,11 +678,10 @@ const RatingPage = ({ mode = 'difficulty' }) => {
             label={t('rating.curationRating.switchToLegacy')}
           >
             <h1>{t('rating.curationRating.title')}</h1>
-            <p>{t('rating.curationRating.description')}</p>
           </CurationModeHeader>
         )}
         <ScrollButton />
-        {!isCurationMode && <ReferencesButton />}
+        <ReferencesButton initialMode={isCurationMode ? 'curation' : 'difficulty'} />
         <div className="admin-buttons">
             {zenAllowed && (
             <Link
@@ -961,7 +960,10 @@ const RatingPage = ({ mode = 'difficulty' }) => {
             )}
 
         {showReferences && (
-          <ReferencesPopup onClose={() => setShowReferences(false)} />
+          <ReferencesPopup
+            onClose={() => setShowReferences(false)}
+            initialMode={isCurationMode ? 'curation' : 'difficulty'}
+          />
         )}
 
         {showRaterManagement && hasFlag(user, permissionFlags.SUPER_ADMIN) && (

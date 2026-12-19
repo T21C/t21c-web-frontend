@@ -6,16 +6,20 @@ import { Portal } from '@/components/common/Portal';
 import { getFloatChromeRoot } from '@/utils/portalRoot';
 import { useTranslation } from 'react-i18next';
 
-/** RatingPage stays mounted on `/rating` and `/rating/:id`; do not hide the FAB. */
+/** Rating queues stay mounted on the list path and `/:id`; do not hide the FAB. */
 function hideReferencesButtonOnNavigate(pathname, mountPathname) {
-  const isRatingPagePath = (path) => path === '/rating' || /^\/rating\/\d+$/.test(path);
+  const isRatingPagePath = (path) =>
+    path === '/rating'
+    || /^\/rating\/\d+$/.test(path)
+    || path === '/admin/curations/rating'
+    || /^\/admin\/curations\/rating\/\d+$/.test(path);
   if (isRatingPagePath(mountPathname) && isRatingPagePath(pathname)) {
     return false;
   }
   return pathname !== mountPathname;
 }
 
-const ReferencesButton = ({ onClick, ...props }) => {
+const ReferencesButton = ({ onClick, initialMode = "difficulty", ...props }) => {
   const [showPopup, setShowPopup] = useState(false);
   const { t } = useTranslation('components');
   const chromeRoot = typeof document !== 'undefined' ? getFloatChromeRoot() : null;
@@ -44,7 +48,7 @@ const ReferencesButton = ({ onClick, ...props }) => {
         </span>
       </button>
       </Portal>
-      {showPopup && <ReferencesPopup onClose={() => setShowPopup(false)} />}
+      {showPopup && <ReferencesPopup onClose={() => setShowPopup(false)} initialMode={initialMode} />}
     </>
   );
 };

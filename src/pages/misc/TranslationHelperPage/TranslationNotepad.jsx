@@ -3,7 +3,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { CloseButton } from '@/components/common/buttons';
-import { ChevronIcon, EyeIcon } from '@/components/common/icons';
+import { ChevronIcon, EyeIcon, EyeOffIcon } from '@/components/common/icons';
 import { PopupShell } from '@/components/common/PopupShell';
 import { useUnsavedClose } from '@/hooks/useUnsavedClose';
 import { useDismissOnOutsidePointer } from '@/components/common/selectors/useDismissOnOutsidePointer';
@@ -295,7 +295,7 @@ const TranslationNotepad = ({
     >
       <div className="translation-notepad__head">
         <div className="translation-notepad__head-text">
-          <h2>{t('translations.helper.notepadTitle', { file: relativePath })}</h2>
+          <h2>{t('translations.helper.notepadTitle', { file: relativePath })} {isDirty && <span className="translation-notepad__dirty-indicator">*</span>}</h2>
         </div>
         <CloseButton
           variant="inline"
@@ -327,7 +327,7 @@ const TranslationNotepad = ({
                 aria-label={t('translations.helper.highlightMissingPlaceholders')}
                 onClick={() => setMarkPlaceholderGaps((current) => !current)}
               >
-                <EyeIcon size="14px" />
+                { markPlaceholderGaps ? <EyeIcon size="14px" /> : <EyeOffIcon size="14px" /> }
               </button>
             </span>
           )}

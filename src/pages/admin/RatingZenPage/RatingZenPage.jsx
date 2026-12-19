@@ -1170,11 +1170,9 @@ const RatingZenPage = ({ mode = 'difficulty' }) => {
                 </span>
               </div>
             </div>
-            {!isCurationMode && (
             <div className="rating-zen-page__bar-actions">
-              <ReferencesButton />
+              <ReferencesButton initialMode={isCurationMode ? 'curation' : 'difficulty'} />
             </div>
-            )}
           </header>
 
           <div className="rating-zen-page__main">

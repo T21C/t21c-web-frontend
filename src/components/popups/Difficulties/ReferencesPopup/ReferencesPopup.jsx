@@ -315,7 +315,7 @@ const parseReferenceString = (str) => {
   return references;
 };
 
-const ReferencesPopup = ({ onClose }) => {
+const ReferencesPopup = ({ onClose, initialMode = "difficulty" }) => {
   const { t } = useTranslation(['components', 'common']);
 
   const { user } = useAuth();
@@ -327,7 +327,7 @@ const ReferencesPopup = ({ onClose }) => {
   const [error, setError] = useState(null);
   const [curationError, setCurationError] = useState(null);
   const [activeTab, setActiveTab] = useState('P');
-  const [viewMode, setViewMode] = useState('difficulty');
+  const [viewMode, setViewMode] = useState(initialMode === "curation" ? "curation" : "difficulty");
   const [curationTab, setCurationTab] = useState('charting');
   const [expandedDiffs, setExpandedDiffs] = useState(new Set());
   const [isEditMode, setIsEditMode] = useState(false);

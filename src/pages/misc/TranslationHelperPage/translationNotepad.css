@@ -44,6 +44,10 @@
   overflow-wrap: anywhere;
 }
 
+.translation-notepad .translation-notepad__dirty-indicator {
+  color: var(--danger-color);
+}
+
 .translation-notepad .translation-notepad__toolbar {
   justify-content: space-between;
 }

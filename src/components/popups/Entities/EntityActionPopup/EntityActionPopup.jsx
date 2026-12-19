@@ -55,7 +55,7 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [showEvidenceGallery, setShowEvidenceGallery] = useState(false);
+  const [evidenceGalleryIndex, setEvidenceGalleryIndex] = useState(null);
   const [avatarFile, setAvatarFile] = useState(null);
   const [avatarPreview, setAvatarPreview] = useState(null);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
@@ -901,7 +901,7 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
   return (
     <PopupShell
       onClose={onClose}
-      closeDisabled={showEvidenceGallery}
+      closeDisabled={evidenceGalleryIndex != null}
       overlayClassName="entity-action-popup-overlay"
       panelClassName="entity-action-popup"
     >
@@ -1146,8 +1146,8 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
               handleAddEvidence={handleAddEvidence}
               isUploadingEvidence={isUploadingEvidence}
               evidences={evidences}
-              showEvidenceGallery={showEvidenceGallery}
-              setShowEvidenceGallery={setShowEvidenceGallery}
+              evidenceGalleryIndex={evidenceGalleryIndex}
+              setEvidenceGalleryIndex={setEvidenceGalleryIndex}
               handleDeleteEvidence={handleDeleteEvidence}
               newEvidenceLink={newEvidenceLink}
               setNewEvidenceLink={setNewEvidenceLink}
