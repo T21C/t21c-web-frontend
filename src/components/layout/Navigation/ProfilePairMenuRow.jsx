@@ -3,12 +3,14 @@ import React from "react";
 import { useLocation } from "react-router-dom";
 import { AdofaiIcon } from "@/components/common/icons";
 import { CreatorIcon } from "@/components/common/icons/CreatorIcon";
+import { MusicIcon } from "@/components/common/icons/MusicIcon";
 import { ShuffleIcon } from "@/components/common/icons/ShuffleIcon";
 import { SubmissionIcon } from "@/components/common/icons/SubmissionIcon";
 
 const PROFILE_PAIR_ICONS = {
   player: AdofaiIcon,
   creator: CreatorIcon,
+  artist: MusicIcon,
   submissions: SubmissionIcon,
   requests: ShuffleIcon,
 };

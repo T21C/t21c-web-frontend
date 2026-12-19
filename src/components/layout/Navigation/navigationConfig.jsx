@@ -158,9 +158,11 @@ export const createUserMenuItems = (user) => {
   const canOpenSubmissions = canReviewSubmissions(user);
   const playerTo = profileEntityPath("/profile", user.playerId) ?? "/profile";
   const creatorTo = profileEntityPath("/creator", user.creatorId);
+  const artistTo = profileEntityPath("/artists", user.artistId);
   const profileTargets = [
     { key: "player", to: playerTo },
     ...(creatorTo ? [{ key: "creator", to: creatorTo }] : []),
+    ...(artistTo ? [{ key: "artist", to: artistTo }] : []),
   ];
 
   return [

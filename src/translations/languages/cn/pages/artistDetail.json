@@ -11,7 +11,8 @@
     "extraInfo": "额外信息",
     "evidence": "凭证",
     "levels": "关卡",
-    "relations": "所属团队"
+    "relations": "所属团队",
+    "ownedArtists": "你的其他艺术家"
   },
   "backToList": "返回",
   "errors": {

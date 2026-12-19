@@ -8,3 +8,4 @@ export { CreditsTab } from './CreditsTab';
 export { EvidenceTab } from './EvidenceTab';
 export { LevelSuffixTab } from './LevelSuffixTab';
 export { RelationsTab } from './RelationsTab';
+export { AssignedUserTab } from './AssignedUserTab';

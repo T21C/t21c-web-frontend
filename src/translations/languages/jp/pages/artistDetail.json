@@ -11,7 +11,8 @@
     "extraInfo": "追加情報",
     "evidence": "証拠",
     "levels": "レベル",
-    "relations": "関係"
+    "relations": "関係",
+    "ownedArtists": "他の所有アーティスト"
   },
   "backToList": "アーティスト一覧に戻る",
   "errors": {

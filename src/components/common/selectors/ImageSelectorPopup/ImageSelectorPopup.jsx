@@ -29,6 +29,51 @@ export function isGifImageSrc(src) {
     return path.endsWith('.gif');
 }
 
+function pngBytesFromImageSrc(src) {
+    if (!src.startsWith('data:image/png') && !src.startsWith('data:image/apng')) return null;
+    const comma = src.indexOf(',');
+    if (comma < 0 || !src.slice(0, comma).includes(';base64')) return null;
+    try {
+        const binary = atob(src.slice(comma + 1));
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return bytes;
+    } catch {
+        return null;
+    }
+}
+
+function pngHasActlChunk(bytes) {
+    if (!bytes || bytes.length < 8) return false;
+    if (bytes[0] !== 0x89 || bytes[1] !== 0x50 || bytes[2] !== 0x4e || bytes[3] !== 0x47) return false;
+    let offset = 8;
+    while (offset + 8 <= bytes.length) {
+        const length = ((bytes[offset] << 24) | (bytes[offset + 1] << 16) | (bytes[offset + 2] << 8) | bytes[offset + 3]) >>> 0;
+        const type = String.fromCharCode(bytes[offset + 4], bytes[offset + 5], bytes[offset + 6], bytes[offset + 7]);
+        if (type === 'acTL') return true;
+        if (type === 'IDAT' || type === 'IEND') return false;
+        const next = offset + 12 + length;
+        if (next <= offset || next > bytes.length) return false;
+        offset = next;
+    }
+    return false;
+}
+
+/** True when `src` is an APNG (PNG with an acTL chunk), including `data:image/png` uploads. */
+export function isApngImageSrc(src) {
+    if (!src || typeof src !== 'string') return false;
+    if (src.startsWith('data:image/apng')) return true;
+    const path = src.split('?')[0].toLowerCase();
+    if (path.endsWith('.apng')) return true;
+    return pngHasActlChunk(pngBytesFromImageSrc(src));
+}
+
+async function fileFromImageSrc(src, fileName, mimeType) {
+    const response = await fetch(src);
+    const blob = await response.blob();
+    return new File([blob], fileName, { type: mimeType || blob.type || 'image/png' });
+}
+
 const ImageSelectorPopup = ({
     isOpen,
     onClose,
@@ -66,10 +111,18 @@ const ImageSelectorPopup = ({
     const resolvedFileName = outputFileName ?? (isBanner ? 'banner.jpg' : 'profile.jpg');
 
     const isGif = Boolean(image && isGifImageSrc(image));
+    const isApng = Boolean(image && isApngImageSrc(image));
 
     const gifOutputFileName = useMemo(() => {
         if (outputFileName?.toLowerCase().endsWith('.gif')) return outputFileName;
         return isBanner ? 'banner.gif' : 'profile.gif';
+    }, [outputFileName, isBanner]);
+
+    const apngOutputFileName = useMemo(() => {
+        if (outputFileName?.toLowerCase().endsWith('.png') || outputFileName?.toLowerCase().endsWith('.apng')) {
+            return outputFileName;
+        }
+        return isBanner ? 'banner.png' : 'profile.png';
     }, [outputFileName, isBanner]);
 
     const getCropperJsOptions = useCallback(() => {
@@ -367,6 +420,13 @@ const ImageSelectorPopup = ({
                     throw new Error('Unexpected crop output');
                 }
                 const file = new File([out], gifOutputFileName, { type: 'image/gif' });
+                await onSave(file);
+                onClose();
+                return;
+            }
+
+            if (isApng) {
+                const file = await fileFromImageSrc(image, apngOutputFileName, 'image/png');
                 await onSave(file);
                 onClose();
                 return;

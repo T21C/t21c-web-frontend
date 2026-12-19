@@ -11,7 +11,8 @@
     "extraInfo": "Extra Info",
     "evidence": "Evidence",
     "levels": "Levels",
-    "relations": "Relations"
+    "relations": "Relations",
+    "ownedArtists": "Your other artists"
   },
   "backToList": "Back to Artists",
   "errors": {

@@ -30,6 +30,14 @@ const SongDetailPage = () => {
   const [showEditPopup, setShowEditPopup] = useState(false);
 
   const isSuperAdmin = user && hasFlag(user, permissionFlags.SUPER_ADMIN);
+  const ownedArtistIdSet = useMemo(
+    () => new Set((user?.artistIds || []).map((artistId) => Number(artistId))),
+    [user?.artistIds],
+  );
+  const isSongOwner = (song?.credits || []).some((credit) =>
+    ownedArtistIdSet.has(Number(credit.artistId || credit.artist?.id)),
+  );
+  const canEditSong = Boolean(isSuperAdmin || isSongOwner);
 
   useEffect(() => {
     fetchSong();
@@ -89,7 +97,7 @@ const SongDetailPage = () => {
           <div className="song-header-content">
             <div className="song-name-wrapper">
               <h1>{song.name}</h1>
-              {isSuperAdmin && (
+              {canEditSong && (
                 <EditIcon className="edit-icon" size={32} onClick={() => setShowEditPopup(true)} />
               )}
             </div>

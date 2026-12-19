@@ -1,5 +1,5 @@
 // tuf-search: #EntityActionPopup #entityActionPopup #popups #entities #entityAction
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { PopupShell } from '@/components/common/PopupShell';
 import { useTranslation } from 'react-i18next';
 import api from '@/utils/api';
@@ -8,8 +8,10 @@ import { getCdnErrorMessage } from '@/utils/uploadErrors';
 import './entityActionPopup.css';
 import { toast } from 'react-hot-toast';
 import { isCdnSupportedImageMimeType } from '@/config/constants/cdnImageAccept';
-import { UpdateTab, MergeTab, SplitTab, AliasesTab, LinksTab, CreditsTab, EvidenceTab, LevelSuffixTab, RelationsTab } from './tabs';
+import { UpdateTab, MergeTab, SplitTab, AliasesTab, LinksTab, CreditsTab, EvidenceTab, LevelSuffixTab, RelationsTab, AssignedUserTab } from './tabs';
 import { CloseButton } from '@/components/common/buttons';
+import { useAuth } from '@/contexts/AuthContext';
+import { hasFlag, permissionFlags } from '@/utils/UserPermissions';
 import {
   artistGenAiStanceSelectOptions,
   artistVerificationSelectOptions,
@@ -18,8 +20,20 @@ import {
 
 export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'artist' }) => {
   const { t } = useTranslation(['components', 'common']);
+  const { user, fetchUser } = useAuth();
   const entity = type === 'song' ? song : artist;
   const entityId = entity?.id;
+  const isSuperAdmin = Boolean(user && hasFlag(user, permissionFlags.SUPER_ADMIN));
+  const ownedArtistIdSet = useMemo(
+    () => new Set((user?.artistIds || []).map((id) => Number(id))),
+    [user?.artistIds],
+  );
+  const isOwner = type === 'artist'
+    ? ownedArtistIdSet.has(Number(entityId))
+    : (song?.credits || []).some((credit) =>
+        ownedArtistIdSet.has(Number(credit.artistId || credit.artist?.id)),
+      );
+  const isLimited = Boolean(isOwner && !isSuperAdmin);
   const tEntity = (key, params = {}) => {
     const translationKey = type === 'song' ? `songActionPopup.${key}` : `artistActionPopup.${key}`;
     return t(translationKey, params) || key;
@@ -87,6 +101,11 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
   const [newRelationArtistId, setNewRelationArtistId] = useState('');
   const [relationSearch, setRelationSearch] = useState('');
   const [availableArtistsForRelations, setAvailableArtistsForRelations] = useState([]);
+  const [assignedUser, setAssignedUser] = useState(artist?.user || null);
+  const [playerSearch, setPlayerSearch] = useState('');
+  const [playerResults, setPlayerResults] = useState([]);
+  const [playerSearchLoading, setPlayerSearchLoading] = useState(false);
+  const [showUnassignConfirm, setShowUnassignConfirm] = useState(false);
 
   // Update local state when entity prop changes
   useEffect(() => {
@@ -113,9 +132,70 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
       }
       if (type === 'artist') {
         setRelations(entity.relatedArtists || []);
+        if (Object.prototype.hasOwnProperty.call(entity, 'user')) {
+          setAssignedUser(entity.user || null);
+        }
       }
     }
   }, [entity, type]);
+
+  useEffect(() => {
+    if (!isLimited) return;
+    if (type === 'song' && (mode === 'update' || mode === 'merge' || mode === 'credits' || mode === 'levelSuffix')) {
+      setMode('aliases');
+    }
+    if (type === 'artist' && (mode === 'merge' || mode === 'split' || mode === 'relations' || mode === 'user')) {
+      setMode('update');
+    }
+  }, [isLimited, type, mode]);
+
+  useEffect(() => {
+    if (mode !== 'user' || type !== 'artist' || !entityId || !isSuperAdmin) return;
+    let cancelled = false;
+    api.get(routes.database.artists.byId(entityId))
+      .then((response) => {
+        if (!cancelled) setAssignedUser(response.data?.user || null);
+      })
+      .catch((error) => {
+        if (!cancelled) console.error('Failed to load assigned artist user:', error);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [mode, type, entityId, isSuperAdmin]);
+
+  useEffect(() => {
+    if (mode !== 'user' || type !== 'artist') return;
+    const trimmed = playerSearch.trim();
+    if (trimmed.length < 1) {
+      setPlayerResults([]);
+      return;
+    }
+    let cancelled = false;
+    setPlayerSearchLoading(true);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await api.get(
+          `${routes.playersV3.root()}/search?query=${encodeURIComponent(trimmed)}`
+        );
+        if (cancelled) return;
+        const body = res.data;
+        const results = Array.isArray(body) ? body : (body?.results ?? []);
+        setPlayerResults(results);
+      } catch (err) {
+        if (!cancelled) {
+          console.error('Player search failed:', err);
+          setPlayerResults([]);
+        }
+      } finally {
+        if (!cancelled) setPlayerSearchLoading(false);
+      }
+    }, 300);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [mode, type, playerSearch]);
 
   useEffect(() => {
     let cancelToken;
@@ -398,12 +478,17 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
 
     try {
       const endpoint = type === 'song' ? routes.database.songs.byId(entityId) : routes.database.artists.byId(entityId);
-      await api.put(endpoint, {
-        name: name.trim(),
-        verificationState,
-        tufVerified,
-        ...(type === 'song' ? {dedupeClears} : {genAiStance, genAiConditions}),
-      });
+      const payload = isLimited
+        ? (type === 'artist' ? {genAiStance, genAiConditions} : null)
+        : {
+            name: name.trim(),
+            verificationState,
+            tufVerified,
+            ...(type === 'song' ? {dedupeClears} : {genAiStance, genAiConditions}),
+          };
+      if (payload) {
+        await api.put(endpoint, payload);
+      }
 
       // Update aliases
       const currentAliases = entity.aliases || [];
@@ -898,6 +983,56 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
   const currentMergeTarget = type === 'song' ? mergeTarget : mergeTarget;
   const availableMergeTargets = type === 'song' ? availableSongs : availableArtists;
 
+  const applyAssignedUser = (nextUser) => {
+    setAssignedUser(nextUser);
+    if (entity) {
+      onUpdate?.({
+        ...entity,
+        user: nextUser,
+        userId: nextUser?.id ?? null,
+      });
+    }
+    fetchUser?.(true, { silent: true });
+  };
+
+  const handleAssignPlayer = async (player) => {
+    if (!player || !entityId) return;
+    const userOrPlayerId = player.user?.id || player.id;
+    setIsLoading(true);
+    setError('');
+    try {
+      const res = await api.put(routes.database.artists.assignedUser(entityId), {
+        userOrPlayerId,
+      });
+      applyAssignedUser(res.data?.user || null);
+      toast.success(tEntity('user.messages.assigned'));
+    } catch (err) {
+      const message = err.response?.data?.error || tEntity('user.errors.assignFailed');
+      setError(message);
+      toast.error(message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleUnassignUser = async () => {
+    if (!entityId) return;
+    setIsLoading(true);
+    setError('');
+    try {
+      await api.delete(routes.database.artists.assignedUser(entityId));
+      applyAssignedUser(null);
+      setShowUnassignConfirm(false);
+      toast.success(tEntity('user.messages.unassigned'));
+    } catch (err) {
+      const message = err.response?.data?.error || tEntity('user.errors.unassignFailed');
+      setError(message);
+      toast.error(message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <PopupShell
       onClose={onClose}
@@ -916,6 +1051,7 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
 
         <div className="popup-content">
           <div className="mode-tabs">
+            {(type === 'artist' || !isLimited) && (
             <button
               className={`mode-tab ${mode === 'update' ? 'active' : ''}`}
               onClick={() => {
@@ -926,6 +1062,8 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
             >
               {tEntity('tabs.update')}
             </button>
+            )}
+            {!isLimited && (
             <button
               className={`mode-tab ${mode === 'merge' ? 'active' : ''}`}
               onClick={() => {
@@ -936,7 +1074,8 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
             >
               {tEntity('tabs.merge')}
             </button>
-            {type === 'artist' && (
+            )}
+            {type === 'artist' && !isLimited && (
               <button
                 className={`mode-tab ${mode === 'split' ? 'active' : ''}`}
                 onClick={() => {
@@ -953,6 +1092,18 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
                 {tEntity('tabs.split')}
               </button>
             )}
+            {type === 'artist' && isSuperAdmin && (
+              <button
+                className={`mode-tab ${mode === 'user' ? 'active' : ''}`}
+                onClick={() => {
+                  setMode('user');
+                  setError('');
+                  setSuccess('');
+                }}
+              >
+                {tEntity('tabs.user')}
+              </button>
+            )}
             <button
               className={`mode-tab ${mode === 'aliases' ? 'active' : ''}`}
               onClick={() => setMode('aliases')}
@@ -965,7 +1116,7 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
             >
               {tEntity('tabs.links')}
             </button>
-            {type === 'song' && (
+            {type === 'song' && !isLimited && (
               <button
                 className={`mode-tab ${mode === 'credits' ? 'active' : ''}`}
                 onClick={() => setMode('credits')}
@@ -973,7 +1124,7 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
                 {tEntity('tabs.credits')}
               </button>
             )}
-            {type === 'song' && (
+            {type === 'song' && !isLimited && (
               <button
                 className={`mode-tab ${mode === 'levelSuffix' ? 'active' : ''}`}
                 onClick={() => setMode('levelSuffix')}
@@ -981,7 +1132,7 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
                 {tEntity('tabs.levelSuffix')}
               </button>
             )}
-            {type === 'artist' && (
+            {type === 'artist' && !isLimited && (
               <button
                 className={`mode-tab ${mode === 'relations' ? 'active' : ''}`}
                 onClick={() => {
@@ -1029,6 +1180,7 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
               handleUpdate={handleUpdate}
               isLoading={isLoading}
               tEntity={tEntity}
+              isLimited={isLimited}
             />
           )}
 
@@ -1166,6 +1318,23 @@ export const EntityActionPopup = ({ artist, song, onClose, onUpdate, type = 'art
               handleCancelEditEntityExtraInfo={handleCancelEditEntityExtraInfo}
               handleSaveEntityExtraInfo={handleSaveEntityExtraInfo}
               tEntity={tEntity}
+            />
+          )}
+
+          {mode === 'user' && type === 'artist' && isSuperAdmin && (
+            <AssignedUserTab
+              assignedUser={assignedUser}
+              isLoading={isLoading}
+              playerSearch={playerSearch}
+              setPlayerSearch={setPlayerSearch}
+              playerSearchLoading={playerSearchLoading}
+              playerResults={playerResults}
+              handleAssignPlayer={handleAssignPlayer}
+              showUnassignConfirm={showUnassignConfirm}
+              setShowUnassignConfirm={setShowUnassignConfirm}
+              handleUnassignUser={handleUnassignUser}
+              tEntity={tEntity}
+              t={t}
             />
           )}
 

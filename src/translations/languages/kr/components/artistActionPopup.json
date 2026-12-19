@@ -7,7 +7,33 @@
     "aliases": "별칭)",
     "links": "링크",
     "evidence": "증거",
-    "relations": "참여"
+    "relations": "참여",
+    "user": "사용자"
+  },
+  "user": {
+    "linked": {
+      "label": "현재 연결된 사용자",
+      "unknownUser": "연결된 계정",
+      "unassignButton": "연결 해제",
+      "unassignConfirm": "이 사용자와 작곡가의 연결을 해제할까요?",
+      "unassignYes": "해제",
+      "unassignCancel": "취소"
+    },
+    "search": {
+      "label": "플레이어 검색",
+      "placeholder": "플레이어 이름 또는 핸들 입력...",
+      "hint": "이 작곡가에 할당할 플레이어를 검색하세요.",
+      "noResults": "일치하는 플레이어가 없습니다.",
+      "assignButton": "할당"
+    },
+    "messages": {
+      "assigned": "사용자를 작곡가에 할당했습니다",
+      "unassigned": "사용자 할당을 해제했습니다"
+    },
+    "errors": {
+      "assignFailed": "사용자 할당에 실패했습니다",
+      "unassignFailed": "할당 해제에 실패했습니다"
+    }
   },
   "form": {
     "name": "이름",

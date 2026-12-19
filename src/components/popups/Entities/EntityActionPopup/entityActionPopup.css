@@ -995,3 +995,165 @@
   flex-direction: column;
   gap: 0.5rem;
 }
+
+.entity-action-popup .linked-user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background-color: #1a1a1a;
+  border-radius: 6px;
+  border: 1px solid var(--btn-neutral-disabled-fill);
+}
+
+.entity-action-popup .user-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--btn-primary);
+  flex-shrink: 0;
+}
+
+.entity-action-popup .user-info-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-grow: 1;
+}
+
+.entity-action-popup .user-username {
+  margin: 0;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.entity-action-popup .unlink-button {
+  padding: 6px 12px;
+  background-color: var(--danger-color);
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9em;
+  align-self: flex-start;
+}
+
+.entity-action-popup .unlink-button:hover {
+  background-color: var(--danger-color-hover);
+}
+
+.entity-action-popup .player-results-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+  border-radius: 6px;
+}
+
+.entity-action-popup .player-loading-row,
+.entity-action-popup .player-empty-row {
+  padding: 16px;
+  text-align: center;
+  color: #a0a0a0;
+}
+
+.entity-action-popup .player-result-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background-color: #1a1a1a;
+  border-radius: 4px;
+}
+
+.entity-action-popup .player-pfp {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.entity-action-popup .player-result-info {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.entity-action-popup .player-name {
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.entity-action-popup .player-handle {
+  color: #888;
+  font-size: 0.85em;
+}
+
+.entity-action-popup .assign-row-button {
+  padding: 6px 12px;
+  background-color: var(--btn-primary);
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9em;
+  flex-shrink: 0;
+}
+
+.entity-action-popup .assign-row-button:hover:not(:disabled) {
+  background-color: var(--btn-primary-hover);
+}
+
+.entity-action-popup .assign-row-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.entity-action-popup .confirm-dialog {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1100;
+}
+
+.entity-action-popup .confirm-content {
+  background-color: var(--btn-neutral-dark);
+  padding: 24px;
+  border-radius: 8px;
+  max-width: 400px;
+  width: 90%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.entity-action-popup .confirm-content p {
+  margin: 0;
+  color: #ffffff;
+}
+
+.entity-action-popup .confirm-yes,
+.entity-action-popup .confirm-no {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 500;
+  min-width: 100px;
+}
+
+.entity-action-popup .confirm-yes {
+  background-color: var(--danger-color);
+  color: #ffffff;
+}
+
+.entity-action-popup .confirm-no {
+  background-color: var(--btn-secondary);
+  color: #ffffff;
+}

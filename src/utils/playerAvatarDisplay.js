@@ -8,7 +8,7 @@ import { isTufStellarAccessActive } from "@/utils/profileBanners";
 import { ICON_SIZE, selectIconSize } from "./Utility";
 
 /**
- * Whether the subject may show animated GIF avatar URLs (CDN `*_animated` segments).
+ * Whether the subject may show animated GIF/APNG avatar URLs (CDN `*_animated` segments).
  * @param {{ permissionFlags?: string | number | bigint; tufStellarSubscriptionExpiresAt?: string | null } | null | undefined} subjectUser
  */
 export function tufStellarAccessAllowsAnimatedProfileAvatar(subjectUser) {
@@ -18,7 +18,7 @@ export function tufStellarAccessAllowsAnimatedProfileAvatar(subjectUser) {
 }
 
 /**
- * Swap CDN profile path `…_animated` ➔ `…_static` (JPEG) when the subject cannot use animation.
+ * Swap CDN profile path `…_animated` ➔ `…_static` when the subject cannot use animation.
  * @param {string | null | undefined} url
  */
 export function swapProfileAvatarAnimatedToStatic(url) {
