@@ -29,11 +29,13 @@ export const UpdateTab = ({
   setDedupeClears,
   handleUpdate,
   isLoading,
-  tEntity
+  tEntity,
+  isLimited = false,
 }) => {
   const { t } = useTranslation(['components', 'common']);
   return (
     <div className="form-section">
+      {!isLimited && (
       <div className="form-group">
         <label>{tEntity('form.name')}</label>
         <input
@@ -42,6 +44,7 @@ export const UpdateTab = ({
           onChange={(e) => setName(e.target.value)}
         />
       </div>
+      )}
 
       {type === 'artist' && (
         <div className="form-group">
@@ -90,6 +93,7 @@ export const UpdateTab = ({
         </div>
       )}
 
+      {!isLimited && (
       <div className="form-group">
         <CustomSelect
           label={tEntity('form.verificationState')}
@@ -99,6 +103,7 @@ export const UpdateTab = ({
           width="100%"
         />
       </div>
+      )}
 
       {type === 'artist' && (
         <div className="form-group">
@@ -129,6 +134,7 @@ export const UpdateTab = ({
         </div>
       )}
 
+      {!isLimited && (
       <div className="form-group">
         <label className="checkbox-label">
           <input
@@ -149,12 +155,13 @@ export const UpdateTab = ({
           </label>
         )}
       </div>
+      )}
 
       <div className="form-actions">
         <button
           className="submit-button btn-fill-success"
           onClick={handleUpdate}
-          disabled={isLoading || !name.trim()}
+          disabled={isLoading || (!isLimited && !name.trim())}
         >
           {isLoading ? t('loading.updating', { ns: 'common' }) : t('buttons.update', { ns: 'common' })}
         </button>

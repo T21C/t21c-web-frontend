@@ -7,7 +7,33 @@
     "aliases": "别名",
     "links": "链接",
     "evidence": "凭证",
-    "relations": "归属于"
+    "relations": "归属于",
+    "user": "用户"
+  },
+  "user": {
+    "linked": {
+      "label": "当前关联用户",
+      "unknownUser": "已关联账号",
+      "unassignButton": "取消关联",
+      "unassignConfirm": "解除此用户与该艺术家的关联？",
+      "unassignYes": "确认取消",
+      "unassignCancel": "取消"
+    },
+    "search": {
+      "label": "搜索玩家",
+      "placeholder": "输入玩家名称或用户名...",
+      "hint": "输入以搜索要关联到此艺术家的玩家。",
+      "noResults": "没有匹配的玩家。",
+      "assignButton": "关联"
+    },
+    "messages": {
+      "assigned": "已将用户关联到艺术家",
+      "unassigned": "已取消用户关联"
+    },
+    "errors": {
+      "assignFailed": "关联用户失败",
+      "unassignFailed": "取消关联失败"
+    }
   },
   "form": {
     "name": "名称",

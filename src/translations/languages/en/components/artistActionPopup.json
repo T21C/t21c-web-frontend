@@ -7,7 +7,33 @@
     "aliases": "Aliases",
     "links": "Links",
     "evidence": "Evidence",
-    "relations": "Relations"
+    "relations": "Relations",
+    "user": "User"
+  },
+  "user": {
+    "linked": {
+      "label": "Currently linked user",
+      "unknownUser": "Linked user account",
+      "unassignButton": "Unassign user",
+      "unassignConfirm": "Remove the link between this user and the artist?",
+      "unassignYes": "Yes, unassign",
+      "unassignCancel": "Cancel"
+    },
+    "search": {
+      "label": "Search players",
+      "placeholder": "Type a player name or handle...",
+      "hint": "Start typing to search for a player to assign to this artist.",
+      "noResults": "No players matched your search.",
+      "assignButton": "Assign"
+    },
+    "messages": {
+      "assigned": "User assigned to artist",
+      "unassigned": "User unassigned from artist"
+    },
+    "errors": {
+      "assignFailed": "Failed to assign user",
+      "unassignFailed": "Failed to unassign user"
+    }
   },
   "form": {
     "name": "Name",

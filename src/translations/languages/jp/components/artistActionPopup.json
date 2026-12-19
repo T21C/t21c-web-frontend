@@ -7,7 +7,33 @@
     "aliases": "別名",
     "links": "リンク",
     "evidence": "証拠",
-    "relations": "関係"
+    "relations": "関係",
+    "user": "ユーザー"
+  },
+  "user": {
+    "linked": {
+      "label": "現在リンクされているユーザー",
+      "unknownUser": "リンク済みアカウント",
+      "unassignButton": "リンク解除",
+      "unassignConfirm": "このユーザーとアーティストのリンクを解除しますか？",
+      "unassignYes": "解除する",
+      "unassignCancel": "キャンセル"
+    },
+    "search": {
+      "label": "プレイヤーを検索",
+      "placeholder": "プレイヤー名またはハンドルを入力...",
+      "hint": "このアーティストに割り当てるプレイヤーを検索してください。",
+      "noResults": "一致するプレイヤーはありません。",
+      "assignButton": "割り当て"
+    },
+    "messages": {
+      "assigned": "ユーザーをアーティストに割り当てました",
+      "unassigned": "ユーザーの割り当てを解除しました"
+    },
+    "errors": {
+      "assignFailed": "ユーザーの割り当てに失敗しました",
+      "unassignFailed": "割り当て解除に失敗しました"
+    }
   },
   "form": {
     "name": "名前",

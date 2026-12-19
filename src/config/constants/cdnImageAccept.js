@@ -7,6 +7,7 @@ export const CDN_IMAGE_MIME_TYPES = Object.freeze([
   'image/jpeg',
   'image/jpg',
   'image/png',
+  'image/apng',
   'image/webp',
   'image/gif',
   'image/svg+xml',
@@ -33,6 +34,7 @@ export function cdnImageExtensionFromMime(mimeType) {
     case "image/jpg":
       return ".jpg";
     case "image/png":
+    case "image/apng":
       return ".png";
     case "image/webp":
       return ".webp";

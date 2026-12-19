@@ -28,6 +28,10 @@ const ArtistDetailPage = () => {
   const [showEditPopup, setShowEditPopup] = useState(false);
 
   const isSuperAdmin = user && hasFlag(user, permissionFlags.SUPER_ADMIN);
+  const isOwner = Boolean(
+    user?.artistIds?.some((artistId) => Number(artistId) === Number(id)),
+  );
+  const canEditArtist = Boolean(isSuperAdmin || isOwner);
 
   useEffect(() => {
     fetchArtist();
@@ -92,7 +96,7 @@ const ArtistDetailPage = () => {
           <div className="artist-header-content">
             <div className="artist-name-wrapper">
             <h1>{artist.name}</h1>
-              {isSuperAdmin && (
+              {canEditArtist && (
                 <EditIcon className="edit-icon" size={24} onClick={() => setShowEditPopup(true)} />
               )}
             </div>
@@ -111,6 +115,33 @@ const ArtistDetailPage = () => {
         </div>
 
         <div className="artist-content">
+
+          {isOwner && artist.ownedArtists?.length > 0 && (
+            <div className="artist-section">
+              <h2>{t('artistDetail.sections.ownedArtists')}</h2>
+              <div className="relations-list">
+                {artist.ownedArtists.map((ownedArtist) => (
+                  <Link
+                    key={ownedArtist.id}
+                    className="relation-item"
+                    to={`/artists/${ownedArtist.id}`}
+                  >
+                    {ownedArtist.avatarUrl && (
+                      <img
+                        src={ownedArtist.avatarUrl}
+                        alt={ownedArtist.name}
+                        className="relation-avatar"
+                      />
+                    )}
+                    <div className="relation-info">
+                      <span className="relation-name">{ownedArtist.name}</span>
+                      <span className="relation-id">ID: {ownedArtist.id}</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Extra Info */}
           {artist.extraInfo && (

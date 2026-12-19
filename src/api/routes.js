@@ -425,6 +425,7 @@ export const routes = {
       evidence: (id, evidenceId) =>
         `/v2/database/artists/${enc(id)}/evidences/${enc(evidenceId)}`,
       evidencesUpload: (id) => `/v2/database/artists/${enc(id)}/evidences/upload`,
+      assignedUser: (id) => `/v2/database/artists/${enc(id)}/assigned-user`,
     },
     levels: {
       root: () => '/v2/database/levels',

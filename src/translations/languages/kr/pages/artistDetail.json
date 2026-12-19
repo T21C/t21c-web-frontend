@@ -11,7 +11,8 @@
     "extraInfo": "추가 정보",
     "evidence": "증거",
     "levels": "레벨",
-    "relations": "참여"
+    "relations": "참여",
+    "ownedArtists": "다른 소유 작곡가"
   },
   "backToList": "작곡가로 돌아가기",
   "errors": {
