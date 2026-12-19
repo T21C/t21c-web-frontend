@@ -24,7 +24,7 @@ const ArtistDetailPage = () => {
   const [artist, setArtist] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [showEvidenceGallery, setShowEvidenceGallery] = useState(false);
+  const [evidenceGalleryIndex, setEvidenceGalleryIndex] = useState(null);
   const [showEditPopup, setShowEditPopup] = useState(false);
 
   const isSuperAdmin = user && hasFlag(user, permissionFlags.SUPER_ADMIN);
@@ -125,7 +125,7 @@ const ArtistDetailPage = () => {
             <div className="artist-section">
               <h2>{t('artistDetail.sections.evidence')}</h2>
               <div className="evidence-preview">
-                {artist.evidences.slice(0, 4).map((evidence) => {
+                {artist.evidences.slice(0, 4).map((evidence, index) => {
                   const isImage = isImageUrl(evidence.link);
                   const title = evidence.extraInfo 
                     ? `${evidence.link}\n\n${evidence.extraInfo}` 
@@ -136,14 +136,14 @@ const ArtistDetailPage = () => {
                       src={evidence.link}
                       alt={`Evidence ${evidence.id}`}
                       className="evidence-thumbnail"
-                      onClick={() => setShowEvidenceGallery(true)}
+                      onClick={() => setEvidenceGalleryIndex(index)}
                       title={title}
                     />
                   ) : (
                     <div
                       key={evidence.id}
                       className="evidence-thumbnail evidence-link-thumbnail"
-                      onClick={() => setShowEvidenceGallery(true)}
+                      onClick={() => setEvidenceGalleryIndex(index)}
                       title={title}
                     >
                       <span className="evidence-link-icon">🔗</span>
@@ -156,7 +156,7 @@ const ArtistDetailPage = () => {
                 {artist.evidences.length > 4 && (
                   <div
                     className="evidence-more"
-                    onClick={() => setShowEvidenceGallery(true)}
+                    onClick={() => setEvidenceGalleryIndex(4)}
                   >
                     +{artist.evidences.length - 4}
                   </div>
@@ -254,10 +254,11 @@ const ArtistDetailPage = () => {
         </div>
       </div>
 
-      {showEvidenceGallery && artist.evidences && (
+      {evidenceGalleryIndex != null && artist.evidences && (
         <GalleryInspectPopup
           evidence={artist.evidences}
-          onClose={() => setShowEvidenceGallery(false)}
+          initialIndex={evidenceGalleryIndex}
+          onClose={() => setEvidenceGalleryIndex(null)}
           showTitleHeader={true}
         />
       )}

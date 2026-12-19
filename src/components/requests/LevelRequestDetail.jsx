@@ -173,12 +173,12 @@ const LevelRequestDetail = ({
                 rel="noopener noreferrer"
               >
                 <UserAvatar className="level-requests__avatar" {...userAvatarUrls(request.lastActor)} />
-                <span>{request.lastActor.nickname || request.lastActor.username}</span>
+                <span className="level-requests__last-actor-name">{request.lastActor.nickname || request.lastActor.username}</span>
               </Link>
             ) : (
               <span className="level-requests__last-actor">
                 <UserAvatar className="level-requests__avatar" {...userAvatarUrls(request.lastActor)} />
-                <span>{request.lastActor.nickname || request.lastActor.username}</span>
+                <span className="level-requests__last-actor-name">{request.lastActor.nickname || request.lastActor.username}</span>
               </span>
             )}
             <span className="level-requests__player-clear-sep" aria-hidden="true">|</span>
@@ -219,12 +219,12 @@ const LevelRequestDetail = ({
                   rel="noopener noreferrer"
                 >
                   <UserAvatar className="level-requests__avatar" {...userAvatarUrls(request.requester)} />
-                  <span>{request.requester?.nickname || request.requester?.username || request.requester?.id}</span>
+                  <span className="level-requests__requester-name">{request.requester?.nickname || request.requester?.username || request.requester?.id}</span>
                 </Link>
               ) : (
                 <div className="level-requests__requester">
                   <UserAvatar className="level-requests__avatar" {...userAvatarUrls(request.requester)} />
-                  <span>{request.requester?.nickname || request.requester?.username || request.requester?.id}</span>
+                  <span className="level-requests__requester-name">{request.requester?.nickname || request.requester?.username || request.requester?.id}</span>
                 </div>
               )}
               {showBan && (

@@ -1,10 +1,11 @@
 // tuf-search: #MarkdownText #markdownText #display
 import ReactMarkdown from 'react-markdown';
 import remarkBreaks from 'remark-breaks';
+import remarkCjkFriendly from 'remark-cjk-friendly';
 import remarkGfm from 'remark-gfm';
 import { ExternalLink } from '@/components/common/LinkConfirm';
 
-const REMARK_PLUGINS = [remarkGfm, remarkBreaks];
+const REMARK_PLUGINS = [remarkGfm, remarkCjkFriendly, remarkBreaks];
 
 function MarkdownLink({ href, children, node: _node, ...rest }) {
   if (!href) return children;

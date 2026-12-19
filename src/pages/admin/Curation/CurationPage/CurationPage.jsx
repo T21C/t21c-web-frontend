@@ -8,7 +8,7 @@ import { useDifficultyContext } from "@/contexts/DifficultyContext";
 import { MetaTags, AccessDenied } from '@/components/common/display';
 import { buildStaticPageMeta } from '@/utils/meta';
 import { SearchField } from '@/components/common/SearchField';
-import { ScrollButton } from '@/components/common/buttons';
+import { ScrollButton, ReferencesButton } from '@/components/common/buttons';
 import api from '@/utils/api';
 import { toastIfRateLimited } from '@/utils/rateLimitError';
 import './curationpage.css';
@@ -593,7 +593,6 @@ const CurationPage = () => {
           label={t('curation.switchToQueue')}
         >
           <h1>{t('curation.title')}</h1>
-          <p>{t('curation.description')}</p>
         </CurationModeHeader>
 
         {/* Filters */}
@@ -925,6 +924,7 @@ const CurationPage = () => {
         {/* The notifications state and display were removed, so this block is now empty */}
       </div>
 
+      <ReferencesButton initialMode="curation" />
       <ScrollButton />
     </div>
   );

@@ -18,8 +18,8 @@ export const EvidenceTab = ({
   handleAddEvidence,
   isUploadingEvidence,
   evidences,
-  showEvidenceGallery,
-  setShowEvidenceGallery,
+  evidenceGalleryIndex,
+  setEvidenceGalleryIndex,
   handleDeleteEvidence,
   newEvidenceLink,
   setNewEvidenceLink,
@@ -203,7 +203,7 @@ export const EvidenceTab = ({
         <div className="evidence-preview">
           <label>{tEntity('evidence.existing')}</label>
           <div className="evidence-items-container">
-            {evidences.map((evidence) => {
+            {evidences.map((evidence, index) => {
               const isImage = isImageUrl(evidence.link);
               const isCdn = isCdnUrl(evidence.link);
               const isEditing = editingEvidenceId === evidence.id;
@@ -254,12 +254,12 @@ export const EvidenceTab = ({
                         <img
                           src={evidence.link}
                           alt="Evidence"
-                          onClick={() => setShowEvidenceGallery(true)}
+                          onClick={() => setEvidenceGalleryIndex(index)}
                         />
                       ) : (
                         <div
                           className="evidence-link-item"
-                          onClick={() => setShowEvidenceGallery(true)}
+                          onClick={() => setEvidenceGalleryIndex(index)}
                           title={evidence.link}
                         >
                           <span className="evidence-link-icon">🔗</span>
@@ -315,10 +315,11 @@ export const EvidenceTab = ({
         </div>
       )}
 
-      {showEvidenceGallery && (
+      {evidenceGalleryIndex != null && (
         <GalleryInspectPopup
           evidence={evidences}
-          onClose={() => setShowEvidenceGallery(false)}
+          initialIndex={evidenceGalleryIndex}
+          onClose={() => setEvidenceGalleryIndex(null)}
           onDelete={handleDeleteEvidence}
           canDelete={true}
           showTitleHeader={true}

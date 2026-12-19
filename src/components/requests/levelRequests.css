@@ -311,7 +311,6 @@
 .level-requests .level-requests__diff-mark,
 .level-requests .level-requests__request-diff {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
 }
@@ -551,6 +550,10 @@
   width: 18px;
   height: 18px;
   flex: 0 0 auto;
+}
+
+.level-requests .level-requests__last-actor-name {
+  text-wrap: nowrap;
 }
 
 .level-requests .level-requests__requester-row .level-requests__button {

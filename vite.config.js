@@ -200,6 +200,7 @@ export default defineConfig(({ command, mode }) => {
         'react-draggable',
         'react-markdown',
         'remark-gfm',
+        'remark-cjk-friendly',
         'remark-breaks',
       ],
       esbuildOptions: {

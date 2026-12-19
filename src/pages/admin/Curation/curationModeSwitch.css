@@ -4,7 +4,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: start;
   column-gap: 1rem;
-  margin-bottom: 3rem;
+  margin-bottom: 1rem;
 }
 
 .curation-mode-header .curation-header__titles {
