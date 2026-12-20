@@ -244,7 +244,8 @@ export default defineConfig(({ command, mode }) => {
         overlay: true,
       },
       watch: {
-        usePolling: true
+        // Use native events on local checkouts. Keep polling for mounted volumes.
+        usePolling: getEnv('TUF_NATIVE_WATCH') !== '1'
       },
       proxy: {
         '^/v[23]': {

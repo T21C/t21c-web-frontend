@@ -10,6 +10,7 @@
   "packageManager": "bun@1.5.0",
   "scripts": {
     "sdk:check": "bun scripts/verify-ipc-sdk.mjs",
+    "test": "bun test ./tests",
     "test:ipc": "node --test tests/tufhelper-session.test.js tests/tufhelper-connection-notice.test.js tests/tufhelper-library-window.test.js tests/tufhelper-websocket.test.js tests/tufhelper-typed-interop.test.js tests/replay-delivery.test.js",
     "prebuild:dev": "bun run sdk:check",
     "prebuild:staging": "bun run sdk:check",
@@ -18,6 +19,7 @@
     "generate:banners": "bun scripts/generateBannerManifest.mjs",
     "predev": "bun scripts/generateBannerManifest.mjs",
     "dev": "vite --host",
+    "dev:bun": "bun run generate:banners && cross-env TUF_NATIVE_WATCH=1 bun --bun vite --host",
     "staging": "vite --mode staging --host",
     "prod": "vite --mode production --host",
     "build:dev": "cross-env BUILD_OUT_DIR=dist.tmp bun --bun vite build --mode development && cross-env BUILD_OUT_DIR=dist.tmp bun scripts/generateBannerManifest.mjs && bun scripts/swap-dist.mjs && serve -s dist -l 5173",
