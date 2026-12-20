@@ -27,25 +27,33 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 26.15.1
-          cache: npm
-          cache-dependency-path: package-lock.json
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Install dependencies
         env:
           PUPPETEER_SKIP_DOWNLOAD: "true"
           PUPPETEER_SKIP_CHROMIUM_DOWNLOAD: "true"
-        run: npm ci
+        run: bun install --frozen-lockfile
 
       - uses: actions/cache@v4
         with:
           path: .eslintcache
-          key: eslint-${{ runner.os }}-${{ hashFiles('.eslintrc.cjs', 'package-lock.json') }}
+          key: eslint-${{ runner.os }}-${{ hashFiles('.eslintrc.cjs', 'bun.lock') }}
           restore-keys: |
             eslint-${{ runner.os }}-
 
       # Image build skips lint (Vite-only). This job is the lint gate.
       - name: Lint
-        run: npm run lint
+        run: bun run lint
 
       - name: Frontend regression tests
         run: node --test tests/replay-delivery.test.js tests/tufhelper-session.test.js tests/autorater.test.js tests/autorater-status.test.js
@@ -131,7 +139,7 @@ jobs:
           set -euo pipefail
           grep -vE '^(SENTRY_AUTH_TOKEN=|SENTRY_REQUIRE_UPLOAD=)' "$FRONTEND_ENV_PATH" > .env.production
           printf 'SENTRY_REQUIRE_UPLOAD=0\n' >> .env.production
-          npm run build:prod
+          bun run build:prod
 
   deploy:
     needs: validate
