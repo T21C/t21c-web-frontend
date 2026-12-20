@@ -32,7 +32,10 @@ jobs:
         with:
           bun-version: 1.5.0
 
+      # Self-hosted runners keep a persistent Bun cache on local disk. Restoring
+      # the same tree from GitHub downloads and unpacks the archive on every job.
       - uses: actions/cache@v4
+        if: runner.environment == 'github-hosted'
         with:
           path: ~/.bun/install/cache
           key: bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock') }}
