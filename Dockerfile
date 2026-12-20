@@ -2,18 +2,20 @@
 
 # Compile on the runner's arch (x86 today). `platforms: linux/arm64` only applies
 # to the nginx stage — otherwise Node/esbuild/Vite run under QEMU.
-FROM --platform=$BUILDPLATFORM node:22.23.4-bookworm-slim AS build
+FROM --platform=$BUILDPLATFORM node:26.15.1-bookworm-slim AS build
 
 ENV PUPPETEER_SKIP_DOWNLOAD=true
 ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
 WORKDIR /app
+COPY --from=oven/bun:1.5.0 /usr/local/bin/bun /usr/local/bin/bun
 # sentry-cli needs a CA bundle for HTTPS (slim image has none by default)
 RUN apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates \
   && rm -rf /var/lib/apt/lists/*
-COPY package.json package-lock.json ./
+COPY package.json bun.lock ./
 COPY eslint-plugin-tuf ./eslint-plugin-tuf
-RUN --mount=type=cache,target=/root/.npm npm ci
+RUN --mount=type=cache,target=/root/.bun/install/cache \
+    bun install --frozen-lockfile
 
 COPY . .
 # Secret mounts are not part of the layer cache key. Hash the env file in CI and
@@ -21,7 +23,7 @@ COPY . .
 ARG FRONTEND_ENV_HASH
 RUN --mount=type=secret,id=frontend_env,target=/app/.env.production,required=true \
     : "${FRONTEND_ENV_HASH:?FRONTEND_ENV_HASH build-arg is required}" \
-    && npm run build:prod
+    && bun run build:prod
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine AS runtime
 
