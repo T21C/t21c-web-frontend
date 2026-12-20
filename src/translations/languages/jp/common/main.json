@@ -114,6 +114,18 @@
     "allowed": "許可",
     "tuf_verified": "TUF認証済み"
   },
+  "genAi": {
+    "label": "AIに対する方針",
+    "stance": {
+      "none": "未指定",
+      "conditional": "条件付き",
+      "declined": "拒否",
+      "allowed": "許可"
+    },
+    "conditions": {
+      "tooltipAria": "genAIの条件を表示"
+    }
+  },
   "pass": {
     "updated": "クリアを更新しました",
     "deleted": "クリアを削除しました",

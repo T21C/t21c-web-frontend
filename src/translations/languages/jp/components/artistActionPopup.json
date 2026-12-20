@@ -41,7 +41,10 @@
     "avatarUrlPlaceholder": "アバターのURLを入力してください",
     "avatarCdnInfo": "CDNでホストされているアバターは、アップロードまたは削除によってのみ変更できます。",
     "verificationState": "検証状態",
-    "tufVerified": "TUF認証済み"
+    "tufVerified": "TUF認証済み",
+    "genAiStance": "AIに対する方針",
+    "genAiConditions": "GenAIの利用条件",
+    "genAiConditionsPlaceholder": "genAIの使用が許可される場合の条件（最大2000文字）。方針を示すチップのツールチップとして表示されます。"
   },
   "merge": {
     "info": "このアーティストを別のアーティストに統合します。すべてのデータが引き継がれます。",

@@ -14,7 +14,13 @@
       "saveChanges": "変更を保存",
       "help": "ヘルプ",
       "switchToExtended": "拡大表示に切り替える",
-      "switchToCompact": "コンパクト表示に切り替える"
+      "switchToCompact": "コンパクト表示に切り替える",
+      "goToCuration": "キュレーションへ移動",
+      "goToDifficulty": "難易度へ移動"
+    },
+    "tabs": {
+      "charting": "譜面制作",
+      "vfx": "VFX"
     },
     "watch": {
       "watchDifficulty": "{{name}} の参照を監視",
@@ -51,8 +57,29 @@
         "K+": "Keycount+ - キーカウントが極めて多い（16K以上）レベル、または複雑なキーカウントパターンが展開されるレベル。"
       }
     },
+    "curationHelp": {
+      "title": "キュレーション参照",
+      "description": "キュレーションタイプごとに分類された譜面制作およびVFXの参照レベルです。スーパー管理者は、難易度の参照リストと同じ方法でリストを編集できます。",
+      "charting": {
+        "title": "譜面制作",
+        "body": "C0～C3およびO1～O3です。Planetary、Galactic、Universal、バランス調整上の問題などのタイプラベルを付けてレベルをグループ化します。"
+      },
+      "vfx": {
+        "title": "VFX",
+        "body": "V0～V3です。VFXは難易度に依存しません。タイプは同じリスト内で任意のラベルとして使用できます。"
+      },
+      "types": {
+        "title": "タイプ",
+        "body": "タイプは自由に設定できるラベルです（Planetary、バランス調整上の問題など）。同じフィールドで難易度帯とC0のサンプルグループを扱います。"
+      }
+    },
     "editMode": {
       "placeholder": "レベルIDをカンマで区切って入力してください",
+      "curationPlaceholder": "Planetary: 123, 456",
+      "curationFormat": {
+        "typed": "タイプあり：Planetary: 123, 456",
+        "noType": "タイプなし：123, 456"
+      },
       "help": {
         "title": "タイプ参照システム- 編集モード",
         "description": "この参照システムでは、参照を分類するために文字の組み合わせを使用しています:",

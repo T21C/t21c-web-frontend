@@ -74,10 +74,13 @@
     "videoLink": "動画のリンク",
     "charter": "チャーター",
     "directLink": "ダウンロード／ワークショップ／Zip",
-    "evidence": "証拠"
+    "evidence": "証拠",
+    "genAiAcknowledged": "GenAIの要件確認"
   },
   "warnings": {
-    "pendingProfiles": "以下のプロファイルが作成されます："
+    "pendingProfiles": "以下のプロファイルが作成されます：",
+    "genAiAcknowledge": "次のアーティストのGenAI要件に従ったことを確認しました：",
+    "genAiRequired": "クレジットしたアーティストのGenAI要件に従ったことを確認してください"
   },
   "roles": {
     "charters": "チャーター",

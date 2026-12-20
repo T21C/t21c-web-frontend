@@ -24,7 +24,7 @@
       "noAdminRatings": "まだマネージャーレーティングはありません",
       "noCommunityRatings": "まだコミュニティレーティングはありません"
     },
-    "zenModeChip": "禅モード",
+    "zenModeChip": "Zenモード",
     "viewedFor": "{{duration}}の間、閲覧されました",
     "viewedForSeconds_one": "{{count}}秒間閲覧されました",
     "viewedForSeconds_other": "{{count}}秒間閲覧されました",
@@ -61,11 +61,11 @@
     },
     "accuracy": {
       "provisional": "暫定",
-      "specialCareer": "special {{score}} · {{n}}",
+      "specialCareer": "Special {{score}} · {{n}}",
       "thisChart": "この譜面{{score}}",
       "modeQ": "{{settled}}",
-      "modeSpecial": "{{settled}}special",
-      "modeRank": "{{center}}special",
+      "modeSpecial": "{{settled}}Special",
+      "modeRank": "{{center}}Special",
       "scoredAs": "スコア：{{value}}"
     },
     "confirmations": {

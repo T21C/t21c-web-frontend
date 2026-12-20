@@ -186,19 +186,19 @@
           "body": "{{artist}}の「{{song}}」に関する{{requestTypeLabel}}リクエストが完了しました：「{{publicNote}}」 — {{actorName}}"
         },
         "reportRejected": {
-          "title": "報告が却下されました",
+          "title": "報告が拒否されました",
           "body": "手動確認の結果、この{{item}}はルール（{{rule}}）に違反していないと判断されました。"
         },
         "reportRejectedWithNote": {
-          "title": "報告が却下されました",
+          "title": "報告が拒否されました",
           "body": "{{artist}}の「{{song}}」に関する{{requestTypeLabel}}リクエストが拒否されました：「{{publicNote}}」"
         },
         "reportRejectedWithActor": {
-          "title": "報告が却下されました",
+          "title": "報告が拒否されました",
           "body": "手動確認の結果、この{{item}}はルール（{{rule}}）に違反していないと判断されました — {{actorName}}"
         },
         "reportRejectedWithNoteAndActor": {
-          "title": "報告が却下されました",
+          "title": "報告が拒否されました",
           "body": "{{artist}}の「{{song}}」に関する{{requestTypeLabel}}リクエストが拒否されました：「{{publicNote}}」 — {{actorName}}"
         },
         "completed_changed": {

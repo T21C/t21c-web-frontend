@@ -113,6 +113,13 @@
         }
       }
     },
+    "shortcuts": {
+      "title": "ショートカット",
+      "description": "レーティングまたは翻訳エディターを開いているときに、確定または保存するためのキーの組み合わせです。",
+      "label": "確定ショートカット",
+      "ctrlEnter": "Ctrl/Cmd + Enter",
+      "ctrlS": "Ctrl/Cmd + S"
+    },
     "privacy": {
       "title": "プライバシー",
       "publicFollows": {

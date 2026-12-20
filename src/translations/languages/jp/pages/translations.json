@@ -39,6 +39,7 @@
     "changeFolder": "フォルダーを変更",
     "reconnectFolder": "{{language}}を再接続",
     "folderReady": "接続中のタブに{{language}}を適用しました。",
+    "folderDiskReload": "ディスクから翻訳データを更新しました。",
     "folderWaiting": "言語フォルダーを開くと、接続中のタブにその内容が適用されます。",
     "folderRemembered": "このブラウザーにはまだ「{{language}}」が設定されています。引き続き使用するには再接続してください。",
     "folderReconnectFailed": "そのフォルダーを再度開けませんでした。もう一度選択してください。",
@@ -47,6 +48,7 @@
     "folderError": "そのフォルダーを読み込めませんでした。",
     "folderErrorFile": "{{file}}を読み込めませんでした。",
     "folderUnsupported": "このブラウザーではローカルの翻訳ファイルを編集できません。ChromeまたはEdgeを使用してください。",
+    "tooltipPlaceholderClick": "クリックして、このフィールドのプレースホルダーを翻訳します",
     "tooltipEdit": "ダブルクリックして編集",
     "tooltipEditClick": "クリックして編集",
     "tooltipEditLinked": "Shiftキーを押しながらクリックしてツールチップを編集",
@@ -76,10 +78,141 @@
     "notepadFillMode": "文字列を入力",
     "notepadRawMode": "JSONを直接編集",
     "notepadSave": "ファイルを保存",
+    "notepadPosition": "{{line}}行、{{col}}列",
     "notepadClose": "閉じる",
     "notepadInvalid": "そのファイルは有効なJSONではありません。",
     "notepadError": "そのファイルを開けませんでした。",
-    "notepadSaved": "{{file}}を保存しました"
+    "notepadSaved": "{{file}}を保存しました",
+    "insertPlaceholder": "挿入",
+    "placeholderExtraNote": "英語に存在しない項目：",
+    "placeholdersMatch": "プレースホルダーが一致しています",
+    "placeholdersMissing": "プレースホルダーが{{count}}個不足しています",
+    "highlightMissingPlaceholders": "プレースホルダーが不足している文字列を未完了として表示",
+    "placeholdersExtra": "余分なプレースホルダーが{{count}}個あります",
+    "searchPlaceholder": "ファイル名とテキストを検索",
+    "searchHelp": "検索ヘルプ",
+    "searchTooltip": "ファイル名とファイル内のテキストを検索します",
+    "filterTooltip": "名前空間と進捗状況で絞り込みます",
+    "resetTooltip": "検索、フィルター、並び順をリセットします",
+    "sortTooltip": "ファイル一覧の並び順を変更します",
+    "sortTitle": "並び替え",
+    "sortBy": "並び替えの基準",
+    "sortName": "ファイル名",
+    "sortCompleteness": "翻訳の完成度",
+    "sortSize": "ファイルサイズ",
+    "sortOrder": "順序",
+    "sortAsc": "昇順",
+    "sortDesc": "降順",
+    "filterTitle": "フィルター",
+    "filterNamespace": "名前空間",
+    "filterNamespaceAll": "すべての名前空間",
+    "filterNamespaceCommon": "共通",
+    "filterNamespacePages": "ページ",
+    "filterNamespaceComponents": "コンポーネント",
+    "filterMissing": "未翻訳の文字列",
+    "filterExtra": "余分なキー",
+    "searchCount": "{{total}}ファイル中{{shown}}ファイル",
+    "searchEmpty": "検索に一致するファイルはありません。",
+    "resizeList": "ファイル一覧のサイズを変更",
+    "match": {
+      "en": "英語",
+      "tr": "翻訳",
+      "key": "キー"
+    },
+    "helpPopup": {
+      "title": "検索ヘルプ",
+      "closeButton": "閉じる",
+      "v2": {
+        "subtitle": "ファイル名でファイルを探すか、英語の文章と現在開いている翻訳文を検索します。",
+        "examplesTitle": "例",
+        "groups": {
+          "basics": {
+            "title": "検索",
+            "intro": "通常のテキスト検索では、ファイル名、キー、英語および現在開いている翻訳文が検索対象になります。大文字と小文字は区別されません。カンマはすべての条件への一致を、縦棒は左右どちらか一方への一致を意味します。コロンやカンマを含め、入力した文字列そのものを検索するには、語句を引用符で囲みます。",
+            "examples": {
+              "plain": "<b><code>welcome</code></b> は、ファイル名、キー、またはこの文字列を含む文言に一致します。",
+              "and": "<b><code>home, ns:pages</code></b> — 名前と名前空間の両方が一致する必要があります。",
+              "or": "<b><code>text:welcome | key:title</code></b> — 文言またはキーのどちらかが一致すれば対象になります。"
+            }
+          },
+          "fields": {
+            "title": "フィールド",
+            "intro": "field:value と入力すると、ファイルの特定の項目を検索できます。field=value は値全体の一致を指定します。カンマを含むテキストは引用符で囲んでください。",
+            "examples": {
+              "file": "<b><code>file=pages/home.json</code></b> はそのファイルだけに一致します。<b><code>file:home</code></b> はファイル名に一致します。",
+              "text": "<b><code>text:\"hello, world\"</code></b> searches wording. <b><code>en:welcome</code></b> is English only. <b><code>tr:ようこそ</code></b> is the open translation only.",
+              "status": "<b><code>status:missing</code></b> は、未翻訳の文字列が残っているファイルを表示します。ほかに <b><code>complete</code></b>、<b><code>extra</code></b>、<b><code>empty</code></b> も使用できます。",
+              "percent": "<b><code>percent:&lt;100</code></b> は未完了のファイルに一致します。<b><code>percent:&gt;=80</code></b> は80%以上のファイルに一致します。"
+            }
+          },
+          "filters": {
+            "title": "フィルター",
+            "intro": "フィルターボタンを使うと、文字を入力せずに一覧を絞り込めます。選択した条件は検索ボックスの条件と組み合わされます。",
+            "bullets": {
+              "namespace": "名前空間を指定すると、common、pages、components のいずれかに一覧を絞り込めます。",
+              "missing": "未翻訳の文字列は「表示」「非表示」「のみ」から選択できます。",
+              "extra": "余分なキーも同様に、英語ファイルに存在しないキーを対象に「表示」「非表示」「のみ」を選択できます。",
+              "combined": "ファイルはフィルターと検索ボックスの両方の条件を満たす必要があります。",
+              "sort": "並び替えでは、ファイル名、翻訳の完成度、またはディスク上の翻訳ファイルのサイズを基準に一覧を並べ替えます。まだ作成されていないファイルにはサイズがありません。"
+            }
+          }
+        },
+        "fields": {
+          "operatorColon": {
+            "title": "フィールド指定",
+            "desc": "<code>field:value</code> と入力します。値にはスペースを含められます。引用符で囲むと値の中にカンマを含められ、検索語全体を引用符で囲むと入力した文字列そのものを検索できます。"
+          },
+          "operatorEquals": {
+            "title": "完全一致",
+            "desc": "<code>field=value</code> はファイル名、キー、または文字列全体が一致する場合に検索結果に含めます。"
+          },
+          "operatorComma": {
+            "title": "AND",
+            "desc": "カンマは、すべての条件に一致する必要があることを意味します。"
+          },
+          "operatorPipe": {
+            "title": "OR",
+            "desc": "縦棒は左右どちらかの条件に一致すれば対象にします。<code>ns:pages | ns:common</code>"
+          },
+          "operatorNot": {
+            "title": "除外",
+            "desc": "<code>\\!ns:common</code> はcommonファイルを非表示にします。<code>\\!status:complete</code> は完了したファイルを非表示にします。"
+          },
+          "file": {
+            "title": "ファイル名",
+            "desc": "<code>file</code>、<code>path</code>、<code>name</code> はファイルパスを検索します。<code>file=home</code> は <code>pages/home.json</code> に一致します。"
+          },
+          "ns": {
+            "title": "名前空間",
+            "desc": "<code>ns</code> または <code>namespace</code> には、<code>common</code>、<code>pages</code>、<code>components</code> を指定します。"
+          },
+          "key": {
+            "title": "キー",
+            "desc": "<code>key:helper.title</code> はキーのパスに一致します。<code>key=helper.title</code> はそのキーだけに一致します。"
+          },
+          "text": {
+            "title": "文言",
+            "desc": "<code>text</code>、<code>value</code>、<code>content</code> は英語と現在開いている翻訳の文字列値を検索します。"
+          },
+          "en": {
+            "title": "英語",
+            "desc": "<code>en:welcome</code> は英語の文言だけを検索します。"
+          },
+          "tr": {
+            "title": "翻訳",
+            "desc": "<code>tr</code> または <code>target</code> は現在開いている翻訳だけを検索します。"
+          },
+          "status": {
+            "title": "進捗状況",
+            "desc": "<code>missing</code> は未翻訳の文字列が残っている状態です。<code>complete</code> はすべて翻訳済み、<code>extra</code> は英語に存在しないキーがある状態、<code>empty</code> は翻訳済みの値がない状態です。<code>done</code> は complete と同じ意味です。"
+          },
+          "percent": {
+            "title": "翻訳率",
+            "desc": "<code>percent:100</code> は100%の完全一致です。<code>&lt;</code>、<code>&gt;</code>、<code>&lt;=</code>、<code>&gt;=</code> で範囲を指定できます。例：<code>percent:&lt;100</code>。"
+          }
+        }
+      }
+    }
   },
   "verifier": {
     "title": "翻訳チェック",
