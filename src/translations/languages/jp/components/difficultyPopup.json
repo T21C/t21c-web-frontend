@@ -25,7 +25,7 @@
       "addTitle": "チャンネルを新規追加",
       "label": "チャンネルのラベル",
       "labelPlaceholder": "チャンネルのラベルを入力",
-      "webhookUrl": "Webhook URL",
+      "webhookUrl": "WebhookのURL",
       "webhookUrlPlaceholder": "Webhook URLを入力"
     },
     "role": {
@@ -213,7 +213,7 @@
       "idPlaceholder": "DiscordチャンネルIDを入力",
       "label": "表示ラベル",
       "labelPlaceholder": "チャンネルの表示名を入力",
-      "webhookUrl": "Discord Webhook URL",
+      "webhookUrl": "Discord WebhookのURL",
       "webhookUrlPlaceholder": "Discord Webhook URLを入力"
     }
   },

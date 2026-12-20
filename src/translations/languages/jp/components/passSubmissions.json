@@ -20,6 +20,8 @@
         "ePerfect": "EP",
         "perfectMinus": "P−",
         "perfect": "P",
+        "xPerfect": "XPerfect",
+        "perfectCombined": "Perfect",
         "perfectPlus": "P+",
         "lPerfect": "LP",
         "lateSingle": "LS",
@@ -37,7 +39,8 @@
         "16k": "16K",
         "adofaiV2": "ADOFAI v2",
         "adofaiVersion": "ADOFAIのバージョン",
-        "xPerfect": "X-Perfect"
+        "xPerfect": "X-Perfect",
+        "combinePerfects": "Perfect+とPerfect−を1つの判定として合算している場合にチェックしてください"
       },
       "era": {
         "latest": "3.4.0",
@@ -81,7 +84,9 @@
     "message": "提出者には通知されます。必要に応じて、その理由を説明することもできます。",
     "rulesMessage": "このクリアが違反しているルールをすべて選択してください。警告ポイントは合算され、1日間の猶予期間が終了した後に加算されます。",
     "needPlayer": "警告またはBANを適用する前に、提出にプレイヤーを割り当ててください。",
-    "notePlaceholder": "提出者向けの任意のメモ"
+    "other": "その他",
+    "notePlaceholder": "提出者向けの任意のメモ",
+    "otherNotePlaceholder": "該当しない理由を説明してください。この内容は提出者に送信されます。"
   },
   "errors": {
     "noPlayer": "承認する前に、プレイヤーを割り当ててください",

@@ -150,6 +150,10 @@
         "label": "Perfect",
         "value": "{{count}}"
       },
+      "xPerfect": {
+        "label": "XPerfect",
+        "value": "{{count}}"
+      },
       "perfectMinus": {
         "label": "Perfect−",
         "value": "{{count}}"

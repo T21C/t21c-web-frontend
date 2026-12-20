@@ -1,0 +1,13 @@
+{
+  "eyebrow": "問題が発生しました",
+  "title": "予期しないエラー",
+  "notice": "開発者に通知されました。再試行するか、ホームに移動できます。",
+  "summaryLabel": "問題の内容",
+  "fallbackMessage": "予期しないエラーが発生しました。",
+  "reportId": "報告ID：",
+  "details": "技術的な詳細",
+  "componentStack": "コンポーネントスタック：",
+  "noStack": "スタックトレースはありません。",
+  "tryAgain": "再試行",
+  "home": "ホームに戻る"
+}

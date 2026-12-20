@@ -42,6 +42,7 @@
         "ePerfect": "EPerfect",
         "perfectMinus": "Perfect−",
         "perfect": "Perfect",
+        "xPerfect": "XPerfect",
         "perfectPlus": "Perfect+",
         "lPerfect": "LPerfect",
         "tooearly": "Too Early",
@@ -50,7 +51,9 @@
         "fillRemainder": "残り{{count}}件を入力",
         "fillRemainingZero": "残りの判定を0に設定",
         "purePerfect": "Pure Perfect",
-        "purePerfectTooltip": "Perfectを{{count}}にして、他の判定を0にする"
+        "purePerfectTooltip": "Perfectを{{count}}にして、他の判定を0にする",
+        "pureXPerfectTooltip": "XPerfectを{{count}}に設定し、ほかのすべての判定を0にしてください",
+        "combinePerfectsTooltip": "Perfect+とPerfect−を1つの判定として合算している場合にチェックしてください"
       },
       "adofaiVersion": {
         "latest": "3.4.0",
