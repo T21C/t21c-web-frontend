@@ -14,6 +14,7 @@ RUN apt-get update \
   && rm -rf /var/lib/apt/lists/*
 COPY package.json bun.lock ./
 COPY eslint-plugin-tuf ./eslint-plugin-tuf
+COPY vendor ./vendor
 RUN --mount=type=cache,target=/root/.bun/install/cache \
     bun install --frozen-lockfile
 
