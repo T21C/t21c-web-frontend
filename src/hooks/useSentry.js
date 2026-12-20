@@ -230,7 +230,7 @@ Sentry.init({
   environment: import.meta.env.MODE,
   // DSN present → on in prod and local Vite DEV (needed to reproduce issues with full traces).
   enabled: Boolean(import.meta.env.VITE_SENTRY_DSN),
-  sendDefaultPii: true,
+  // SDK 11 default dataCollection matches the previous sendDefaultPii: true behavior.
   ...(sentryRelease ? { release: sentryRelease } : {}),
   // applicationKey "tuf-website" is stamped by @sentry/vite-plugin at build time.
   integrations: [
@@ -265,7 +265,7 @@ Sentry.init({
       // children; ignoreSpans below drops those. This skips fetch/XHR chunk loads.
       shouldCreateSpanForRequest: (url) => !isStaticAssetTraceUrl(url),
       // INP click roots flatten server spans; leave Web Vitals without INP spans.
-      enableInp: false,
+      webVitals: { ignore: ['inp'] },
       // Capture the post-navigation request burst, then end (default finalTimeout=30s).
       idleTimeout: 2000,
       finalTimeout: 15000,
@@ -281,7 +281,11 @@ Sentry.init({
   allowUrls,
   // Drop Vite static-file resource spans (`/assets/foo.hash.js`) from waterfalls.
   // allowUrls `/assets/` above is stack-frame matching for errors, not traces.
-  ignoreSpans: [{ name: STATIC_ASSET_PATH_RE }],
+  ignoreSpans: [
+    { name: STATIC_ASSET_PATH_RE },
+    { attributes: { 'url.path': STATIC_ASSET_PATH_RE } },
+    { attributes: { 'url.full': STATIC_ASSET_PATH_RE } },
+  ],
   // Browser extensions / page translators mutate React-owned DOM; React then
   // throws NotFoundError on removeChild during commit. Unfixable from app code.
   // (Has first-party React frames, so thirdPartyErrorFilterIntegration keeps it.)

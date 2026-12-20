@@ -161,13 +161,10 @@ export default defineConfig(({ command, mode }) => {
         sourcemaps: hasSentryUpload
           ? {
               assets: ['./dist.tmp/**', './dist/**'],
-              filesToDeleteAfterUpload: [
-                './dist.tmp/**/*.map',
-                './dist/**/*.map',
-              ],
+              delete: true,
             }
           : {
-              disable: true,
+              injectDebugIds: false,
             },
         release: {
           ...(sentryRelease ? { name: sentryRelease } : {}),
