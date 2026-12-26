@@ -535,6 +535,7 @@ export const routes = {
         return `${path}?passId=${enc(passId)}`;
       },
       create: (levelId) => `/v2/database/level-requests/level/${enc(levelId)}`,
+      createBanAppeal: () => '/v2/database/level-requests/ban-appeal',
       withdraw: (id) => `/v2/database/level-requests/${enc(id)}/withdraw`,
       staff: (id) => `/v2/database/level-requests/${enc(id)}/staff`,
       actions: (id) => `/v2/database/level-requests/${enc(id)}/actions`,

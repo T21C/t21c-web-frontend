@@ -82,7 +82,6 @@
   "declinePrompt": {
     "title": "拒绝此通关记录？",
     "message": "提交者会收到通知。你可以选择说明原因。",
-    "rulesMessage": "选择该通关记录违反的规则。警告次数会累加。",
     "addWarningPoints": "计入警告次数",
     "needPlayer": "在应用警告或封禁前需要为提交项目分配玩家。",
     "other": "其他",

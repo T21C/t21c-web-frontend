@@ -30,21 +30,33 @@ function maxIncidentId(incidents) {
 export function AccountStatusBanners({ variant = 'edit', user, navigate }) {
   const { t } = useTranslation('pages');
   const [standing, setStanding] = useState(null);
+  const [standingReady, setStandingReady] = useState(!user?.playerId && !user?.player?.id);
   const [dismissedIncidentId, setDismissedIncidentId] = useClientPreference(
     CLIENT_PREF_KEYS.PASS_WARNINGS_BANNER_DISMISSED_INCIDENT_ID,
     0,
   );
+  const [dismissedBanKey, setDismissedBanKey] = useClientPreference(
+    CLIENT_PREF_KEYS.BAN_BANNER_DISMISSED_KEY,
+    '',
+  );
   const playerId = user?.playerId || user?.player?.id;
 
   useEffect(() => {
-    if (!playerId) return undefined;
+    if (!playerId) {
+      setStandingReady(true);
+      return undefined;
+    }
     let cancelled = false;
+    setStandingReady(false);
     api.get(routes.rules.mine())
       .then((response) => {
         if (!cancelled) setStanding(response.data);
       })
       .catch(() => {
         if (!cancelled) setStanding(null);
+      })
+      .finally(() => {
+        if (!cancelled) setStandingReady(true);
       });
     return () => {
       cancelled = true;
@@ -70,15 +82,29 @@ export function AccountStatusBanners({ variant = 'edit', user, navigate }) {
     );
   }
 
-  if (isUserBanned(user)) {
+  if (isUserBanned(user) && standingReady) {
     const until = user.player?.bannedUntil;
-    return (
-      <StatusBanner dismissible tone="danger" placement="dock" role="status">
-        {until
-          ? t('profile.bannedUntil', { date: formatDeletionInstant(until) })
-          : t('profile.banned')}
-      </StatusBanner>
-    );
+    const fallbackKey = until
+      ? `until:${new Date(until).toISOString()}`
+      : 'permanent';
+    const banKey = standing?.banKey || fallbackKey;
+    if (banKey !== dismissedBanKey) {
+      return (
+        <StatusBanner
+          dismissible
+          tone="danger"
+          placement="dock"
+          interactive={Boolean(navigate)}
+          onClick={navigate ? () => navigate('/settings/standing') : undefined}
+          onDismiss={() => setDismissedBanKey(banKey)}
+          role={navigate ? 'button' : 'status'}
+        >
+          {until
+            ? t('profile.bannedUntil', { date: formatDeletionInstant(until) })
+            : t('profile.banned')}
+        </StatusBanner>
+      );
+    }
   }
 
   const activePoints = standing?.activePoints || 0;

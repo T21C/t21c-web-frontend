@@ -22,6 +22,7 @@ export const CLIENT_PREF_KEYS = {
   PERFORMANCE_DISABLE_OPTIONAL_ANIMATIONS: 'performance.disableOptionalAnimations',
   DISPLAY_HIDDEN_LEVEL_CARD_TAG_IDS: 'display.hiddenLevelCardTagIds',
   PASS_WARNINGS_BANNER_DISMISSED_INCIDENT_ID: 'account.passWarningsBanner.dismissedIncidentId',
+  BAN_BANNER_DISMISSED_KEY: 'account.banBanner.dismissedKey',
 };
 
 /** Mirrors Preferences → Performance on <html> so CSS can drop looping motion. */

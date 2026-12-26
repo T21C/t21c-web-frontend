@@ -23,7 +23,8 @@
     "curation": "Curation",
     "curation_rerate": "Curation rerate",
     "level_report": "Level report",
-    "pass_report": "Pass report"
+    "pass_report": "Pass report",
+    "ban_appeal": "Ban appeal"
   },
   "statuses": {
     "pending": "Pending",
@@ -59,6 +60,10 @@
     "generic": "Something went wrong",
     "email": "Verify your email before submitting a request",
     "account_ban": "This account cannot submit requests",
+    "not_banned": "This account is not banned",
+    "appeal_used": "This ban has already been appealed",
+    "open_appeal": "A ban appeal is already pending",
+    "missing_player": "A player profile is required",
     "rerate_ban": "Rerate requests are restricted on this account",
     "cooldown": "This level can be requested again in {{time}}",
     "cooldownUnknown": "This level is in a rerate cooldown",
@@ -133,6 +138,8 @@
     "title": "Request change",
     "editTitle": "Request change",
     "reportTitle": "Report",
+    "appealTitle": "Appeal ban",
+    "reasonPlaceholderAppeal": "Explain why this ban should be lifted (at least {{min}} characters).",
     "reason": "Reason",
     "reasonOptional": "Reason (optional)",
     "reasonPlaceholder": "Explain the request. Mention levels as #123.",
@@ -265,6 +272,12 @@
   "pipeline": {
     "accept": "Accept",
     "acceptDone": "Request accepted",
+    "pardon": "Pardon",
+    "pardonConfirm": "Pardon this player",
+    "pardonDone": "Ban pardoned",
+    "keepBan": "Keep ban",
+    "keepBanConfirm": "Keep this ban",
+    "keepBanDone": "Ban kept",
     "acceptDownload": "Accept and replace download",
     "acceptDownloadDone": "Download replaced",
     "reject": "Reject",
@@ -462,7 +475,8 @@
     "curation": "Curation",
     "curationRerate": "Curation rerate",
     "levelReport": "Level reports",
-    "passReport": "Pass reports"
+    "passReport": "Pass reports",
+    "banAppeal": "Ban appeals"
   },
   "admin": {
     "title": "Level requests",

@@ -17,6 +17,7 @@ const TABS = [
   ['curation_rerate', 'curation-rerate', 'curationRerate'],
   ['level_report', 'level-report', 'levelReport'],
   ['pass_report', 'pass-report', 'passReport'],
+  ['ban_appeal', 'ban-appeal', 'banAppeal'],
 ];
 
 const LevelRequestsAdminPage = () => {

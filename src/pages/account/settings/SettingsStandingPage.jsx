@@ -1,9 +1,11 @@
 // tuf-search: #SettingsStandingPage #settingsStandingPage #account #settings
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
 import api from "@/utils/api";
 import { routes } from "@/api/routes";
+import LevelRequestFormPopup from "@/components/requests/LevelRequestFormPopup";
 import "./settingsSubPage.css";
 import "./settingsStandingPage.css";
 
@@ -24,6 +26,7 @@ const SettingsStandingPage = () => {
   const [standing, setStanding] = useState(null);
   const [loading, setLoading] = useState(Boolean(playerId));
   const [error, setError] = useState(false);
+  const [appealing, setAppealing] = useState(false);
 
   const load = useCallback(async () => {
     if (!playerId) return;
@@ -83,6 +86,8 @@ const SettingsStandingPage = () => {
   const bannedUntil = standing?.bannedUntil
     ? formatStandingDate(standing.bannedUntil, i18n.language)
     : "";
+  const appeal = standing?.appeal || {};
+  const pendingRequestId = Number(appeal.pendingRequestId) || 0;
 
   return (
     <div className="settings-sub-page settings-standing-page">
@@ -92,11 +97,33 @@ const SettingsStandingPage = () => {
         {t("settings.standing.summary", { active: activePoints, cap })}
       </p>
       {standing?.isBanned && (
-        <p className="settings-standing-page__ban">
-          {bannedUntil
-            ? t("settings.standing.bannedUntil", { date: bannedUntil })
-            : t("settings.standing.banned")}
-        </p>
+        <div className="settings-standing-page__ban-row">
+          <p className="settings-standing-page__ban">
+            {bannedUntil
+              ? t("settings.standing.bannedUntil", { date: bannedUntil })
+              : t("settings.standing.banned")}
+          </p>
+          {appeal.eligible && (
+            <button
+              type="button"
+              className="settings-sub-page__btn btn-fill-secondary"
+              onClick={() => setAppealing(true)}
+            >
+              {t("settings.standing.appeal")}
+            </button>
+          )}
+          {pendingRequestId > 0 && (
+            <Link
+              className="settings-standing-page__appeal-link"
+              to={`/submissions?tab=requests&request=${pendingRequestId}`}
+            >
+              {t("settings.standing.appealPending")}
+            </Link>
+          )}
+          {appeal.used && (
+            <p className="settings-standing-page__appeal-used">{t("settings.standing.appealUsed")}</p>
+          )}
+        </div>
       )}
       {incidents.length === 0 ? (
         <p className="settings-sub-page__text">{t("settings.standing.empty")}</p>
@@ -129,6 +156,16 @@ const SettingsStandingPage = () => {
             </li>
           ))}
         </ul>
+      )}
+      {appealing && (
+        <LevelRequestFormPopup
+          type="ban_appeal"
+          onClose={() => setAppealing(false)}
+          onSaved={() => {
+            setAppealing(false);
+            void load();
+          }}
+        />
       )}
     </div>
   );

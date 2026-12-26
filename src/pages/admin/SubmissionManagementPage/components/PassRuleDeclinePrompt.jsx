@@ -119,7 +119,6 @@ const PassRuleDeclinePrompt = ({
     >
       <CloseButton variant="floating" onClick={onCancel} aria-label={t('buttons.close', { ns: 'common' })} />
       <h2 id="pass-rule-decline-title">{t(`${promptKey}.declinePrompt.title`)}</h2>
-      <p>{t(`${promptKey}.declinePrompt.rulesMessage`)}</p>
       <div className="pass-rule-decline__groups">
         {visibleGroups.map((group) => (
           <section

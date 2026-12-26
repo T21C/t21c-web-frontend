@@ -103,6 +103,13 @@ function requestCopyKey(payload) {
   const hasSettled = typeof payload.settledDifficulty === 'string' && payload.settledDifficulty.trim().length > 0;
 
   const isReport = payload.requestType === 'level_report' || payload.requestType === 'pass_report';
+  if (payload.requestType === 'ban_appeal') {
+    if (event === 'note') return hasActor ? 'noteWithActor' : 'note';
+    if (status === 'rejected') return hasNote ? 'banAppealRejectedWithNote' : 'banAppealRejected';
+    if (status === 'accepted' || status === 'completed') {
+      return hasNote ? 'banAppealPardonedWithNote' : 'banAppealPardoned';
+    }
+  }
   if (event === 'note') return hasActor ? 'noteWithActor' : 'note';
   if (isReport && (status === 'rejected' || status === 'completed')) {
     const prefix = status === 'completed' ? 'reportCompleted' : 'reportRejected';

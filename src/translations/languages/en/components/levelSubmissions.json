@@ -61,7 +61,6 @@
   "declinePrompt": {
     "title": "Decline this chart?",
     "message": "The submitter will be notified. You can optionally explain why.",
-    "rulesMessage": "Choose every rule this chart breaks.",
     "other": "Other",
     "notePlaceholder": "Optional note for the submitter",
     "otherNotePlaceholder": "Explain the outlier. This is sent to the submitter."

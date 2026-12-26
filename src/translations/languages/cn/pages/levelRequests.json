@@ -23,7 +23,8 @@
     "curation": "精选",
     "curation_rerate": "精选重评",
     "level_report": "关卡举报",
-    "pass_report": "通关记录举报"
+    "pass_report": "通关记录举报",
+    "ban_appeal": "封禁申诉"
   },
   "statuses": {
     "pending": "待办",
@@ -59,6 +60,10 @@
     "generic": "出问题了！",
     "email": "提交请求前请先验证邮箱",
     "account_ban": "此账户无法提交请求",
+    "not_banned": "此账户未被封禁",
+    "appeal_used": "此次封禁已申诉过",
+    "open_appeal": "已有待处理的封禁申诉",
+    "missing_player": "需要玩家资料",
     "rerate_ban": "本账户已被限制重评级请求",
     "cooldown": "此关卡在{{time}}后可再次申请",
     "cooldownUnknown": "此关卡当前在重评级缓冲期中",
@@ -133,6 +138,8 @@
     "title": "请求更改",
     "editTitle": "编辑请求",
     "reportTitle": "举报",
+    "appealTitle": "封禁申诉",
+    "reasonPlaceholderAppeal": "说明为何应解除封禁（至少{{min}}个字符）。",
     "reason": "原因",
     "reasonOptional": "原因（可选）",
     "reasonPlaceholder": "说明请求，使用诸如 #123 来提及关卡。",
@@ -265,6 +272,12 @@
   "pipeline": {
     "accept": "接受",
     "acceptDone": "请求已接受",
+    "pardon": "赦免",
+    "pardonConfirm": "赦免该玩家",
+    "pardonDone": "已赦免封禁",
+    "keepBan": "维持封禁",
+    "keepBanConfirm": "维持此次封禁",
+    "keepBanDone": "已维持封禁",
     "acceptDownload": "接受并替换下载文件",
     "acceptDownloadDone": "下载文件已替换",
     "reject": "拒绝",
@@ -462,7 +475,8 @@
     "curation": "精选",
     "curationRerate": "精选重评",
     "levelReport": "关卡举报",
-    "passReport": "通关记录举报"
+    "passReport": "通关记录举报",
+    "banAppeal": "封禁申诉"
   },
   "admin": {
     "title": "关卡请求",

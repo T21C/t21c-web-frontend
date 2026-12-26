@@ -82,7 +82,6 @@
   "declinePrompt": {
     "title": "Decline this pass?",
     "message": "The submitter will be notified. You can optionally explain why.",
-    "rulesMessage": "Choose the rule this clear breaks. Warning points add together.",
     "addWarningPoints": "Add warning points",
     "needPlayer": "Assign a player on the submission before applying a warning or a ban.",
     "other": "Other",

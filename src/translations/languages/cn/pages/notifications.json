@@ -156,6 +156,22 @@
           "title": "请求已拒绝",
           "body": "你发送的 {{artist}} - {{song}} 的{{requestTypeLabel}}请求已被拒绝：\"{{publicNote}}\"。 处理者：{{actorName}}。"
         },
+        "banAppealPardoned": {
+          "title": "封禁已赦免",
+          "body": "你的封禁申诉已通过，封禁已解除。"
+        },
+        "banAppealPardonedWithNote": {
+          "title": "封禁已赦免",
+          "body": "你的封禁申诉已通过，封禁已解除：\"{{publicNote}}\"。"
+        },
+        "banAppealRejected": {
+          "title": "封禁申诉被拒绝",
+          "body": "你的封禁申诉被拒绝，封禁仍然有效。"
+        },
+        "banAppealRejectedWithNote": {
+          "title": "封禁申诉被拒绝",
+          "body": "你的封禁申诉被拒绝，封禁仍然有效：\"{{publicNote}}\"。"
+        },
         "completed": {
           "title": "请求已完成",
           "body": "你发送的 {{artist}} - {{song}} 的{{requestTypeLabel}}请求已完成。"
