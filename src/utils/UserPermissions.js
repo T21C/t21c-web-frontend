@@ -69,9 +69,9 @@ export const hasAnyFlag = (user, permissions) => {
 };
 
 /**
- * Exclusive role bits. Keep disjoint, and keep in sync with
+ * Curation and rating-manager role bits. Keep in sync with
  * server `permissionUtils` CURATION_ROLE_FLAGS / RATING_MANAGER_ROLE_FLAGS.
- * SUPER_ADMIN is in neither list.
+ * SUPER_ADMIN is in neither list. A user may hold flags from both.
  */
 export const CURATION_ROLE_FLAGS = [
   permissionFlags.CURATOR,
@@ -82,17 +82,15 @@ export const RATING_MANAGER_ROLE_FLAGS = [
   permissionFlags.RATER,
 ];
 
-/** Curation queue, votes, zen, and settle. Rating managers are not included. */
+/** Curation queue, votes, zen, and settle. */
 export const canCurate = (user) => {
   if (hasFlag(user, permissionFlags.SUPER_ADMIN)) return true;
-  if (hasAnyFlag(user, RATING_MANAGER_ROLE_FLAGS)) return false;
   return hasAnyFlag(user, CURATION_ROLE_FLAGS);
 };
 
-/** Official difficulty-rating staff. Curator roles are not included. */
+/** Official difficulty-rating staff. Super admin remains a superset. */
 export const isRatingManager = (user) => {
   if (hasFlag(user, permissionFlags.SUPER_ADMIN)) return true;
-  if (hasAnyFlag(user, CURATION_ROLE_FLAGS)) return false;
   return hasAnyFlag(user, RATING_MANAGER_ROLE_FLAGS);
 };
 
@@ -107,10 +105,9 @@ export const canApplyAutoRank = (user) => canCastManagerVote(user);
 export const canModerateCuration = (user) =>
   canCurate(user) && hasAnyFlag(user, [permissionFlags.HEAD_CURATOR, permissionFlags.SUPER_ADMIN]);
 
-/** Curation announcements: head curator and super admin, never a rating manager. */
+/** Curation announcements: head curator and super admin. */
 export const canAnnounceCurations = (user) => {
   if (hasFlag(user, permissionFlags.SUPER_ADMIN)) return true;
-  if (hasAnyFlag(user, RATING_MANAGER_ROLE_FLAGS)) return false;
   return hasFlag(user, permissionFlags.HEAD_CURATOR);
 };
 
