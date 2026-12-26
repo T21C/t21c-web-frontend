@@ -211,6 +211,7 @@ const PassSubmissions = ({ setIsAutoAllowing, searchQuery = '', hiddenSubtypes =
             playerId: submission.assignedPlayerId ?? null,
             note: extra.note || '',
             other: extra.other === true,
+            skipWarningPoints: extra.skipWarningPoints === true,
           }
           : {},
       );

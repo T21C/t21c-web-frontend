@@ -40,6 +40,8 @@ import {
   tagRequestIssue,
   tagRequestTargetIds,
   withoutUnrequestableTagIds,
+  isBanAppealRequestType,
+  isEvidenceRequestType,
   isReportRequestType,
   REPORT_OTHER_SLUG,
   REPORT_REASON_MIN_LENGTH,
@@ -115,6 +117,8 @@ const LevelRequestFormPopup = ({
       : (seededCurationIds || []))
     : normalizeTagIds(payload.curationTypeIds);
   const isReport = isReportRequestType(type);
+  const isBanAppeal = isBanAppealRequestType(type);
+  const isEvidence = isEvidenceRequestType(type);
   const [reason, setReason] = useState(request?.reason || '');
   const [reportRuleSlug, setReportRuleSlug] = useState(payload.ruleSlug || '');
   const [reportGroups, setReportGroups] = useState(null);
@@ -261,11 +265,11 @@ const LevelRequestFormPopup = ({
     || (kind === 'download' && !downloadFile && !keptDownload && !String(infoValue || '').trim())
     || ((kind === 'video' || kind === 'description' || kind === 'multiple') && !String(infoValue || '').trim())
   );
-  const reasonRequired = type === 'rerate' || type === 'curation_rerate' || isReport;
+  const reasonRequired = type === 'rerate' || type === 'curation_rerate' || isEvidence;
   const ratingMissing = type === 'rerate' && !String(requestedRating).trim();
   const trimmedReason = reason.trim();
   const reasonMissing = reasonRequired && !trimmedReason;
-  const reasonTooShort = isReport && trimmedReason.length > 0 && trimmedReason.length < REPORT_REASON_MIN_LENGTH;
+  const reasonTooShort = isEvidence && trimmedReason.length > 0 && trimmedReason.length < REPORT_REASON_MIN_LENGTH;
   const comparisonIds = useMemo(
     () => (type === 'rerate' ? collectLevelReferenceIds(reason) : []),
     [reason, type],
@@ -293,7 +297,7 @@ const LevelRequestFormPopup = ({
   const formBlocked = stillLoading
     || ratingMissing
     || reportMissing
-    || (isReport && (reasonMissing || reasonTooShort))
+    || (isEvidence && (reasonMissing || reasonTooShort))
     || Boolean(tagIssue || infoIssue || curationSlotIssue || curationIssue || reratingComparison);
   const isDirty = useMemo(() => {
     if (reason !== baseline.reason) return true;
@@ -316,14 +320,14 @@ const LevelRequestFormPopup = ({
       if (requestableTargetIds == null || baseline.targetIds == null) return false;
       if (!sameIdSet(requestableTargetIds, withoutUnrequestableTagIds(baseline.targetIds, communityTagSources))) return true;
     }
-    if (isReport) {
-      if (reportRuleSlug !== baseline.reportRuleSlug) return true;
+    if (isEvidence) {
+      if (isReport && reportRuleSlug !== baseline.reportRuleSlug) return true;
       if (keptEvidenceUrls.length !== baseline.evidenceUrls.length
         || keptEvidenceUrls.some((url, index) => url !== baseline.evidenceUrls[index])) return true;
       if (evidenceFiles.length > 0) return true;
     }
     return false;
-  }, [artistId, artistName, baseline, communityTagSources, creditList, creditTeam, curationTypeIds, downloadFile, evidenceFiles, infoValue, isReport, keptDownload, keptEvidenceUrls, kind, reason, reportRuleSlug, requestableTargetIds, requestedBaseScore, requestedCurveMeta, requestedPpBaseScore, requestedRating, songId, songName, suffix, type]);
+  }, [artistId, artistName, baseline, communityTagSources, creditList, creditTeam, curationTypeIds, downloadFile, evidenceFiles, infoValue, isEvidence, isReport, keptDownload, keptEvidenceUrls, kind, reason, reportRuleSlug, requestableTargetIds, requestedBaseScore, requestedCurveMeta, requestedPpBaseScore, requestedRating, songId, songName, suffix, type]);
   const { requestClose } = useUnsavedClose({ isDirty, onClose });
 
   useEffect(() => {
@@ -741,7 +745,7 @@ const LevelRequestFormPopup = ({
         setUploadProgress({ phase: 'submitting', percent: 100 });
       }
       let response;
-      if (isReport) {
+      if (isEvidence) {
         const formData = new FormData();
         formData.append('meta', JSON.stringify({ ...body, evidences: keptEvidenceUrls }));
         evidenceFiles.forEach((item) => {
@@ -749,7 +753,12 @@ const LevelRequestFormPopup = ({
         });
         response = request
           ? await api.patch(routes.database.levelRequests.byId(request.id), formData)
-          : await api.post(routes.database.levelRequests.create(levelId), formData);
+          : await api.post(
+            isBanAppeal
+              ? routes.database.levelRequests.createBanAppeal()
+              : routes.database.levelRequests.create(levelId),
+            formData,
+          );
       } else {
         response = request
           ? await api.patch(routes.database.levelRequests.byId(request.id), body)
@@ -774,16 +783,18 @@ const LevelRequestFormPopup = ({
       panelClassName={[
         'level-requests',
         'level-requests__popup',
-        (type === 'info_change' || type === 'tag' || type === 'curation' || type === 'curation_rerate' || isReport) && 'level-requests__popup--types',
+        (type === 'info_change' || type === 'tag' || type === 'curation' || type === 'curation_rerate' || isEvidence) && 'level-requests__popup--types',
       ].filter(Boolean).join(' ')}
     >
       <CloseButton variant="floating" onClick={requestClose} />
       <h2>
-        {isReport
-          ? t('levelRequests.form.reportTitle')
-          : t(request ? 'levelRequests.form.editTitle' : 'levelRequests.form.title', {
-            type: t(`levelRequests.types.${type}`),
-          })}
+        {isBanAppeal
+          ? t('levelRequests.form.appealTitle')
+          : isReport
+            ? t('levelRequests.form.reportTitle')
+            : t(request ? 'levelRequests.form.editTitle' : 'levelRequests.form.title', {
+              type: t(`levelRequests.types.${type}`),
+            })}
       </h2>
       <form
         className="level-requests__form"
@@ -1054,9 +1065,11 @@ const LevelRequestFormPopup = ({
             value={reason}
             required={reasonRequired}
             onChange={(event) => setReason(event.target.value)}
-            placeholder={isReport
-              ? t('levelRequests.form.reasonPlaceholderReport', { min: REPORT_REASON_MIN_LENGTH })
-              : (reasonRequired ? t('levelRequests.form.reasonPlaceholder') : t('levelRequests.form.reasonPlaceholderOptional'))}
+            placeholder={isBanAppeal
+              ? t('levelRequests.form.reasonPlaceholderAppeal', { min: REPORT_REASON_MIN_LENGTH })
+              : isReport
+                ? t('levelRequests.form.reasonPlaceholderReport', { min: REPORT_REASON_MIN_LENGTH })
+                : (reasonRequired ? t('levelRequests.form.reasonPlaceholder') : t('levelRequests.form.reasonPlaceholderOptional'))}
           />
           {reasonTooShort && (
             <span className="level-requests__hint level-requests__hint--issue">
@@ -1069,7 +1082,7 @@ const LevelRequestFormPopup = ({
             </span>
           )}
         </label>
-        {isReport && (
+        {isEvidence && (
           <div className="level-requests__field">
             <span>{t('levelRequests.form.evidence')}</span>
             <span className="level-requests__hint">

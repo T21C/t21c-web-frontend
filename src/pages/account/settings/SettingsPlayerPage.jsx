@@ -36,8 +36,10 @@ import { useSettings } from "@/contexts/SettingsContext";
 import { buildPlayerStatGroups } from "@/utils/profileStatGroups";
 import { buildPlayerIconSlots, difficultyAchievementKindById, profileDifficultyClearCounts } from "@/utils/profileIconSlots";
 import {
+  mergeOptimisticAliasNameList,
   mergeOptimisticAliasRows,
   normalizeProfileAliasNames,
+  readProfileAliasNamesChronological,
 } from "@/utils/profileAliasNames";
 import { isTufStellarEnabledForUser } from "@/utils/tufStellarFeature";
 import { getDisplayBioText } from "@/utils/bioCanvas";
@@ -48,6 +50,15 @@ import {
   documentsEqual,
 } from "@/utils/profileModules";
 import "./settingsSubPage.css";
+
+const MAX_PLAYER_ALIASES = 100;
+
+function readAliasNamesFromProfile(profile) {
+  return readProfileAliasNamesChronological(
+    profile,
+    profile?.user?.nickname ?? profile?.name,
+  );
+}
 
 const SettingsPlayerPage = () => {
   const { t } = useTranslation(["pages", "common"]);
@@ -69,6 +80,10 @@ const SettingsPlayerPage = () => {
   const [nicknameDraft, setNicknameDraft] = useState("");
   const [nicknameSaving, setNicknameSaving] = useState(false);
   const [nicknameFieldError, setNicknameFieldError] = useState("");
+  const [aliasList, setAliasList] = useState([]);
+  const [newAliasInput, setNewAliasInput] = useState("");
+  const [aliasSaving, setAliasSaving] = useState(false);
+  const [aliasFieldError, setAliasFieldError] = useState("");
   const [bioDraft, setBioDraft] = useState("");
   const [bioSaving, setBioSaving] = useState(false);
   const [bioFieldError, setBioFieldError] = useState("");
@@ -163,16 +178,41 @@ const SettingsPlayerPage = () => {
     setNicknameFieldError("");
   }, [playerId, playerData?.user?.nickname, playerData?.name]);
 
+  const storedAliasNamesKey = useMemo(
+    () => JSON.stringify(playerData ? readAliasNamesFromProfile(playerData) : []),
+    [playerData],
+  );
+
+  useEffect(() => {
+    if (loading) return;
+    setAliasList(JSON.parse(storedAliasNamesKey));
+    setAliasFieldError("");
+  }, [playerId, loading, storedAliasNamesKey]);
+
   useEffect(() => {
     if (!playerData) return;
     setBioDraft(getDisplayBioText(playerData) || "");
     setBioFieldError("");
   }, [playerData?.bio, playerData?.bioCanvas, playerId]);
 
+  const aliasesMatchSaved = useMemo(() => {
+    const saved = readAliasNamesFromProfile(playerData);
+    if (saved.length !== aliasList.length) return false;
+    const norm = (arr) =>
+      [...arr]
+        .map((s) => s.trim().toLowerCase())
+        .sort((x, y) => x.localeCompare(y, undefined, { sensitivity: "base" }));
+    const a = norm(saved);
+    const b = norm(aliasList);
+    return a.every((v, i) => v === b[i]);
+  }, [playerData, aliasList]);
+
   const hasSettingsDrafts =
     headerSurfaceStyleDraft !== undefined ||
     bannerPresetDraft !== undefined ||
-    bioCanvasDraft !== undefined;
+    bioCanvasDraft !== undefined ||
+    aliasSaving ||
+    !aliasesMatchSaved;
 
   useEffect(() => {
     const onVis = () => {
@@ -289,8 +329,12 @@ const SettingsPlayerPage = () => {
   }, [nicknameDraft, playerData?.user?.nickname, playerData?.name, t]);
 
   const previewAliasNames = useMemo(
-    () => normalizeProfileAliasNames(playerData, previewDisplayName),
-    [playerData, previewDisplayName],
+    () =>
+      normalizeProfileAliasNames(
+        { aliases: aliasList.map((name) => ({ name })) },
+        previewDisplayName,
+      ),
+    [aliasList, previewDisplayName],
   );
 
   const nicknameMatchesSaved = useMemo(() => {
@@ -347,6 +391,12 @@ const SettingsPlayerPage = () => {
           previousDisplayName,
           trimmed,
         );
+        const nextAliasNames = mergeOptimisticAliasNameList(
+          aliasList,
+          previousDisplayName,
+          trimmed,
+        );
+        setAliasList(nextAliasNames);
         setPlayerData({
           ...fetched,
           name: trimmed,
@@ -366,7 +416,63 @@ const SettingsPlayerPage = () => {
     } finally {
       setNicknameSaving(false);
     }
-  }, [nicknameDraft, playerData, playerId, fetchUser, fetchProfile, t]);
+  }, [nicknameDraft, playerData, playerId, fetchUser, fetchProfile, aliasList, t]);
+
+  const handleAddAlias = useCallback(() => {
+    const trimmed = newAliasInput.trim();
+    if (trimmed.length < 2) {
+      toast.error(t("settings.player.aliasesTooShort"));
+      return;
+    }
+    if (trimmed.length > 100) {
+      toast.error(t("settings.player.aliasesTooLong"));
+      return;
+    }
+    if (aliasList.length >= MAX_PLAYER_ALIASES) {
+      toast.error(t("settings.player.aliasesMax", { max: MAX_PLAYER_ALIASES }));
+      return;
+    }
+    const key = trimmed.toLowerCase();
+    if (aliasList.some((a) => a.toLowerCase() === key)) {
+      toast.error(t("settings.player.aliasesDuplicate"));
+      return;
+    }
+    if (nicknameDraft.trim().toLowerCase() === key) {
+      toast.error(t("settings.player.aliasesMatchesDisplay"));
+      return;
+    }
+    setAliasList((prev) => [...prev, trimmed]);
+    setNewAliasInput("");
+    setAliasFieldError("");
+  }, [newAliasInput, aliasList, nicknameDraft, t]);
+
+  const handleRemoveAlias = useCallback((name) => {
+    setAliasList((prev) => prev.filter((a) => a !== name));
+    setAliasFieldError("");
+  }, []);
+
+  const handleSaveAliases = useCallback(async () => {
+    setAliasFieldError("");
+    setAliasSaving(true);
+    const toastId = toast.loading(t("loading.saving", { ns: "common" }));
+    try {
+      const { data } = await api.patch(routes.playersV3.meAliases(), {
+        aliases: aliasList,
+      });
+      const next = Array.isArray(data?.aliases) ? data.aliases : [];
+      setPlayerData((p) => {
+        if (!p || typeof p !== "object") return p;
+        return { ...p, aliases: next };
+      });
+      toast.success(t("settings.player.aliasesSuccess"), { id: toastId });
+    } catch (err) {
+      const msg = err?.response?.data?.error || t("settings.player.aliasesError");
+      setAliasFieldError(msg);
+      toast.error(msg, { id: toastId });
+    } finally {
+      setAliasSaving(false);
+    }
+  }, [aliasList, t]);
 
   const handleSaveStellarVariant = useCallback(async () => {
     if (playerId == null || !Number.isFinite(playerId)) return;
@@ -922,6 +1028,82 @@ const SettingsPlayerPage = () => {
         )}
       </SettingsSaveField>
       </div>
+
+      <SettingsPreviewSection sectionId="aliases" className="settings-sub-page__field settings-sub-page__aliases">
+        <div className="settings-sub-page__field-head">
+          <p className="settings-sub-page__aliases-section-label">{t("settings.player.aliasesLabel")}</p>
+          <SettingsSectionPreviewControls
+            sectionId="aliases"
+            headingId="settings-player-aliases"
+            title={t("settings.player.aliasesLabel")}
+          />
+        </div>
+        <p className="settings-sub-page__aliases-hint">
+          {t("settings.player.aliasesHint", { max: MAX_PLAYER_ALIASES })}
+        </p>
+        <div className="settings-sub-page__alias-toolbar">
+          <div className="settings-sub-page__alias-input-wrap">
+            <input
+              type="text"
+              autoComplete="off"
+              className="settings-sub-page__input"
+              maxLength={100}
+              placeholder={t("settings.player.aliasesPlaceholder")}
+              value={newAliasInput}
+              onChange={(ev) => {
+                setNewAliasInput(ev.target.value);
+                if (aliasFieldError) setAliasFieldError("");
+              }}
+              disabled={aliasSaving}
+              onKeyDown={(ev) => {
+                if (ev.key === "Enter") {
+                  ev.preventDefault();
+                  handleAddAlias();
+                }
+              }}
+            />
+          </div>
+          <button
+            type="button"
+            className="settings-sub-page__alias-add-btn btn-fill-secondary"
+            onClick={handleAddAlias}
+            disabled={aliasSaving || aliasList.length >= MAX_PLAYER_ALIASES}
+          >
+            {t("settings.player.aliasesAdd")}
+          </button>
+          <button
+            type="button"
+            className="settings-sub-page__save-btn btn-fill-primary"
+            onClick={handleSaveAliases}
+            disabled={aliasSaving || aliasesMatchSaved}
+          >
+            {aliasSaving ? t("buttons.saving", { ns: "common" }) : t("buttons.save", { ns: "common" })}
+          </button>
+        </div>
+        {aliasList.length > 0 && (
+          <div className="settings-sub-page__aliases-chips">
+            {aliasList.map((name) => (
+              <span key={name} className="settings-sub-page__alias-chip">
+                {name}
+                <button
+                  type="button"
+                  className="settings-sub-page__alias-chip-remove"
+                  onClick={() => handleRemoveAlias(name)}
+                  disabled={aliasSaving}
+                  aria-label={t("settings.player.aliasesRemoveAria", { name })}
+                >
+                  ×
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
+        {aliasFieldError && (
+          <p className="settings-sub-page__field-error" role="alert">
+            {aliasFieldError}
+          </p>
+        )}
+      </SettingsPreviewSection>
 
     </div>
   );

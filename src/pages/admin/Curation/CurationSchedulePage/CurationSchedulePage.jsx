@@ -168,6 +168,7 @@ const CurationSchedulePage = () => {
     const level = schedule?.scheduledCuration?.level;
     if (!level || level.isDeleted) return 'deleted';
     if (level.isHidden) return 'hidden';
+    if (/^censored$/i.test(level.difficulty?.name || '')) return 'censored';
     return null;
   };
 

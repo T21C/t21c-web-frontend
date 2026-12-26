@@ -5,7 +5,8 @@ import api from '@/utils/api';
 
 const isPublicWeeklySchedule = (schedule) => {
   const level = schedule?.scheduledCuration?.level;
-  return Boolean(level) && !level.isDeleted && !level.isHidden;
+  if (!level || level.isDeleted || level.isHidden) return false;
+  return !/^censored$/i.test(level.difficulty?.name || '');
 };
 
 export const useWeeklyCurations = () => {

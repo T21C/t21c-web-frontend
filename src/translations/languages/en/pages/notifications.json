@@ -156,6 +156,22 @@
           "title": "Request rejected",
           "body": "Your {{requestTypeLabel}} request for {{song}} by {{artist}} was rejected: \"{{publicNote}}\" — {{actorName}}."
         },
+        "banAppealPardoned": {
+          "title": "Ban pardoned",
+          "body": "Your ban appeal was accepted. The ban has been lifted."
+        },
+        "banAppealPardonedWithNote": {
+          "title": "Ban pardoned",
+          "body": "Your ban appeal was accepted. The ban has been lifted: \"{{publicNote}}\"."
+        },
+        "banAppealRejected": {
+          "title": "Ban appeal rejected",
+          "body": "Your ban appeal was rejected. The ban remains in effect."
+        },
+        "banAppealRejectedWithNote": {
+          "title": "Ban appeal rejected",
+          "body": "Your ban appeal was rejected. The ban remains in effect: \"{{publicNote}}\"."
+        },
         "completed": {
           "title": "Request completed",
           "body": "Your {{requestTypeLabel}} request for {{song}} by {{artist}} is complete."

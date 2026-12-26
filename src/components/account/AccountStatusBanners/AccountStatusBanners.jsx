@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { hasFlag, isUserBanned, permissionFlags } from '@/utils/UserPermissions';
 import { hasAccountEmail } from '@/utils/accountEmail';
 import { StatusBanner } from '@/components/common/display/StatusBanner/StatusBanner';
+import { useClientPreference } from '@/hooks/useClientPreference';
+import { CLIENT_PREF_KEYS } from '@/utils/clientPreferences';
 import api from '@/utils/api';
 import { routes } from '@/api/routes';
 
@@ -13,6 +15,14 @@ const formatDeletionInstant = (value) => {
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleString();
 };
 
+function maxIncidentId(incidents) {
+  if (!Array.isArray(incidents) || !incidents.length) return 0;
+  return incidents.reduce((max, row) => {
+    const id = Number(row?.id);
+    return Number.isInteger(id) && id > max ? id : max;
+  }, 0);
+}
+
 /**
  * Account status ribbons for profile (own) and edit profile.
  * Pending deletion takes priority over ban during grace.
@@ -20,17 +30,33 @@ const formatDeletionInstant = (value) => {
 export function AccountStatusBanners({ variant = 'edit', user, navigate }) {
   const { t } = useTranslation('pages');
   const [standing, setStanding] = useState(null);
+  const [standingReady, setStandingReady] = useState(!user?.playerId && !user?.player?.id);
+  const [dismissedIncidentId, setDismissedIncidentId] = useClientPreference(
+    CLIENT_PREF_KEYS.PASS_WARNINGS_BANNER_DISMISSED_INCIDENT_ID,
+    0,
+  );
+  const [dismissedBanKey, setDismissedBanKey] = useClientPreference(
+    CLIENT_PREF_KEYS.BAN_BANNER_DISMISSED_KEY,
+    '',
+  );
   const playerId = user?.playerId || user?.player?.id;
 
   useEffect(() => {
-    if (!playerId) return undefined;
+    if (!playerId) {
+      setStandingReady(true);
+      return undefined;
+    }
     let cancelled = false;
+    setStandingReady(false);
     api.get(routes.rules.mine())
       .then((response) => {
         if (!cancelled) setStanding(response.data);
       })
       .catch(() => {
         if (!cancelled) setStanding(null);
+      })
+      .finally(() => {
+        if (!cancelled) setStandingReady(true);
       });
     return () => {
       cancelled = true;
@@ -56,23 +82,51 @@ export function AccountStatusBanners({ variant = 'edit', user, navigate }) {
     );
   }
 
-  if (isUserBanned(user)) {
+  if (isUserBanned(user) && standingReady) {
     const until = user.player?.bannedUntil;
-    return (
-      <StatusBanner dismissible tone="danger" placement="dock" role="status">
-        {until
-          ? t('profile.bannedUntil', { date: formatDeletionInstant(until) })
-          : t('profile.banned')}
-      </StatusBanner>
-    );
+    const fallbackKey = until
+      ? `until:${new Date(until).toISOString()}`
+      : 'permanent';
+    const banKey = standing?.banKey || fallbackKey;
+    if (banKey !== dismissedBanKey) {
+      return (
+        <StatusBanner
+          dismissible
+          tone="danger"
+          placement="dock"
+          interactive={Boolean(navigate)}
+          onClick={navigate ? () => navigate('/settings/standing') : undefined}
+          onDismiss={() => setDismissedBanKey(banKey)}
+          role={navigate ? 'button' : 'status'}
+        >
+          {until
+            ? t('profile.bannedUntil', { date: formatDeletionInstant(until) })
+            : t('profile.banned')}
+        </StatusBanner>
+      );
+    }
   }
 
-  if ((standing?.activePoints || 0) > 0 || (standing?.pendingPoints || 0) > 0) {
+  const activePoints = standing?.activePoints || 0;
+  const latestIncidentId = maxIncidentId(standing?.incidents);
+  const dismissedId = Number(dismissedIncidentId) || 0;
+  const showWarnings = activePoints > 0 && latestIncidentId > dismissedId;
+
+  if (showWarnings) {
     return (
-      <StatusBanner dismissible tone="warning" placement="dock" role="status">
+      <StatusBanner
+        dismissible
+        tone="warning"
+        placement="dock"
+        interactive={Boolean(navigate)}
+        onClick={navigate ? () => navigate('/settings/standing') : undefined}
+        onDismiss={() => {
+          setDismissedIncidentId(Math.max(dismissedId, latestIncidentId));
+        }}
+        role={navigate ? 'button' : 'status'}
+      >
         {t('profile.passWarnings', {
-          active: standing.activePoints,
-          pending: standing.pendingPoints,
+          active: activePoints,
           cap: standing.warningCap,
         })}
       </StatusBanner>

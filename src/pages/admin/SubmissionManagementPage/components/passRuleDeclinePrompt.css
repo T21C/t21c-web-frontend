@@ -129,6 +129,10 @@
   border-color: rgba(255, 120, 120, 0.8);
 }
 
+.pass-rule-decline .pass-rule-decline__skip-points {
+  align-self: flex-start;
+}
+
 .pass-rule-decline .pass-rule-decline__actions {
   flex-direction: row;
   justify-content: flex-end;

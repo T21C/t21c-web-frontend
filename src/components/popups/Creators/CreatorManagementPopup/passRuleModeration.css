@@ -86,6 +86,10 @@
   color: var(--danger-color);
 }
 
+.pass-rule-moderation .pass-rule-moderation__skip-points {
+  align-self: flex-start;
+}
+
 .pass-rule-moderation .pass-rule-moderation__note {
   width: 100%;
   min-height: 4.5rem;

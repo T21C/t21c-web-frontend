@@ -24,8 +24,8 @@ export const hasCreator = (user) =>
 /** @type {SettingsNavGroup[]} */
 export const SETTINGS_NAV_GROUPS = [
   {
-    id: "personal",
-    labelKey: "settings.nav.groups.personal",
+    id: "account",
+    labelKey: "settings.nav.groups.account",
     items: [
       {
         path: "account",
@@ -46,6 +46,18 @@ export const SETTINGS_NAV_GROUPS = [
         visible: alwaysVisible,
       },
       {
+        path: "standing",
+        labelKey: "settings.nav.standing",
+        shortLabelKey: "settings.nav.short.standing",
+        visible: hasPlayer,
+      },
+    ],
+  },
+  {
+    id: "profiles",
+    labelKey: "settings.nav.groups.profiles",
+    items: [
+      {
         path: "player",
         labelKey: "settings.nav.player",
         shortLabelKey: "settings.nav.short.player",
@@ -57,12 +69,24 @@ export const SETTINGS_NAV_GROUPS = [
         shortLabelKey: "settings.nav.short.creator",
         visible: hasCreator,
       },
+    ],
+  },
+  {
+    id: "billing",
+    labelKey: "settings.nav.groups.billing",
+    items: [
       {
         path: "billing",
         labelKey: "settings.nav.billing",
         shortLabelKey: "settings.nav.short.billing",
         visible: alwaysVisible,
       },
+    ],
+  },
+  {
+    id: "app",
+    labelKey: "settings.nav.groups.app",
+    items: [
       {
         path: "notifications",
         labelKey: "settings.nav.notifications",

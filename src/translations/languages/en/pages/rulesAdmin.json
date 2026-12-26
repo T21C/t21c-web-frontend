@@ -56,7 +56,8 @@
   "policy": {
     "cap": "Warnings before a ban",
     "ttl": "Warning lifetime (months)",
-    "grace": "Grace period (hours)",
+    "grace": "Warning cooldown (hours)",
+    "graceHint": "Extra warning points are ignored while a recent warning is still in this window.",
     "ladder": "Ban ladder (months, or permanent)"
   }
 }

@@ -42,6 +42,7 @@
   },
   "unavailable": {
     "deleted": "Deleted",
-    "hidden": "Hidden"
+    "hidden": "Hidden",
+    "censored": "Censored"
   }
 }

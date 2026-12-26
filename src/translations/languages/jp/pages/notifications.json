@@ -156,6 +156,22 @@
           "title": "リクエストが拒否されました",
           "body": "{{artist}}の「{{song}}」に関する{{requestTypeLabel}}リクエストが拒否されました：「{{publicNote}}」 — {{actorName}}"
         },
+        "banAppealPardoned": {
+          "title": "BANが赦免されました",
+          "body": "BANの申し立てが承認され、BANは解除されました。"
+        },
+        "banAppealPardonedWithNote": {
+          "title": "BANが赦免されました",
+          "body": "BANの申し立てが承認され、BANは解除されました：「{{publicNote}}」"
+        },
+        "banAppealRejected": {
+          "title": "BANの申し立てが拒否されました",
+          "body": "BANの申し立ては拒否され、BANは継続します。"
+        },
+        "banAppealRejectedWithNote": {
+          "title": "BANの申し立てが拒否されました",
+          "body": "BANの申し立ては拒否され、BANは継続します：「{{publicNote}}」"
+        },
         "completed": {
           "title": "リクエストが完了しました",
           "body": "{{artist}}の「{{song}}」に関する{{requestTypeLabel}}リクエストが完了しました。"

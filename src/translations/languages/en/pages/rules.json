@@ -21,7 +21,7 @@
   "declineOnly": "Pass decline only",
   "policy": {
     "title": "How warnings add up",
-    "cap": "Up to {{count}} warnings lead to a ban. Each warning waits {{grace}} before it counts, then lasts {{months}} months.",
+    "cap": "Up to {{count}} warnings lead to a ban. Each warning lasts {{months}} months.",
     "ladder": "Ban lengths: {{steps}}.",
     "permanent": "permanent",
     "months_one": "{{count}} month",

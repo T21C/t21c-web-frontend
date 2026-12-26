@@ -42,6 +42,7 @@
   },
   "unavailable": {
     "deleted": "削除済み",
-    "hidden": "非表示"
+    "hidden": "非表示",
+    "censored": "検閲"
   }
 }

@@ -535,6 +535,7 @@ export const routes = {
         return `${path}?passId=${enc(passId)}`;
       },
       create: (levelId) => `/v2/database/level-requests/level/${enc(levelId)}`,
+      createBanAppeal: () => '/v2/database/level-requests/ban-appeal',
       withdraw: (id) => `/v2/database/level-requests/${enc(id)}/withdraw`,
       staff: (id) => `/v2/database/level-requests/${enc(id)}/staff`,
       actions: (id) => `/v2/database/level-requests/${enc(id)}/actions`,
@@ -629,6 +630,7 @@ export const routes = {
     leaderboardAround: () => '/v3/players/leaderboard/around',
     leaderboardHistory: () => '/v3/players/leaderboard-history',
     leaderboardHistoryBounds: () => '/v3/players/leaderboard-history/bounds',
+    meAliases: () => '/v3/players/me/aliases',
     meBio: () => '/v3/players/me/bio',
     meProfileModules: () => '/v3/players/me/profile-modules',
     keyboardSetups: (playerId) => `/v3/players/${enc(playerId)}/keyboard-setups`,

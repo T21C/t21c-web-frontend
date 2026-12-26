@@ -21,7 +21,7 @@
   "declineOnly": "仅拒绝通关记录",
   "policy": {
     "title": "警告次数如何累加",
-    "cap": "累计{{count}}次警告将被封禁。每个警告将在{{grace}}后计入，并持续{{months}}个月。",
+    "cap": "累计{{count}}次警告将被封禁。每个警告持续{{months}}个月。",
     "ladder": "封禁时长：{{steps}}。",
     "permanent": "永久封禁",
     "months_one": "{{count}} 个月",

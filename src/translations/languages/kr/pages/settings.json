@@ -8,10 +8,14 @@
   },
   "nav": {
     "groups": {
-      "personal": "개인"
+      "account": "계정",
+      "profiles": "프로필",
+      "billing": "결제",
+      "app": "앱"
     },
     "account": "계정",
     "sessions": "세션",
+    "standing": "경고 현황",
     "player": "플레이어 프로필",
     "creator": "크리에이터 프로필",
     "billing": "결제 및 구독",
@@ -20,6 +24,7 @@
     "short": {
       "account": "계정",
       "sessions": "세션",
+      "standing": "경고",
       "player": "플레이어",
       "creator": "크리에이터",
       "billing": "결제",
@@ -205,7 +210,19 @@
     "stellarIconOption2": "스타일 2",
     "stellarIconOption3": "스타일 3",
     "stellarIconSaved": "아이콘 스타일이 저장되었습니다",
-    "stellarIconError": "아이콘 스타일을 저장할 수 없습니다"
+    "stellarIconError": "아이콘 스타일을 저장할 수 없습니다",
+    "aliasesLabel": "별칭",
+    "aliasesHint": "검색용 최대 {{max}}개. 표시 이름·다른 플레이어·크리에이터 이름·별칭과 겹칠 수 없습니다(대소문자 무시).",
+    "aliasesPlaceholder": "새 별칭",
+    "aliasesAdd": "추가",
+    "aliasesRemoveAria": "{{name}} 제거",
+    "aliasesSuccess": "별칭이 저장되었습니다",
+    "aliasesError": "별칭을 저장할 수 없습니다",
+    "aliasesDuplicate": "이미 목록에 있습니다",
+    "aliasesMax": "별칭은 최대 {{max}}개입니다",
+    "aliasesTooShort": "별칭은 2자 이상이어야 합니다",
+    "aliasesTooLong": "별칭은 100자 이하여야 합니다",
+    "aliasesMatchesDisplay": "표시 이름과 같을 수 없습니다"
   },
   "preview": {
     "enter": "미리보기",

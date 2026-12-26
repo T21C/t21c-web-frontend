@@ -47,6 +47,7 @@ import {
   userCanOpenAdminLevelEditor,
   userOwnsPendingRequest,
   canManageRequestType,
+  isBanAppealRequestType,
   isReportRequestType,
   writeAdminRequestFilters,
   writeRequestListPanels,
@@ -232,7 +233,11 @@ const LevelRequestBrowser = ({ mode = 'mine', type = null, highlightId = null, o
             ? 'levelRequests.pipeline.rejectDownloadDone'
             : action === 'complete' && isReportRequestType(selected.type)
               ? 'levelRequests.pipeline.confirmDone'
-              : `levelRequests.pipeline.${action}Done`;
+              : isBanAppealRequestType(selected.type) && action === 'accept'
+                ? 'levelRequests.pipeline.pardonDone'
+                : isBanAppealRequestType(selected.type) && action === 'reject'
+                  ? 'levelRequests.pipeline.keepBanDone'
+                  : `levelRequests.pipeline.${action}Done`;
       toast.success(t(doneKey));
       load();
     } catch (err) {
@@ -556,9 +561,11 @@ const LevelRequestBrowser = ({ mode = 'mine', type = null, highlightId = null, o
               )}
               <span className="level-requests__card-body">
                 <strong>
-                  {request.level?.missing
-                    ? `${t('levelRequests.detail.levelMissing')} #${request.level?.id}`
-                    : (request.level?.song || `#${request.levelId}`)}
+                  {isBanAppealRequestType(request.type)
+                    ? (request.requester?.nickname || request.requester?.username || t(`levelRequests.types.${request.type}`))
+                    : request.level?.missing
+                      ? `${t('levelRequests.detail.levelMissing')} #${request.level?.id}`
+                      : (request.level?.song || `#${request.levelId}`)}
                 </strong>
                 <span className="level-requests__card-meta">
                   <span>{t(`levelRequests.types.${request.type}`)}</span>

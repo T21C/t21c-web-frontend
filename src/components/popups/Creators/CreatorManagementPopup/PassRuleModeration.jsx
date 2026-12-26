@@ -4,7 +4,7 @@ import { toast } from 'react-hot-toast';
 import api from '@/utils/api';
 import { routes } from '@/api/routes';
 import { LargeTextarea } from '@/components/common/LargeTextarea';
-import { CustomSelect } from '@/components/common/selectors';
+import { CustomSelect, StateDisplay } from '@/components/common/selectors';
 import { CrossIcon } from '@/components/common/icons';
 import { splitDeclineSelection, withBuiltinOther } from '@/utils/ruleOther';
 import './passRuleModeration.css';
@@ -20,6 +20,7 @@ const PassRuleModeration = ({ playerId }) => {
   const [groups, setGroups] = useState([]);
   const [selected, setSelected] = useState([]);
   const [note, setNote] = useState('');
+  const [addWarningPoints, setAddWarningPoints] = useState('on');
 
   const load = useCallback(async () => {
     const [standing, catalog] = await Promise.all([
@@ -73,6 +74,12 @@ const PassRuleModeration = ({ playerId }) => {
     [selected, visibleGroups],
   );
 
+  const selectedHasWarnings = useMemo(
+    () => selected.some((id) => ruleById.get(id)?.punishment?.kind === 'warnings'),
+    [ruleById, selected],
+  );
+  const skipWarningPoints = selectedHasWarnings && addWarningPoints === 'off';
+
   const apply = async () => {
     if (selection.other && !note.trim()) {
       toast.error(tt('player.clearRules.otherNote'));
@@ -83,11 +90,18 @@ const PassRuleModeration = ({ playerId }) => {
         ruleIds: selection.ruleIds,
         other: selection.other,
         note,
+        skipWarningPoints,
       });
       setHistory(response.data);
       setSelected([]);
       setNote('');
+      setAddWarningPoints('on');
       toast.success(tt('player.clearRules.applied'));
+      if (response.data?.warningsSkipped === 'cooldown') {
+        toast(tt('player.clearRules.warningsSkippedCooldown'));
+      } else if (response.data?.warningsSkipped === 'opt_out') {
+        toast(tt('player.clearRules.warningsSkippedOptOut'));
+      }
     } catch (error) {
       toast.error(apiError(error, tt('player.clearRules.applyError')));
     }
@@ -122,7 +136,6 @@ const PassRuleModeration = ({ playerId }) => {
         <p>
           {tt('player.clearRules.standing', {
             active: history.activePoints,
-            pending: history.pendingPoints,
             cap: history.warningCap,
             bans: history.warningBanCount,
           })}
@@ -169,6 +182,16 @@ const PassRuleModeration = ({ playerId }) => {
           </div>
         )}
       </div>
+      {selectedHasWarnings && (
+        <StateDisplay
+          className="pass-rule-moderation__skip-points"
+          label={tt('player.clearRules.addWarningPoints')}
+          states={['off', 'on']}
+          currentState={addWarningPoints}
+          onChange={setAddWarningPoints}
+          activeStates={['on']}
+        />
+      )}
       <LargeTextarea
         className="pass-rule-moderation__note"
         rows={2}

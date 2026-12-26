@@ -12,7 +12,7 @@ import { formatAccuracyRatio } from '@/utils/statFormatters';
 import { formatCreatorDisplay, ICON_SIZE, selectIconSize } from '@/utils/Utility';
 import { hasFlag, permissionFlags } from '@/utils/UserPermissions';
 import { LargeTextarea } from '@/components/common/LargeTextarea';
-import { PIPELINE_ACTIONS, actionButtonClass, canManageRequestType, curationRequestDiff, isReportRequestType, reportEvidenceUrls, requestErrorMessage, songRequestLabel, storedRequestIssue, tagRequestDiff, tagRequestTargetIds, userCanOpenAdminLevelEditor, userOwnsPendingRequest } from './levelRequestShared';
+import { PIPELINE_ACTIONS, actionButtonClass, canManageRequestType, curationRequestDiff, isBanAppealRequestType, isEvidenceRequestType, isReportRequestType, reportEvidenceUrls, requestErrorMessage, songRequestLabel, storedRequestIssue, tagRequestDiff, tagRequestTargetIds, userCanOpenAdminLevelEditor, userOwnsPendingRequest } from './levelRequestShared';
 import LevelRequestCurationTypes, { LevelRequestCurationDiff } from './LevelRequestCurationTypes';
 import LevelRequestScoreTargets from './LevelRequestScoreTargets';
 import { LevelRequestCreditDiff } from './LevelRequestInfoFields';
@@ -103,11 +103,13 @@ const LevelRequestDetail = ({
   const [choosingChart, setChoosingChart] = useState(false);
   const [rejectNote, setRejectNote] = useState(request.publicNote || '');
   const isReport = isReportRequestType(request.type);
+  const isBanAppeal = isBanAppealRequestType(request.type);
+  const isEvidence = isEvidenceRequestType(request.type);
   const [threadPrompt, setThreadPrompt] = useState(null);
   const discordThreadTeam = request.type === 'curation' || request.type === 'curation_rerate' ? 'curation' : 'rating';
   const [evidenceGalleryIndex, setEvidenceGalleryIndex] = useState(null);
   const payload = request.payload || {};
-  const evidenceUrls = isReport ? reportEvidenceUrls(payload) : [];
+  const evidenceUrls = isEvidence ? reportEvidenceUrls(payload) : [];
   const evidenceGallery = evidenceUrls.map((link) => ({ id: link, link }));
   const downloadAttached = payload.kind === 'download' && Boolean(payload.fileId);
   const downloadNeedsChart = downloadAttached && payload.requiresLevelSelection === true && !payload.targetLevel;
@@ -149,11 +151,14 @@ const LevelRequestDetail = ({
   };
 
   const showBan = !ownerView && request.type === 'rerate' && hasFlag(user, permissionFlags.SUPER_ADMIN);
-  const levelTitle = request.level?.missing
-    ? `${t('levelRequests.detail.levelMissing')} #${request.level?.id}`
-    : [request.level?.song || `#${request.level?.id}`, request.type === 'rerate' ? request.level?.artist : null]
-        .filter(Boolean)
-        .join(' - ');
+  const requesterName = request.requester?.nickname || request.requester?.username || request.requester?.id;
+  const levelTitle = isBanAppeal
+    ? requesterName
+    : request.level?.missing
+      ? `${t('levelRequests.detail.levelMissing')} #${request.level?.id}`
+      : [request.level?.song || `#${request.level?.id}`, request.type === 'rerate' ? request.level?.artist : null]
+          .filter(Boolean)
+          .join(' - ');
   const creatorLine = request.type === 'rerate'
     ? formatCreatorDisplay(request.level)
     : '';
@@ -195,7 +200,7 @@ const LevelRequestDetail = ({
             {/*{<strong>{t(`levelRequests.types.${request.type}`)}</strong>*/}
             <div className="level-requests__level-line">
               <div className="level-requests__level-title">
-                {request.level?.missing ? (
+                {isBanAppeal || request.level?.missing || !request.level?.id ? (
                   <strong>{levelTitle}</strong>
                 ) : (
                   <Link to={`/levels/${request.level?.id}`} target="_blank" rel="noopener noreferrer"><strong>{levelTitle}</strong></Link>
@@ -205,7 +210,7 @@ const LevelRequestDetail = ({
                     && <LevelRequestCurationTypes ids={request.level.curationTypeIds} variant="icons" />
                 )}
               </div>
-              {request.type !== 'rerate' && request.level?.artist && <span>{request.level.artist}</span>}
+              {request.type !== 'rerate' && !isBanAppeal && request.level?.artist && <span>{request.level.artist}</span>}
             </div>
             {request.type === 'rerate' && showCreators && (
               <span className="level-requests__creators">{creatorLine}</span>
@@ -239,7 +244,7 @@ const LevelRequestDetail = ({
                 </button>
               )}
             </div>
-            {request.requester?.playerId && (
+            {request.requester?.playerId && !isBanAppeal && (
               <RequesterClearMeta request={request} />
             )}
           </div>
@@ -339,10 +344,14 @@ const LevelRequestDetail = ({
           <LevelRequestCurationTypes ids={payload.curationTypeIds} variant="display" />
         </section>
       )}
-      {isReport && (
+      {isEvidence && (
         <section className="level-requests__section">
-          <strong>{t('levelRequests.detail.rule')}</strong>
-          <div>{payload.ruleTitle || payload.ruleSlug || t('levelRequests.form.ruleOther')}</div>
+          {isReport && (
+            <>
+              <strong>{t('levelRequests.detail.rule')}</strong>
+              <div>{payload.ruleTitle || payload.ruleSlug || t('levelRequests.form.ruleOther')}</div>
+            </>
+          )}
           {request.type === 'pass_report' && Number(payload.passId) > 0 && (
             <div className="level-requests__tag-diff-row">
               <span className="level-requests__tag-diff-label">{t('levelRequests.detail.reportedPass')}</span>
@@ -481,7 +490,7 @@ const LevelRequestDetail = ({
             type="button"
             className={`level-requests__button ${actionButtonClass(action)}`.trim()}
             onClick={() => {
-              if (action === 'reject' || (action === 'complete' && isReport)) {
+              if (action === 'reject' || (action === 'complete' && isReport) || (isBanAppeal && action === 'accept')) {
                 setDecisionAction(action);
                 return;
               }
@@ -511,13 +520,17 @@ const LevelRequestDetail = ({
             )}
             {t(action === 'delete_discord' && request.type === 'rerate'
               ? 'levelRequests.pipeline.close_discord'
-              : action === 'accept' && downloadAttached
-                ? 'levelRequests.pipeline.acceptDownload'
-                : action === 'reject' && downloadAttached
-                  ? 'levelRequests.pipeline.rejectDownload'
-                  : action === 'complete' && isReport
-                    ? 'levelRequests.pipeline.confirm'
-                    : `levelRequests.pipeline.${action}`)}
+              : isBanAppeal && action === 'accept'
+                ? 'levelRequests.pipeline.pardon'
+                : isBanAppeal && action === 'reject'
+                  ? 'levelRequests.pipeline.keepBan'
+                  : action === 'accept' && downloadAttached
+                    ? 'levelRequests.pipeline.acceptDownload'
+                    : action === 'reject' && downloadAttached
+                      ? 'levelRequests.pipeline.rejectDownload'
+                      : action === 'complete' && isReport
+                        ? 'levelRequests.pipeline.confirm'
+                        : `levelRequests.pipeline.${action}`)}
           </button>
         ))}
       </div>
@@ -542,9 +555,13 @@ const LevelRequestDetail = ({
               ) : (
                 <CheckmarkIcon size={16} color="currentColor" />
               )}
-              {t(decisionAction === 'complete'
-                ? 'levelRequests.pipeline.confirmConfirm'
-                : (downloadAttached ? 'levelRequests.pipeline.rejectDownloadConfirm' : 'levelRequests.pipeline.rejectConfirm'))}
+              {t(isBanAppeal && decisionAction === 'accept'
+                ? 'levelRequests.pipeline.pardonConfirm'
+                : isBanAppeal && decisionAction === 'reject'
+                  ? 'levelRequests.pipeline.keepBanConfirm'
+                  : decisionAction === 'complete'
+                    ? 'levelRequests.pipeline.confirmConfirm'
+                    : (downloadAttached ? 'levelRequests.pipeline.rejectDownloadConfirm' : 'levelRequests.pipeline.rejectConfirm'))}
             </button>
             <button type="button" className="level-requests__button" onClick={() => setDecisionAction(null)} disabled={busy}>
               {t('levelRequests.form.cancel')}

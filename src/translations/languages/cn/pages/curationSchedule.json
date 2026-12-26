@@ -42,6 +42,7 @@
   },
   "unavailable": {
     "deleted": "已删除",
-    "hidden": "已隐藏"
+    "hidden": "已隐藏",
+    "censored": "Censored"
   }
 }

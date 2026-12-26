@@ -1,6 +1,6 @@
 import { canCurate, hasFlag, isRatingManager, permissionFlags } from '@/utils/UserPermissions';
 
-export const REQUEST_TYPES = ['rerate', 'info_change', 'tag', 'curation', 'curation_rerate', 'level_report', 'pass_report'];
+export const REQUEST_TYPES = ['rerate', 'info_change', 'tag', 'curation', 'curation_rerate', 'level_report', 'pass_report', 'ban_appeal'];
 export const REPORT_REQUEST_TYPES = ['level_report', 'pass_report'];
 export const REPORT_OTHER_SLUG = 'other';
 export const REPORT_REASON_MIN_LENGTH = 10;
@@ -16,6 +16,14 @@ export function reportEvidenceUrls(payload) {
 
 export function isReportRequestType(type) {
   return type === 'level_report' || type === 'pass_report';
+}
+
+export function isBanAppealRequestType(type) {
+  return type === 'ban_appeal';
+}
+
+export function isEvidenceRequestType(type) {
+  return isReportRequestType(type) || isBanAppealRequestType(type);
 }
 
 export const ALL_STATUSES = [
@@ -358,6 +366,7 @@ export const HASH_BY_TYPE = {
   curation_rerate: 'curation-rerate',
   level_report: 'level-report',
   pass_report: 'pass-report',
+  ban_appeal: 'ban-appeal',
 };
 
 export const TYPE_BY_HASH = {
@@ -370,6 +379,8 @@ export const TYPE_BY_HASH = {
   level_report: 'level_report',
   'pass-report': 'pass_report',
   pass_report: 'pass_report',
+  'ban-appeal': 'ban_appeal',
+  ban_appeal: 'ban_appeal',
 };
 
 export const REQUEST_LIST_SORTS = ['created_desc', 'created_asc', 'updated_desc', 'updated_asc'];

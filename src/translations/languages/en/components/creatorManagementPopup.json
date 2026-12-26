@@ -243,7 +243,10 @@
     },
     "clearRules": {
       "title": "Clear rules",
-      "standing": "{{active}} active and {{pending}} pending of {{cap}}. Ladder bans so far: {{bans}}.",
+      "standing": "{{active}} of {{cap}} active warnings. Ladder bans so far: {{bans}}.",
+      "addWarningPoints": "Add warning points",
+      "warningsSkippedCooldown": "Warning points were not added because this player already has a recent warning.",
+      "warningsSkippedOptOut": "Warning points were not added.",
       "pickPlaceholder": "Select a rule",
       "removeRule": "Remove {{title}}",
       "other": "Other",

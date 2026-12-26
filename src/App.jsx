@@ -116,6 +116,7 @@ function App() {
             <Route path="billing" element={<Pages.SettingsBillingPage />} />
             <Route path="preferences" element={<Pages.SettingsPreferencesPage />} />
             <Route path="notifications" element={<Pages.SettingsNotificationsPage />} />
+            <Route path="standing" element={<Pages.SettingsStandingPage />} />
           </Route>
           <Route
             path="tuf-stellar/checkout"
