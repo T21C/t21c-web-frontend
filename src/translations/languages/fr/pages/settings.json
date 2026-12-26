@@ -188,7 +188,19 @@
   "player": {
     "showFollowerCountLabel": "Afficher le nombre de followers",
     "showFollowerCountHint": "Lorsque c’est activé, les visiteurs voient combien de personnes suivent vous.",
-    "showFollowerCountError": "Impossible de mettre à jour la visibilité du nombre de followers"
+    "showFollowerCountError": "Impossible de mettre à jour la visibilité du nombre de followers",
+    "aliasesLabel": "Alias",
+    "aliasesHint": "Jusqu’à {{max}} noms pour la recherche. Ne peut pas correspondre à votre nom d’affichage ni au nom ou alias d’un autre joueur ou créateur (insensible à la casse).",
+    "aliasesPlaceholder": "Nouvel alias",
+    "aliasesAdd": "Ajouter",
+    "aliasesRemoveAria": "Retirer {{name}}",
+    "aliasesSuccess": "Alias mis à jour",
+    "aliasesError": "Impossible d’enregistrer les alias",
+    "aliasesDuplicate": "Déjà dans la liste",
+    "aliasesMax": "Maximum {{max}} alias",
+    "aliasesTooShort": "Chaque alias doit contenir au moins 2 caractères",
+    "aliasesTooLong": "Chaque alias doit contenir au plus 100 caractères",
+    "aliasesMatchesDisplay": "Ne peut pas correspondre à votre nom d’affichage"
   },
   "creator": {
     "showFollowerCountLabel": "Afficher le nombre de followers",

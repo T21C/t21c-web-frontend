@@ -42,15 +42,12 @@ function PunishmentChip({ punishment }) {
 function PolicyCard({ policy }) {
   const { t } = useTranslation('pages');
   if (!policy) return null;
-  const grace = policy.graceHours % 24 === 0
-    ? t('rules.policy.days', { count: policy.graceHours / 24 })
-    : t('rules.policy.hours', { count: policy.graceHours });
   const steps = (policy.banLadderMonths || []).map((months) => ladderLabel(months, t));
   return (
     <section className="rule-catalog__policy">
       <h3>{t('rules.policy.title')}</h3>
       <ul>
-        <li>{t('rules.policy.cap', { count: policy.warningCap, grace, months: policy.warningTtlMonths })}</li>
+        <li>{t('rules.policy.cap', { count: policy.warningCap, months: policy.warningTtlMonths })}</li>
         <li>{t('rules.policy.ladder', { steps: steps.join(' → ') })}</li>
       </ul>
     </section>

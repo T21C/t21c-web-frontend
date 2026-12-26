@@ -188,7 +188,19 @@
   "player": {
     "showFollowerCountLabel": "Pokaż liczbę obserwujących",
     "showFollowerCountHint": "Gdy włączone, odwiedzający widzą, ile osób obserwuje Ciebie.",
-    "showFollowerCountError": "Nie udało się zaktualizować widoczności liczby obserwujących"
+    "showFollowerCountError": "Nie udało się zaktualizować widoczności liczby obserwujących",
+    "aliasesLabel": "Aliasy",
+    "aliasesHint": "Do {{max}} nazw do wyszukiwania. Nie mogą pokrywać się z twoją nazwą wyświetlaną ani z nazwą lub aliasem innego gracza lub twórcy (bez rozróżniania wielkości liter).",
+    "aliasesPlaceholder": "Nowy alias",
+    "aliasesAdd": "Dodaj",
+    "aliasesRemoveAria": "Usuń {{name}}",
+    "aliasesSuccess": "Zaktualizowano aliasy",
+    "aliasesError": "Nie udało się zapisać aliasów",
+    "aliasesDuplicate": "Już na liście",
+    "aliasesMax": "Maksymalnie {{max}} aliasów",
+    "aliasesTooShort": "Każdy alias musi mieć co najmniej 2 znaki",
+    "aliasesTooLong": "Każdy alias może mieć co najwyżej 100 znaków",
+    "aliasesMatchesDisplay": "Nie może być taki sam jak nazwa wyświetlana"
   },
   "creator": {
     "showFollowerCountLabel": "Pokaż liczbę obserwujących",

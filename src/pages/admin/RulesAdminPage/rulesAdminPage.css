@@ -265,6 +265,12 @@
   flex-direction: column;
 }
 
+.rules-admin-popup .rules-admin-popup__hint {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--color-white-t60, rgba(255, 255, 255, 0.6));
+}
+
 .rules-admin-popup .rules-admin-popup__actions {
   justify-content: flex-end;
 }

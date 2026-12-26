@@ -243,7 +243,10 @@
     },
     "clearRules": {
       "title": "通关规则",
-      "standing": "已生效：{{active}}个，待办：{{cap}}个中的{{pending}}个。已生效梯度：{{bans}}。",
+      "standing": "已生效警告：{{active}} / {{cap}}。已生效梯度：{{bans}}。",
+      "addWarningPoints": "计入警告次数",
+      "warningsSkippedCooldown": "该玩家已有近期警告，未再计入警告次数。",
+      "warningsSkippedOptOut": "未计入警告次数。",
       "pickPlaceholder": "选择规则",
       "removeRule": "删除 {{title}}",
       "other": "其他",

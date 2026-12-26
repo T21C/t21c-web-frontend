@@ -21,7 +21,7 @@
   "declineOnly": "クリアの拒否のみ",
   "policy": {
     "title": "警告がどのように積み重なるか",
-    "cap": "警告が{{count}}件に達するとBANになります。各警告は{{grace}}の猶予期間後に加算され、その後{{months}}か月間有効です。",
+    "cap": "警告が{{count}}件に達するとBANになります。各警告は{{months}}か月間有効です。",
     "ladder": "BAN期間：{{steps}}。",
     "permanent": "永久",
     "months_one": "{{count}}か月",

@@ -8,10 +8,14 @@
   },
   "nav": {
     "groups": {
-      "personal": "Personal"
+      "account": "Account",
+      "profiles": "Profiles",
+      "billing": "Billing",
+      "app": "App"
     },
     "account": "Account",
     "sessions": "Sessions",
+    "standing": "Standing",
     "player": "Player profile",
     "creator": "Creator profile",
     "billing": "Billing",
@@ -20,6 +24,7 @@
     "short": {
       "account": "Account",
       "sessions": "Sessions",
+      "standing": "Standing",
       "player": "Player",
       "creator": "Creator",
       "billing": "Billing",
@@ -28,6 +33,23 @@
       "notifications": "Alerts"
     },
     "security": "Security"
+  },
+  "standing": {
+    "title": "Standing",
+    "subtitle": "Active warnings that currently count toward a ban.",
+    "loading": "Loading standing…",
+    "loadError": "Could not load standing",
+    "retry": "Retry",
+    "noPlayerTitle": "No player profile",
+    "noPlayerBody": "Standing is tied to your player profile.",
+    "summary": "{{active}} of {{cap}} active warnings.",
+    "banned": "You are currently banned.",
+    "bannedUntil": "You are currently banned until {{date}}.",
+    "empty": "You have no active warnings.",
+    "points_one": "{{count}} warning",
+    "points_other": "{{count}} warnings",
+    "applied": "Applied {{date}}",
+    "expires": "Expires {{date}}"
   },
   "notifications": {
     "meta": {
@@ -212,7 +234,19 @@
     "stellarIconOption2": "Icon style 2",
     "stellarIconOption3": "Icon style 3",
     "stellarIconSaved": "Icon style saved",
-    "stellarIconError": "Could not save icon style"
+    "stellarIconError": "Could not save icon style",
+    "aliasesLabel": "Aliases",
+    "aliasesHint": "Up to {{max}} names for search. Cannot match your display name or any other player’s or creator’s name or alias (case-insensitive).",
+    "aliasesPlaceholder": "New alias",
+    "aliasesAdd": "Add",
+    "aliasesRemoveAria": "Remove {{name}}",
+    "aliasesSuccess": "Aliases updated",
+    "aliasesError": "Could not save aliases",
+    "aliasesDuplicate": "Already listed",
+    "aliasesMax": "Maximum {{max}} aliases",
+    "aliasesTooShort": "Each alias must be at least 2 characters",
+    "aliasesTooLong": "Each alias must be at most 100 characters",
+    "aliasesMatchesDisplay": "Cannot match your display name"
   },
   "preview": {
     "enter": "Preview",

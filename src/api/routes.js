@@ -629,6 +629,7 @@ export const routes = {
     leaderboardAround: () => '/v3/players/leaderboard/around',
     leaderboardHistory: () => '/v3/players/leaderboard-history',
     leaderboardHistoryBounds: () => '/v3/players/leaderboard-history/bounds',
+    meAliases: () => '/v3/players/me/aliases',
     meBio: () => '/v3/players/me/bio',
     meProfileModules: () => '/v3/players/me/profile-modules',
     keyboardSetups: (playerId) => `/v3/players/${enc(playerId)}/keyboard-setups`,

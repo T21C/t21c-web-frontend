@@ -8,10 +8,14 @@
   },
   "nav": {
     "groups": {
-      "personal": "個人設定"
+      "account": "アカウント",
+      "profiles": "プロフィール",
+      "billing": "お支払い",
+      "app": "アプリ"
     },
     "account": "アカウント",
     "sessions": "セッション",
+    "standing": "警告状況",
     "player": "プレイヤープロフィール",
     "creator": "クリエイタープロフィール",
     "billing": "お支払い",
@@ -20,6 +24,7 @@
     "short": {
       "account": "アカウント",
       "sessions": "セッション",
+      "standing": "警告",
       "player": "プレイヤー",
       "creator": "クリエイター",
       "billing": "お支払い",
@@ -28,6 +33,23 @@
       "notifications": "通知"
     },
     "security": "セキュリティ"
+  },
+  "standing": {
+    "title": "警告状況",
+    "subtitle": "現在BANに加算されている有効な警告です。",
+    "loading": "警告状況を読み込み中…",
+    "loadError": "警告状況を読み込めませんでした",
+    "retry": "再試行",
+    "noPlayerTitle": "プレイヤープロフィールがありません",
+    "noPlayerBody": "警告状況はプレイヤープロフィールに紐づきます。",
+    "summary": "有効な警告は{{active}} / {{cap}}件です。",
+    "banned": "現在BANされています。",
+    "bannedUntil": "現在{{date}}までBANされています。",
+    "empty": "有効な警告はありません。",
+    "points_one": "{{count}}件の警告",
+    "points_other": "{{count}}件の警告",
+    "applied": "適用日 {{date}}",
+    "expires": "{{date}}に期限切れ"
   },
   "notifications": {
     "meta": {
@@ -212,7 +234,19 @@
     "stellarIconOption2": "アイコンスタイル2",
     "stellarIconOption3": "アイコンスタイル3",
     "stellarIconSaved": "アイコンスタイルを保存しました",
-    "stellarIconError": "アイコンスタイルを保存できませんでした"
+    "stellarIconError": "アイコンスタイルを保存できませんでした",
+    "aliasesLabel": "別名",
+    "aliasesHint": "検索用の名前を最大{{max}}個設定できます。表示名や他のプレイヤー・クリエイターの名前・別名と一致するものは設定できません（大文字・小文字は区別しません）。",
+    "aliasesPlaceholder": "新しい別名",
+    "aliasesAdd": "追加",
+    "aliasesRemoveAria": "{{name}}を削除",
+    "aliasesSuccess": "別名を更新しました",
+    "aliasesError": "別名を保存できませんでした",
+    "aliasesDuplicate": "すでに登録されています",
+    "aliasesMax": "別名は最大{{max}}個までです",
+    "aliasesTooShort": "それぞれの別名は2文字以上にしてください",
+    "aliasesTooLong": "それぞれの別名は100文字以内にしてください",
+    "aliasesMatchesDisplay": "表示名と一致する別名は設定できません"
   },
   "preview": {
     "enter": "プレビュー",

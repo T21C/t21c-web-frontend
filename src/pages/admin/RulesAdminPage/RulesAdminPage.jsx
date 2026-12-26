@@ -573,7 +573,7 @@ const RulesAdminPage = () => {
           <Field label={t('rulesAdmin.policy.ttl')}>
             <input value={policyText.ttl} onChange={(event) => setPolicyText((prev) => ({ ...prev, ttl: event.target.value }))} />
           </Field>
-          <Field label={t('rulesAdmin.policy.grace')}>
+          <Field label={t('rulesAdmin.policy.grace')} hint={t('rulesAdmin.policy.graceHint')}>
             <input value={policyText.grace} onChange={(event) => setPolicyText((prev) => ({ ...prev, grace: event.target.value }))} />
           </Field>
           <Field label={t('rulesAdmin.policy.ladder')}>
@@ -745,11 +745,12 @@ const RulesAdminPage = () => {
   );
 };
 
-function Field({ label, children }) {
+function Field({ label, hint, children }) {
   return (
     <label className="rules-admin-popup__field">
       <span>{label}</span>
       {children}
+      {hint ? <span className="rules-admin-popup__hint">{hint}</span> : null}
     </label>
   );
 }

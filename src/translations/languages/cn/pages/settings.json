@@ -8,10 +8,14 @@
   },
   "nav": {
     "groups": {
-      "personal": "个人"
+      "account": "账户",
+      "profiles": "资料",
+      "billing": "账单",
+      "app": "应用"
     },
     "account": "账户",
     "sessions": "会话",
+    "standing": "记录",
     "player": "玩家信息",
     "creator": "创作者信息",
     "billing": "订阅与账单",
@@ -20,6 +24,7 @@
     "short": {
       "account": "账户",
       "sessions": "会话",
+      "standing": "记录",
       "player": "玩家",
       "creator": "创作者",
       "billing": "账单",
@@ -28,6 +33,23 @@
       "notifications": "通知"
     },
     "security": "安全"
+  },
+  "standing": {
+    "title": "记录",
+    "subtitle": "当前计入封禁的有效警告。",
+    "loading": "正在加载记录…",
+    "loadError": "无法加载记录",
+    "retry": "重试",
+    "noPlayerTitle": "没有玩家资料",
+    "noPlayerBody": "记录与你的玩家资料关联。",
+    "summary": "已生效警告：{{active}} / {{cap}}。",
+    "banned": "你当前已被封禁。",
+    "bannedUntil": "你当前被封禁至 {{date}}。",
+    "empty": "你目前没有生效中的警告。",
+    "points_one": "{{count}} 次警告",
+    "points_other": "{{count}} 次警告",
+    "applied": "施加于 {{date}}",
+    "expires": "{{date}} 到期"
   },
   "notifications": {
     "meta": {
@@ -212,7 +234,19 @@
     "stellarIconOption2": "样式 2",
     "stellarIconOption3": "样式 3",
     "stellarIconSaved": "图标样式已保存",
-    "stellarIconError": "无法保存图标样式"
+    "stellarIconError": "无法保存图标样式",
+    "aliasesLabel": "别名",
+    "aliasesHint": "最多{{max}}个别名。不能与你的显示名称或其他玩家、创作者的名称或别名相同。（不区分大小写）",
+    "aliasesPlaceholder": "添加",
+    "aliasesAdd": "添加",
+    "aliasesRemoveAria": "删除 {{name}}",
+    "aliasesSuccess": "别名已更新",
+    "aliasesError": "无法更新别名",
+    "aliasesDuplicate": "该别名已存在",
+    "aliasesMax": "最多{{max}}个别名",
+    "aliasesTooShort": "每个别名最少2个字符",
+    "aliasesTooLong": "每个别名最多100个字符",
+    "aliasesMatchesDisplay": "不能与显示名称相同"
   },
   "preview": {
     "enter": "预览",

@@ -1,0 +1,60 @@
+/* tuf-search: #settingsStandingPage #account #settings */
+.settings-standing-page {
+  align-items: stretch;
+  gap: 0.75rem;
+}
+
+.settings-standing-page .settings-standing-page__summary,
+.settings-standing-page .settings-standing-page__ban {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.settings-standing-page .settings-standing-page__ban {
+  color: var(--color-white);
+}
+
+.settings-standing-page .settings-standing-page__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.settings-standing-page .settings-standing-page__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: var(--color-black-t30);
+}
+
+.settings-standing-page .settings-standing-page__item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+}
+
+.settings-standing-page .settings-standing-page__title-text {
+  font-weight: 600;
+}
+
+.settings-standing-page .settings-standing-page__points {
+  color: #ffc14a;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.settings-standing-page .settings-standing-page__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+  color: var(--color-gray-2);
+  font-size: 0.85rem;
+}

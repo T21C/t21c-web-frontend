@@ -38,6 +38,7 @@ const SettingsCreatorPage = lazy(() => import('./account/settings/SettingsCreato
 const SettingsBillingPage = lazy(() => import('./account/settings/BillingPage/BillingPage'));
 const SettingsPreferencesPage = lazy(() => import('./account/settings/SettingsPreferencesPage'));
 const SettingsNotificationsPage = lazy(() => import('./account/settings/SettingsNotificationsPage'));
+const SettingsStandingPage = lazy(() => import('./account/settings/SettingsStandingPage'));
 const NotificationsPage = lazy(() => import('./account/NotificationsPage/NotificationsPage'));
 const MySubmissionsPage = lazy(() => import('./account/MySubmissionsPage/MySubmissionsPage'));
 const TufStellarManagePage = lazy(() => import('./account/settings/BillingPage/TufStellarManagePage'));
@@ -136,6 +137,7 @@ export {
     SettingsBillingPage,
     SettingsPreferencesPage,
     SettingsNotificationsPage,
+    SettingsStandingPage,
     NotificationsPage,
     MySubmissionsPage,
     TufStellarManagePage,

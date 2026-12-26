@@ -30,6 +30,7 @@
   },
   "unavailable": {
     "deleted": "삭제됨",
-    "hidden": "숨김"
+    "hidden": "숨김",
+    "censored": "검열"
   }
 }

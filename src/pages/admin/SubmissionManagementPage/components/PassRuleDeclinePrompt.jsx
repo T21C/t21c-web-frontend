@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { PopupShell } from '@/components/common/PopupShell';
 import { CloseButton } from '@/components/common/buttons';
 import { LargeTextarea } from '@/components/common/LargeTextarea';
-import { CustomSelect } from "@/components/common/selectors";
+import { CustomSelect, StateDisplay } from "@/components/common/selectors";
 import api from '@/utils/api';
 import { routes } from '@/api/routes';
 import { isBuiltinOtherRule, isBuiltinOtherSlug, withBuiltinOther } from '@/utils/ruleOther';
@@ -72,12 +72,14 @@ const PassRuleDeclinePrompt = ({
   const [groups, setGroups] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
   const [note, setNote] = useState('');
+  const [addWarningPoints, setAddWarningPoints] = useState('on');
   const otherLabel = t(`${promptKey}.declinePrompt.other`);
 
   useEffect(() => {
     if (!isOpen) return undefined;
     setSelectedId(null);
     setNote('');
+    setAddWarningPoints('on');
     let cancelled = false;
     api.get(routes.rules.catalog(scope, i18n.language))
       .then((response) => {
@@ -103,6 +105,7 @@ const PassRuleDeclinePrompt = ({
     () => visibleGroups.flatMap((group) => group.rules || []).find((rule) => rule.id === selectedId) || null,
     [selectedId, visibleGroups],
   );
+  const showSkipWarning = scope === 'pass' && selectedRule?.punishment?.kind === 'warnings';
 
   if (!isOpen) return null;
 
@@ -146,6 +149,16 @@ const PassRuleDeclinePrompt = ({
         placeholder={t(`${promptKey}.declinePrompt.notePlaceholder`)}
         rows={3}
       />
+      {showSkipWarning && (
+        <StateDisplay
+          className="pass-rule-decline__skip-points"
+          label={t(`${promptKey}.declinePrompt.addWarningPoints`)}
+          states={['off', 'on']}
+          currentState={addWarningPoints}
+          onChange={setAddWarningPoints}
+          activeStates={['on']}
+        />
+      )}
       <div className="pass-rule-decline__actions">
         <span className="pass-rule-decline__selected-rule">
           <span>{selectedRule?.title}</span> <PunishmentChip punishment={selectedRule?.punishment} />
@@ -164,6 +177,7 @@ const PassRuleDeclinePrompt = ({
               other,
               note: note.trim(),
               titles: selectedRule.title ? [selectedRule.title] : [],
+              skipWarningPoints: showSkipWarning && addWarningPoints === 'off',
             });
           }}
         >
