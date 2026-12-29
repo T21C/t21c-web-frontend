@@ -16,7 +16,7 @@
         "@splinetool/react-spline": "^2.2.6",
         "@tanstack/react-query": "^5.80.5",
         "@tufhelper/ipc": "file:vendor/tufhelper-ipc",
-        "adofai-ipc": "2.1.0",
+        "adofai-ipc": "2.3.0",
         "axios": "^1.7.9",
         "base32.js": "^0.1.0",
         "cropperjs": "^1.6.2",
@@ -445,7 +445,7 @@
 
     "@tootallnate/once": ["@tootallnate/once@2.0.1", "", {}, "sha512-HqmEUIGRJ5fSXchkVgR5F7qn48bDBzv0kWj/Kfu5e6uci4UlEeng4331LnBkWffb++Ei3FOVLxo8JJWMFBDMeQ=="],
 
-    "@tufhelper/ipc": ["@tufhelper/ipc@file:vendor/tufhelper-ipc", { "dependencies": { "adofai-ipc": "2.1.0" } }],
+    "@tufhelper/ipc": ["@tufhelper/ipc@file:vendor/tufhelper-ipc", { "dependencies": { "adofai-ipc": "2.3.0" } }],
 
     "@twemoji/parser": ["@twemoji/parser@15.1.0", "", {}, "sha512-3HTiSxPvkWUJ4kZeCvwyKlIwkpTUfBOk6igpBBRQni58ceQMv5YK4smkc8vX/eqOlMMNER/9qobv+Q6Q8LVrqA=="],
 
@@ -537,7 +537,7 @@
 
     "adler-32": ["adler-32@1.3.1", "", {}, "sha512-ynZ4w/nUUv5rrsR8UUGoe1VC9hZj6V5hU9Qw1HlMDJGEJw5S7TfTErWTjMys6M7vr0YWcPqs3qAr4ss0nDfP+A=="],
 
-    "adofai-ipc": ["adofai-ipc@2.1.0", "", {}, "sha512-7Ofoi9nQuNec8iP6/G7LYPn8Sq1Bgvvp5QDjnnAoyda7H+xivn9CAZJB5DDRfeQy49sFYCx8qpm7FpifwPsbfA=="],
+    "adofai-ipc": ["adofai-ipc@2.3.0", "", {}, "sha512-n01Yaa8Fhf8EhMDc0myTrldfh4CGOhpFx6dzuRkBoGo8YkbCHs6uIjqA6V58m45uRXOxPZ1PT9pIcTTfoRQrXw=="],
 
     "agent-base": ["agent-base@6.0.2", "", { "dependencies": { "debug": "4" } }, "sha512-RZNwNclF7+MS/8bDg70amg32dyeZGZxiDuQmZxKLAlQjr3jGyLx+4Kkk58UO7D2QdgFIQCovuSuZESne6RG6XQ=="],
 

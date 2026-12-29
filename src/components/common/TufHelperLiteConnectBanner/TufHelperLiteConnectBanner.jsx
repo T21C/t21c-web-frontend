@@ -13,7 +13,6 @@ import {
 import './tufHelperLiteConnectBanner.css';
 
 const TUFHELPER_LITE_URL = 'https://github.com/KGH1113/TUFHelperLite/releases/latest';
-const ADOFAI_IPC_URL = 'https://github.com/KGH1113/adofai-ipc/releases/latest';
 const SUPPORTED_PATH = /^\/(levels|packs)(\/|$)/;
 
 export const TufHelperLiteConnectBanner = () => {
@@ -70,7 +69,6 @@ export const TufHelperLiteConnectBanner = () => {
         : showUnavailable
           ? t('level.tufHelperLiteBanner.unavailableDescription')
           : t('level.tufHelperLiteBanner.description');
-  const helpUrl = requiresIpcUpdate ? ADOFAI_IPC_URL : TUFHELPER_LITE_URL;
 
   const handleConnect = async () => {
     const retrying = integration.state === 'unavailable';
@@ -116,7 +114,7 @@ export const TufHelperLiteConnectBanner = () => {
         ) : (
           <a
             className="tufhelperlite-connect-banner__link"
-            href={helpUrl}
+            href={TUFHELPER_LITE_URL}
             target="_blank"
             rel="noreferrer"
           >

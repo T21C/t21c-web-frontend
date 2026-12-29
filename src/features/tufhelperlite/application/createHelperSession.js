@@ -92,6 +92,16 @@ export function createHelperSession({ createPort, timeoutMs = 30000 }) {
     async connect() {
       if (state.connected) return;
       if (connecting) return connecting;
+      if (port?.reconnect) {
+        const epoch = generation;
+        connecting = (async () => {
+          const found = await port.reconnect();
+          if (epoch !== generation) throw new Error('Connection cancelled.');
+          if (!found) throw state.connectionError || Object.assign(new Error('Game unavailable.'), { code: 'DISCONNECTED' });
+          await observe((snapshot) => snapshot.connected);
+        })().finally(() => { if (epoch === generation) connecting = null; });
+        return connecting;
+      }
       const epoch = ++generation;
       port?.close();
       const openingPort = createPort();
@@ -106,7 +116,7 @@ export function createHelperSession({ createPort, timeoutMs = 30000 }) {
         });
         if (epoch !== generation) throw new Error("Connection cancelled.");
         await observe((snapshot) => snapshot.connected);
-      })().finally(() => { connecting = null; });
+      })().finally(() => { if (epoch === generation) connecting = null; });
       return connecting;
     },
     close() { folders.clear(); ++generation; port?.close(); port = null; connecting = null; rejectPending(new Error('Connection closed.')); for (const item of [...observations]) item.finish(null, new Error('Connection closed.')); update(initial()); },
