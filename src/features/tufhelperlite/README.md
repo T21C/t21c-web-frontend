@@ -2,10 +2,10 @@
 
 `application/createHelperSession.js` owns the download-library state and named
 user actions. Its injected message-session port owns `open(receive, state)`,
-`send(name, payload)` and `close()`. It imports no React or IPC SDK code.
+`reconnect()`, `send(name, payload)` and `close()`. It imports no React or IPC SDK code.
 
 `adapters/createIpcPort.js` translates that port to the generated
-`TufHelperContract` and the ADOFAI-IPC 2.1.0 app API. `composition.js` wires the production adapter to the
+`TufHelperContract` and the ADOFAI-IPC 2.3.0 app API. `composition.js` wires the production adapter to the
 application. `src/hooks/useTufHelperLiteIpc.js` projects application snapshots
 through React external-store subscriptions and owns browser UI preferences.
 
@@ -51,7 +51,7 @@ out. `registerApp().use()` installs handlers and registers automatically.
 `channel.onStatus` reports registered readiness and clears the snapshot gate
 when availability changes. Only a fresh snapshot restores application availability.
 Reconnection keeps the app ID and creates a new session ID; stale callback replies
-and pending command results cannot update the new session. Browser resume calls
+and pending command results cannot update the new session. A manual retry calls `app.reconnect()` and waits for a fresh snapshot. Browser resume calls
 `app.checkConnection()`; the SDK owns liveness and recovery.
 All build modes verify the SDK's exact npm version and registry integrity, plus
 the generated contract's file inventory and content hashes before bundling;

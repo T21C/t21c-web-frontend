@@ -155,7 +155,7 @@
         },
         "early": {
           "title": "Early数",
-          "desc": "Early Single判定の数で絞り込みます。"
+          "desc": "Early!判定の数で絞り込みます。"
         },
         "miss": {
           "title": "Miss数",

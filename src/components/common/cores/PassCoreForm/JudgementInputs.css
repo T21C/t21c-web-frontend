@@ -45,11 +45,11 @@
 }
 
 .judgement-inputs.judgement-inputs--readonly.judgement-inputs--xperfect {
-  row-gap: 0.3rem;
+  row-gap: 0;
 }
 
 .judgement-inputs .judgement-inputs__value {
-  font-size: 1rem;
+  font-size: 1.4rem;
   font-weight: 700;
   line-height: 1.2;
   min-width: 1.5rem;

@@ -275,12 +275,12 @@
             "desc": "Liczba too-early. Kubełek earlyDouble."
           },
           "earlies": {
-            "title": "Early single",
-            "desc": "Liczba early single."
+            "title": "Early",
+            "desc": "Liczba early."
           },
           "lates": {
-            "title": "Late single",
-            "desc": "Liczba late single."
+            "title": "late",
+            "desc": "Liczba late."
           },
           "ePerfect": {
             "title": "Early perfecty",
@@ -320,11 +320,11 @@
           },
           "symmetry": {
             "title": "Symetryczny rozkład",
-            "desc": "Prawda, gdy early single równa late single, early perfecty równa late perfectom, a przejście nie jest pure perfect."
+            "desc": "Prawda, gdy early równa late, early perfecty równa late perfectom, a przejście nie jest pure perfect."
           },
           "technicallyPure": {
             "title": "Technicznie czyste",
-            "desc": "Prawda, gdy nie ma early ani late perfectów oraz jest i early single, i late single."
+            "desc": "Prawda, gdy nie ma early ani late perfectów oraz jest i early, i late."
           },
           "noPerfects": {
             "title": "Bez perfectów",
