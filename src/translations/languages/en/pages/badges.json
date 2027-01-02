@@ -275,12 +275,12 @@
             "desc": "Too-early count. The earlyDouble bucket."
           },
           "earlies": {
-            "title": "Early singles",
-            "desc": "Early single count."
+            "title": "Earlys",
+            "desc": "Early count."
           },
           "lates": {
-            "title": "Late singles",
-            "desc": "Late single count."
+            "title": "lates",
+            "desc": "late count."
           },
           "ePerfect": {
             "title": "Early perfects",
@@ -320,11 +320,11 @@
           },
           "symmetry": {
             "title": "Symmetric spread",
-            "desc": "True when early singles equal late singles and early perfects equal late perfects, and the clear is not a pure perfect."
+            "desc": "True when earlys equal lates and early perfects equal late perfects, and the clear is not a pure perfect."
           },
           "technicallyPure": {
             "title": "Technically pure",
-            "desc": "True when there are no early or late perfects, and both an early single and a late single."
+            "desc": "True when there are no early or late perfects, and both an early and a late."
           },
           "noPerfects": {
             "title": "No perfects",

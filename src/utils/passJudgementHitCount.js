@@ -10,7 +10,7 @@ function num(v) {
 
 /**
  * Sum of hits that count toward chart tilecount from pass submission form fields.
- * Excludes `tooEarly` (early double — miss).
+ * Excludes `tooEarly` (early!! — miss).
  */
 export function getPassJudgementHitCountFromForm(form) {
   if (!form) return 0;

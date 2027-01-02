@@ -218,12 +218,12 @@
     },
     "judgements": {
       "totalTilesHit": "Total tiles hit",
-      "earlyDouble": "Early double",
-      "earlySingle": "Early single",
+      "earlyDouble": "Early!!",
+      "earlySingle": "Early!",
       "ePerfect": "EPerfect",
       "perfect": "Perfect",
       "lPerfect": "LPerfect",
-      "lateSingle": "Late single",
+      "lateSingle": "Late!",
       "totalXacc": "General accuracy",
       "earlyVsLateBias": "Early vs late bias"
     },
