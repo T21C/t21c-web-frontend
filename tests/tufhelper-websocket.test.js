@@ -35,6 +35,8 @@ function harness(onUse) {
     ready(sessionId = 'session') { channel.status = 'ready'; channel.sessionId = sessionId; statuses.forEach((receive) => receive('ready')); },
     unavailable(error) { channel.status = 'unavailable'; channel.sessionId = undefined; statuses.forEach((receive) => receive('unavailable', error)); },
     initializing() { channel.status = 'initializing'; statuses.forEach((receive) => receive('initializing')); },
+    retries: 0,
+    async reconnect() { this.retries++; return this.retries > 1; },
     checkConnection() { this.checks++; },
     dispose() { this.closes++; },
     push(name, payload) { handlers[name](payload); },
@@ -42,6 +44,24 @@ function harness(onUse) {
   const port = createIpcPort({ registerApp: () => app, contract: {}, browser, page });
   return { port, app, channel, calls, statuses, browser, page };
 }
+
+test('retry shares discovery, keeps the app and waits for a new snapshot', async () => {
+  const h = harness(); const session = createHelperSession({ createPort: () => h.port });
+  const first = session.connect();
+  h.app.ready(); h.app.push('snapshot', { state: snapshot() }); await first;
+  h.app.unavailable();
+  await assert.rejects(session.connect(), (error) => error.code === 'DISCONNECTED');
+  const retries = Promise.all([session.connect(), session.connect()]);
+  h.app.ready('new');
+  await tick();
+  assert.equal(session.getSnapshot().connected, false);
+  h.app.push('snapshot', { state: snapshot(2) });
+  await retries;
+  assert.equal(session.getSnapshot().summary.revision, 2);
+  assert.equal(h.app.retries, 2);
+  assert.equal(h.app.closes, 0);
+  session.close();
+});
 
 test('a late registered snapshot recovers after readiness timeout without recreating the app', async () => {
   const h = harness(); const session = createHelperSession({ createPort: () => h.port, timeoutMs: 10 });

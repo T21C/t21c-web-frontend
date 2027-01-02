@@ -76,6 +76,10 @@ export function createIpcPort({ registerApp, contract, browser = globalThis.wind
       cleanup.push(() => browser?.removeEventListener('online', online), () => page?.removeEventListener('visibilitychange', resume));
       // The application owns its readiness deadline. SDK discovery stays active after it expires.
     },
+    reconnect() {
+      if (closed || !app) throw new Error('Connection cancelled.');
+      return app.reconnect();
+    },
     send(name, payload = {}) {
       if (closed || channel?.status !== 'ready' || !snapshotReceived) throw new Error('Connect to the game before starting this action.');
       const command = COMMANDS[name];
